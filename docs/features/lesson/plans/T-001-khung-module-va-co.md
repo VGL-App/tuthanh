@@ -1,7 +1,7 @@
 ---
 ticket: T-001
 title: Khung module và cờ tính năng
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -570,3 +570,15 @@ Hai câu đã được trả lời ở lần rà soát:
 - **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 0 chặn, 1 nên sửa (đã sửa); các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-01, phiên bản plan 1
+
+- **Kết quả:** đã merge (4eb08be)
+- **Nhánh, PR:** `claude/T-001-khung-module`, PR #8
+- **Đã làm:** sáu module rỗng, hai cờ tính năng, test chặn `:core:api-fake` lọt vào production
+- **Test viết trước:** 5 test mới đỏ đúng lý do ở 219174a, trước khi viết code (3f9e713)
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 3 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2524 test, 102 ảnh không đổi, `:app:assembleStagingRelease` qua; ba đột biến đỏ đúng test
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** bảng module trong `CLAUDE.md` chưa có sáu module mới, làm ở một PR tài liệu riêng
+- **Cần người xem:** Không có
