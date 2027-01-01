@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: planned
 risk: high
 size: S
 depends_on: []
 sprint:
-plan:
+plan: features/lesson/plans/T-001-khung-module-va-co.md
 auto_run:
 created: 2027-01-02
 ---
@@ -25,7 +25,7 @@ Tạo sáu module rỗng và hai cờ tính năng để các ticket sau không c
 
 - Sáu module rỗng, build được: `:core:api`, `:core:api-fake`, `:core:audio`, `:core:exercise`, `:feature:path`, `:feature:lesson`.
 - `:app` phụ thuộc `:core:api-fake` chỉ ở staging (`stagingImplementation`); production không có module này.
-- Khai sẵn mọi phụ thuộc giữa các module của lát 0 và 1, để ticket sau không sửa `build.gradle.kts`:
+- Khai sẵn mọi phụ thuộc giữa các module của lát 0 và 1, để ticket sau không sửa `build.gradle.kts`. Hai dòng `:feature:*` ghi phần ngoài các core plugin `template.android.feature` đã thêm:
 
   | Module | Phụ thuộc |
   | --- | --- |

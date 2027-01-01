@@ -3,7 +3,7 @@ id: T-022
 title: Đúng sai
 feature: lesson
 spec: features/lesson/spec.md
-scenarios: [KB-18, KB-43]
+scenarios: [KB-4, KB-18, KB-43]
 owner: Nhật
 status: backlog
 risk: high
@@ -51,7 +51,7 @@ Cao, do điểm chặn 7 (module core). Cùng module với T-013 và T-014, nên
 
 ## Định nghĩa hoàn thành
 
-- [ ] Tiêu chí của KB-18, và của KB-43 cho dạng này, đạt.
+- [ ] Tiêu chí của KB-18, tiêu chí câu hai lựa chọn của KB-4, và của KB-43 cho dạng này, đạt.
 - [ ] Screenshot test cùng tên ảnh thiết kế đã dẫn, kèm chế độ tối và khung 360 x 640.
 - [ ] Test cho câu không có đoạn hội thoại và câu cần xét là tiếng Trung.
 - [ ] CI qua toàn bộ, đã merge vào nhánh chính.

@@ -624,7 +624,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi gửi lại được thì màn trở thành kết quả bình thường.
 - [ ] Khi về lộ trình hay đóng app lúc chưa gửi được thì app tự gửi lại khi có mạng hoặc ở lần mở sau.
 - [ ] Khi một kết quả được gửi hai lần thì chỉ tính một lần.
-- [ ] Khi máy chủ từ chối hẳn kết quả của một câu thì câu đó không tính vào điểm; app ghi log mã lỗi, không báo cho người học (trừ khi mọi câu bị từ chối, xem KB-37) và không gửi lại câu đó.
+- [ ] Khi máy chủ từ chối hẳn kết quả của một câu thì câu đó không tính vào điểm; app ghi log mã lỗi, không báo cho người học (trừ khi không còn câu tính điểm nào theo KB-37) và không gửi lại câu đó.
 - [ ] Khi gói hết hạn lúc kết quả của bài HSK 2 còn chờ gửi thì kết quả vẫn được gửi và máy chủ vẫn ghi. Chỗ dở của bài HSK 2 được giữ, có gói lại thì học tiếp được.
 
 ### KB-40. Chuỗi ngày tăng
