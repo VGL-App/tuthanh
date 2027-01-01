@@ -1292,7 +1292,7 @@ Không bắt buộc (E dưới 2), nhưng đã chạy ngày 2027-01-02 trên má
 | Định dạng | `./gradlew :feature:path:ktlintCheck` | Qua |
 | Đồ thị Hilt của staging | `./gradlew :app:assembleStagingDebug` | Qua. Đây là nơi đầu tiên tiêm `PathRepository` |
 | Đồ thị Hilt của production | `./gradlew :app:hiltJavaCompileProductionDebug -x processProductionDebugGoogleServices -PadmobAppId=ca-app-pub-3940256099942544~3347511713 -PadUnits=dummy=dummy -PassetsBaseUrl=https://example.invalid/ -PappsFlyerDevKey=dummy` | Qua. Giá trị giả trên dòng lệnh, như plan T-003, mục 4.1 |
-| Cổng chất lượng | `scripts/check.sh` | Chưa chạy |
+| Cổng chất lượng | `scripts/check.sh` | Qua ở bản sao có code của T-003, T-004, T-018: 2662 test, 0 lỗi, 102 ảnh không đổi |
 
 Sau rà soát, `onFeaturedLessonClick` xóa thêm lý do khóa và có ba test mới. Đã chạy lại: khung, code đủ, ktlint và đột biến 17. Trên code trước khi sửa chỉ `featuredClick_removesLockNotice` đỏ. `startAfterFailedFirstLoad_loadsAgain` và `lockNotice_survivesFailedRefresh` kiểm hành vi đã đúng sẵn nên xanh ngay; mỗi test đã đỏ với một đột biến thử riêng, không đưa vào bảng (không tải lại khi đang lỗi; xóa lý do khóa khi tải lỗi). Chưa chạy lại đột biến 1 tới 16 và các lệnh của `:app`.
 

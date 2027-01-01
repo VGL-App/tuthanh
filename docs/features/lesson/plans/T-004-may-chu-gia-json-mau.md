@@ -220,7 +220,7 @@ Code Kotlin nằm ở gói `com.vglstudio.tuthanh.core.api.fake`. Không đổi 
         "promptMode": "hanzi",
         "options": [
           { "id": "a", "text": "đồ vật" },
-          { "id": "b", "text": "đông và tây", "whyWrong": "Đọc dōngxī thì mới là đông và tây. Ở đây 西 đọc nhẹ: dōngxi." },
+          { "id": "b", "text": "đông và tây", "whyWrong": "Đây là nghĩa của từng chữ. Ghép lại, 东西 là một từ khác." },
           { "id": "c", "text": "sách", "whyWrong": "Sách là 书." }
         ],
         "answer": ["a"]
@@ -2160,7 +2160,9 @@ Chạy ngày 2027-01-02 trên máy dev (macOS), ở bản sao có đủ code c�
 
 **R8 với lớp `@Serializable` vẫn chưa được kiểm.** Chưa màn nào gọi `PathRepository` hay `LessonRepository`, nên R8 bỏ cả `ContractReader`, `FakeServer` và `StagingApiModule` khỏi bản release (có tên trong `usage.txt`). Build qua không chứng minh việc đọc JSON chạy được trên bản rút gọn. Ticket đầu tiên có màn gọi một trong hai repository phải mở thử bản release.
 
-**Chưa chạy:** trọn `scripts/check.sh`; app trên máy thật.
+**Cổng chất lượng:** `scripts/check.sh` qua ở bản sao có code của T-003, T-004, T-018 (bản sau rà soát): 2662 test, 0 lỗi, 102 ảnh không đổi. Sau lần đó chỉ đổi chữ `whyWrong` của câu `e02` ở bài 1, theo tiêu chí cuối của KB-13.
+
+**Chưa chạy:** app trên máy thật.
 
 ## 5. Chấm rủi ro
 

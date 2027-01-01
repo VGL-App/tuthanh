@@ -675,7 +675,7 @@ git status --short -- '*/src/test/screenshots/*'
 - T-013, T-014, T-012, T-022: dùng API ở mục 3.1, chạy sau task này. T-012 truyền `feedbackOpen`.
 - T-003: bỏ từ có `tone` ngoài 1 tới 5, `syllables` rỗng hay `pinyin` trắng; `Tone.of` nhận số đó và trả `null` với số lạ.
 - **Cho ticket sau:** plan của câu hỏi cách đọc (lát 3, 4) phải có test rằng không node nào của cây ngữ nghĩa đã gộp chứa chữ Hán khi đang hỏi. `showPinyin = false` không đủ: trình đọc màn hình vẫn đọc chữ Hán, tức là lộ đáp án.
-- **Cho ticket sau:** một PR tài liệu riêng sửa `features/lesson/design/context/components.md`, mục `ToneWord`. (1) Ghi rằng khi ẩn pinyin thì không có bề rộng tối thiểu và khoảng cách là 0, trừ cỡ `Display` và `DisplayCompact` giữ 16 (mục 3.1, Số liệu). (2) Bỏ câu về chữ hệ thống 200% phóng tuyến tính (Android 13 trở xuống), vì Compose phóng không tuyến tính trên mọi bản Android.
+- **Cho ticket sau:** một PR tài liệu riêng sửa `features/lesson/design/context/components.md`, mục `ToneWord`. (1) Ghi rằng khi ẩn pinyin thì không có bề rộng tối thiểu và khoảng cách là 0, trừ cỡ `Display` và `DisplayCompact` giữ 16 (mục 3.1, Số liệu). (2) Bỏ câu về chữ hệ thống 200% phóng tuyến tính (Android 13 trở xuống), vì Compose phóng không tuyến tính trên mọi bản Android; sửa cùng ý đó ở `features/lesson/design/README.md`, mục 6.
 - `scripts/hanzi-font.py` là script riêng của app, không có ở dự án mẫu: ghi vào mô tả PR, để các đợt đồng bộ sau không coi là thay đổi cần đề xuất về mẫu.
 - Đề xuất thứ tự chạy: ngay sau T-007, trước T-013 và T-014.
 - Màn giấy phép của app chưa có. Trước khi phát hành, màn đó phải có OFL của Noto Sans SC và Onest (ADR-1007).
