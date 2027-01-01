@@ -12,9 +12,10 @@ import org.w3c.dom.Element
 /**
  * The mediation SDKs bring start-up providers, receivers and permissions into the app.
  * core/ads/src/main/AndroidManifest.xml removes the AppLovin provider and two AppLovin permissions and keeps VIBRATE
- * (plan T-015), and removes the Meta provider and the exported Mintegral receiver (plan T-034): no network code runs
- * before consent (ADR-0045). The permission list is fixed: a new permission from an SDK upgrade fails the
- * test, so a plan decides it.
+ * (plan T-015), and removes the Meta provider and the exported Mintegral receiver (plan T-034). The manifest of :app
+ * removes every other ad component that starts by itself and the ad id permissions, turns the ad signals of Firebase
+ * Analytics off and sets its own backup rules (ADR-1006, ADR-1003). The lists are fixed: a new provider, permission or
+ * query from an SDK upgrade fails the test, so a plan decides it.
  * This reads the main merged manifest of stagingDebug: the unit test manifest (`android_merged_manifest`) does not
  * apply `tools:node="remove"`. The working directory of a unit test is the module directory.
  */
@@ -89,16 +90,12 @@ class MergedManifestTest {
     @Test
     fun mergedManifest_permissionsAreExactlyTheAllowedSet() {
         val expected = listOf(
-            "android.permission.ACCESS_ADSERVICES_AD_ID",
-            "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
-            "android.permission.ACCESS_ADSERVICES_TOPICS",
             "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.FOREGROUND_SERVICE",
             "android.permission.INTERNET",
             "android.permission.VIBRATE",
             "android.permission.WAKE_LOCK",
             "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
-            "com.google.android.gms.permission.AD_ID",
             "com.vglstudio.tuthanh.staging.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
         )
         assertEquals(expected, names("uses-permission").sorted())
@@ -177,13 +174,9 @@ class MergedManifestTest {
             "com.noshufou.android.su",
             "com.koushikdutta.superuser",
             "com.thirdparty.superuser",
-            // AppsFlyer (plan T-033); com.samsung.android.mapsagent is removed with its permission.
-            "com.instagram.android",
-            "com.facebook.lite",
         )
-        assertEquals(16, expectedPackages.size)
+        assertEquals(14, expectedPackages.size)
         assertEquals(expectedPackages, packages)
-        // Measured on the main branch before AppsFlyer (plan T-033, 2026-10-26), plus its referrer provider.
         val expectedActions = setOf(
             "android.intent.action.VIEW",
             "android.intent.action.INSERT",
@@ -193,7 +186,6 @@ class MergedManifestTest {
             "androidx.browser.customtabs.CustomTabsService",
             "com.attribution.REFERRAL_PROVIDER",
             "com.digitalturbine.ignite.cl.IgniteRemoteService",
-            "com.appsflyer.referrer.INSTALL_PROVIDER",
         )
         assertEquals(expectedActions, actions)
     }
@@ -202,6 +194,57 @@ class MergedManifestTest {
     fun mergedManifest_keepsBackupOff() {
         val application = manifest.getElementsByTagName("application").item(0) as Element
         assertEquals("false", application.getAttributeNS(ANDROID_NS, "allowBackup"))
+    }
+
+    @Test
+    fun mergedManifest_providersAreExactlyTheAllowedSet() {
+        val expected = listOf(
+            "androidx.startup.InitializationProvider",
+            "com.google.firebase.provider.FirebaseInitProvider",
+            "com.squareup.picasso.PicassoProvider",
+        )
+        assertEquals(expected, names("provider").sorted())
+    }
+
+    @Test
+    fun mergedManifest_startupHasNoAdsSdkInitializer() {
+        val providers = manifest.getElementsByTagName("provider")
+        val startup = (0 until providers.length).map { providers.item(it) as Element }
+            .single { it.getAttributeNS(ANDROID_NS, "name") == "androidx.startup.InitializationProvider" }
+        val nodes = startup.getElementsByTagName("meta-data")
+        val initializers = (0 until nodes.length).map { (nodes.item(it) as Element).getAttributeNS(ANDROID_NS, "name") }
+        // Control: the initializers of the other libraries are still there.
+        assertTrue("androidx.work.WorkManagerInitializer" in initializers)
+        assertFalse(
+            "AdsSdkInitializer starts the Unity SDK with the app",
+            "com.unity3d.services.core.configuration.AdsSdkInitializer" in initializers,
+        )
+    }
+
+    @Test
+    fun mergedManifest_firebaseAdSignalsAreOff() {
+        val application = manifest.getElementsByTagName("application").item(0)
+        val metaData = (0 until application.childNodes.length).map { application.childNodes.item(it) }
+            .filterIsInstance<Element>()
+            .filter { it.tagName == "meta-data" }
+        val keys = listOf(
+            "google_analytics_adid_collection_enabled",
+            "google_analytics_default_allow_ad_storage",
+            "google_analytics_default_allow_ad_user_data",
+            "google_analytics_default_allow_ad_personalization_signals",
+        )
+        for (key in keys) {
+            val values = metaData.filter { it.getAttributeNS(ANDROID_NS, "name") == key }
+                .map { it.getAttributeNS(ANDROID_NS, "value") }
+            assertEquals(key, listOf("false"), values)
+        }
+    }
+
+    @Test
+    fun mergedManifest_backupRulesAreTheAppsOwn() {
+        val application = manifest.getElementsByTagName("application").item(0) as Element
+        assertEquals("@xml/data_extraction_rules", application.getAttributeNS(ANDROID_NS, "dataExtractionRules"))
+        assertEquals("@xml/backup_rules", application.getAttributeNS(ANDROID_NS, "fullBackupContent"))
     }
 
     private companion object {
