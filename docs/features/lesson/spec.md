@@ -106,6 +106,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi trả lời đúng thì ô đã chọn được đánh dấu đúng, và bảng phản hồi hiện ngay, không phải chờ mạng.
 - [ ] Khi câu có từ với âm Hán Việt lệch nghĩa thì bảng có dòng cảnh báo, ví dụ: Hán Việt là "đông tây", nhưng nghĩa là "đồ vật".
 - [ ] Khi từ có âm Hán Việt cùng nghĩa hay gần nghĩa thì hiện âm Hán Việt, không có dòng cảnh báo; từ không có dữ liệu Hán Việt thì không có phần này.
+- [ ] Khi câu có từ hai từ trở lên có âm Hán Việt thì mỗi phần Hán Việt ghi rõ nó là của từ nào, bằng chữ Hán.
 - [ ] Khi câu có giải thích thì giải thích hiện cả khi trả lời đúng, chữ Hán trong giải thích giữ nguyên.
 - [ ] Khi bấm "Tiếp tục" thì sang câu sau.
 
@@ -119,6 +120,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Làm lại" thì các lựa chọn đổi thứ tự, phần đã chọn được xóa.
 - [ ] Khi sai lần hai thì thấy đáp án đúng, lựa chọn của mình, giải thích và nút "Tiếp tục" (`LessonScreen_wrong-final`).
 - [ ] Khi câu chỉ có hai lựa chọn thì sai lần đầu là thấy đáp án ngay, không có làm lại.
+- [ ] Khi sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích riêng của lựa chọn đã chọn, nếu có; không có cả hai thì bỏ dòng đó.
 - [ ] Khi đáp án sai đó không có lời giải thích riêng thì bảng chỉ nói chưa đúng và mời thử lại, không để trống chỗ.
 - [ ] Khi làm lại và đúng thì câu đó vẫn tính là sai ở điểm bài, vì điểm lấy theo lần trả lời đầu.
 
@@ -948,3 +950,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát ticket, giữ `confirmed` vì chỉ làm rõ và khớp hợp đồng dữ liệu: điều kiện chưa tính được điểm ở KB-37, KB-39 và sự kiện `lesson_completed`; tiếng mẫu không dùng giọng hệ thống của Apple; điều kiện phát hành có màn giấy phép OFL. Tách thêm T-021 (từ T-012) và T-022 (từ T-014), tổng 22 ticket |
 | 2027-01-02 | AI theo ADR-1008 | Đổi một tiêu chí của KB-2 khi viết plan T-006: trước đây app khác phát tiếng là dừng, nay tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, không làm dừng. Lý do: các tiếng này ngắn, không nên cắt ngang từ đang đọc. KB-26 theo KB-2. Rà soát độc lập: không có điểm chặn. AI theo ADR-1008 xác nhận lại, trạng thái `confirmed` |
 | 2027-01-02 | AI theo ADR-1008 | Làm rõ ba chỗ khi viết plan T-011, sau rà soát độc lập của plan, giữ `confirmed`. KB-1: câu đã sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4). KB-5: thoát ngay không hỏi khi chưa trả lời câu nào và chưa qua thẻ nào, và khi đang ở một màn của KB-11. KB-11: chọn màn theo lý do của các câu tính điểm bị bỏ; bài vốn không có câu tính điểm thì xét mọi câu bị bỏ |
+| 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới khi soạn T-012, giữ `confirmed`: câu có nhiều từ có Hán Việt thì mỗi phần ghi rõ là của từ nào (KB-3); sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích của lựa chọn đã chọn (KB-4). Chờ rà soát cùng plan T-012 |
