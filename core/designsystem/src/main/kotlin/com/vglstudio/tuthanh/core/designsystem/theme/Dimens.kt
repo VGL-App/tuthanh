@@ -5,11 +5,11 @@ import androidx.compose.ui.unit.dp
 
 /** Corner radii of the design (ADR-0008). [full] rounds both ends of any component. */
 object Radius {
-    val xs: Dp = 0.dp
-    val sm: Dp = 0.dp
-    val md: Dp = 0.dp
-    val lg: Dp = 0.dp
-    val full: Dp = 0.dp
+    val xs: Dp = 4.dp
+    val sm: Dp = 8.dp
+    val md: Dp = 16.dp
+    val lg: Dp = 24.dp
+    val full: Dp = 999.dp
 
     /** Every value with its name, for the catalog and docs/design-system/tokens.json (ADR-0020). */
     val all: List<Pair<String, Dp>> = listOf("xs" to xs, "sm" to sm, "md" to md, "lg" to lg, "full" to full)
@@ -17,9 +17,9 @@ object Radius {
 
 /** Border and line widths of the design (ADR-0008). Not named `Stroke`, which is a class of Compose. */
 object StrokeWidth {
-    val hair: Dp = 0.dp
-    val thin: Dp = 0.dp
-    val thick: Dp = 0.dp
+    val hair: Dp = 1.dp
+    val thin: Dp = 2.dp
+    val thick: Dp = 4.dp
 
     /** Every value with its name, for the catalog and docs/design-system/tokens.json (ADR-0020). */
     val all: List<Pair<String, Dp>> = listOf("hair" to hair, "thin" to thin, "thick" to thick)
@@ -27,44 +27,44 @@ object StrokeWidth {
 
 /** Fixed sizes of components of the design (ADR-0008). Heights of components with text are minimums. */
 object Sizes {
-    val goal: Dp = 0.dp
-    val topBar: Dp = 0.dp
-    val navBar: Dp = 0.dp
-    val navPillWidth: Dp = 0.dp
-    val navPillHeight: Dp = 0.dp
-    val touch: Dp = 0.dp
-    val button: Dp = 0.dp
-    val chip: Dp = 0.dp
-    val answer: Dp = 0.dp
-    val audio: Dp = 0.dp
-    val iconSm: Dp = 0.dp
-    val icon: Dp = 0.dp
-    val iconLg: Dp = 0.dp
-    val iconXl: Dp = 0.dp
-    val badge: Dp = 0.dp
-    val progress: Dp = 0.dp
-    val pathRail: Dp = 0.dp
-    val marker: Dp = 0.dp
-    val markerWidth: Dp = 0.dp
-    val markerGlyph: Dp = 0.dp
-    val contourInline: Dp = 0.dp
-    val contourLarge: Dp = 0.dp
-    val contourDisplay: Dp = 0.dp
-    val contourDisplayCompact: Dp = 0.dp
-    val syllableLarge: Dp = 0.dp
-    val record: Dp = 0.dp
-    val recordRing: Dp = 0.dp
-    val waveform: Dp = 0.dp
-    val waveformBar: Dp = 0.dp
-    val blankWidth: Dp = 0.dp
-    val chart: Dp = 0.dp
-    val pad: Dp = 0.dp
-    val flashcard: Dp = 0.dp
-    val toggleWidth: Dp = 0.dp
-    val toggleHeight: Dp = 0.dp
-    val toggleThumb: Dp = 0.dp
-    val sheetHandle: Dp = 0.dp
-    val keyRow: Dp = 0.dp
+    val goal: Dp = 136.dp
+    val topBar: Dp = 56.dp
+    val navBar: Dp = 64.dp
+    val navPillWidth: Dp = 60.dp
+    val navPillHeight: Dp = 32.dp
+    val touch: Dp = 48.dp
+    val button: Dp = 52.dp
+    val chip: Dp = 36.dp
+    val answer: Dp = 56.dp
+    val audio: Dp = 56.dp
+    val iconSm: Dp = 18.dp
+    val icon: Dp = 24.dp
+    val iconLg: Dp = 32.dp
+    val iconXl: Dp = 48.dp
+    val badge: Dp = 28.dp
+    val progress: Dp = 8.dp
+    val pathRail: Dp = 96.dp
+    val marker: Dp = 56.dp
+    val markerWidth: Dp = 72.dp
+    val markerGlyph: Dp = 36.dp
+    val contourInline: Dp = 14.dp
+    val contourLarge: Dp = 24.dp
+    val contourDisplay: Dp = 52.dp
+    val contourDisplayCompact: Dp = 36.dp
+    val syllableLarge: Dp = 72.dp
+    val record: Dp = 80.dp
+    val recordRing: Dp = 112.dp
+    val waveform: Dp = 32.dp
+    val waveformBar: Dp = 4.dp
+    val blankWidth: Dp = 80.dp
+    val chart: Dp = 144.dp
+    val pad: Dp = 280.dp
+    val flashcard: Dp = 320.dp
+    val toggleWidth: Dp = 52.dp
+    val toggleHeight: Dp = 32.dp
+    val toggleThumb: Dp = 24.dp
+    val sheetHandle: Dp = 32.dp
+    val keyRow: Dp = 52.dp
 
     /** Every value with its name, for the catalog and docs/design-system/tokens.json (ADR-0020). */
     val all: List<Pair<String, Dp>> = listOf(

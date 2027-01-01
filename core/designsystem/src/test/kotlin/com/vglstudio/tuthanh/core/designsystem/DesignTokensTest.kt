@@ -5,6 +5,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import com.vglstudio.tuthanh.core.designsystem.theme.AppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTextStyleSet
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTextStyles
@@ -13,7 +14,10 @@ import com.vglstudio.tuthanh.core.designsystem.theme.DarkAppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.DarkColors
 import com.vglstudio.tuthanh.core.designsystem.theme.LightAppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.LightColors
+import com.vglstudio.tuthanh.core.designsystem.theme.Radius
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
+import com.vglstudio.tuthanh.core.designsystem.theme.StrokeWidth
 import java.io.File
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
@@ -100,10 +104,20 @@ internal fun tokensJson(): String = buildString {
     appendStyles("typography", typographyStyles(AppTypography))
     appendStyles("typographyPinyin", pinyinStyles(AppTextStyles))
     appendStyles("typographyHanzi", hanziStyles(AppTextStyles))
-    val spacing = Spacing.scale.joinToString(", ") { (name, dp) -> "\"$name\": ${dp.value.toInt()}" }
-    appendLine("  \"spacingDp\": {$spacing}")
+    appendLine("  \"spacingDp\": ${dimens(Spacing.scale)},")
+    appendLine("  \"radiusDp\": ${dimens(Radius.all)},")
+    appendLine("  \"strokeDp\": ${dimens(StrokeWidth.all)},")
+    appendLine("  \"sizeDp\": ${dimens(Sizes.all)},")
+    // Not in "color": its colors have six digits, and the scrim is not opaque.
+    val scrim = "{\"light\": \"${hexWithAlpha(LightColors.scrim)}\", \"dark\": \"${hexWithAlpha(DarkColors.scrim)}\"}"
+    appendLine("  \"scrim\": $scrim")
     appendLine("}")
 }
+
+private fun dimens(values: List<Pair<String, Dp>>): String =
+    values.joinToString(prefix = "{", postfix = "}", separator = ", ") { (name, dp) ->
+        "\"$name\": ${dp.value.toInt()}"
+    }
 
 private fun StringBuilder.appendStyles(section: String, styles: List<Pair<String, TextStyle>>) {
     appendLine("  \"$section\": {")
@@ -191,6 +205,9 @@ internal fun appColorRoles(app: AppColors): List<Pair<String, Color>> = listOf(
 )
 
 private fun hex(color: Color): String = "#%06X".format(color.toArgb() and 0xFFFFFF)
+
+/** `#RRGGBBAA`, as in the token file of the design. */
+private fun hexWithAlpha(color: Color): String = hex(color) + "%02X".format(color.toArgb() ushr 24)
 
 internal fun pinyinStyles(styles: AppTextStyleSet): List<Pair<String, TextStyle>> = listOf(
     "pinyinLarge" to styles.pinyinLarge,

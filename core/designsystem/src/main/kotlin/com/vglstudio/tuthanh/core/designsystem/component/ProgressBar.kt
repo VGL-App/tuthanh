@@ -12,8 +12,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
 
-private val BarHeight = 8.dp
-
 /**
  * Horizontal progress bar of the brand: one solid rounded bar, no gap between the filled part and the track,
  * no stop dot at the end. [progress] is between 0 and 1.
@@ -23,12 +21,12 @@ fun ProgressBar(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    trackColor: Color = MaterialTheme.colorScheme.outlineVariant,
     height: Dp = Sizes.progress,
 ) {
     LinearProgressIndicator(
         progress = progress,
-        modifier = modifier.fillMaxWidth().height(BarHeight),
+        modifier = modifier.fillMaxWidth().height(height),
         color = color,
         trackColor = trackColor,
         strokeCap = StrokeCap.Round,
