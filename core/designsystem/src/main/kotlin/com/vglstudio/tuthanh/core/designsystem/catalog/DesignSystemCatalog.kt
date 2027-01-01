@@ -28,6 +28,7 @@ import com.vglstudio.tuthanh.core.designsystem.R
 import com.vglstudio.tuthanh.core.designsystem.component.BrandLogo
 import com.vglstudio.tuthanh.core.designsystem.component.PrimaryButton
 import com.vglstudio.tuthanh.core.designsystem.component.ProgressBar
+import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 
 /**
@@ -54,6 +55,45 @@ fun ColorCatalog(modifier: Modifier = Modifier) {
     )
     CatalogPage(title = "Colors", modifier = modifier) {
         roles.forEach { (name, color, onColor) -> ColorSwatch(name, color, onColor) }
+    }
+}
+
+/** Colors of [AppTheme] without a Material 3 role. Each tone shows its text, line, marker and on-focus colors. */
+@Composable
+fun AppColorCatalog(modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    val tones = listOf(
+        ToneSample("tone1", "mā", colors.tone1, colors.tone1Line, colors.tone1Container, colors.tone1OnFocus),
+        ToneSample("tone2", "má", colors.tone2, colors.tone2Line, colors.tone2Container, colors.tone2OnFocus),
+        ToneSample("tone3", "mǎ", colors.tone3, colors.tone3Line, colors.tone3Container, colors.tone3OnFocus),
+        ToneSample("tone4", "mà", colors.tone4, colors.tone4Line, colors.tone4Container, colors.tone4OnFocus),
+        ToneSample("tone5", "ma", colors.tone5, colors.tone5Line, colors.tone5Container, colors.tone5OnFocus),
+    )
+    CatalogPage(title = "App colors", modifier = modifier) {
+        ColorSwatch("success", colors.success, colors.onSuccess)
+        ColorSwatch("successContainer", colors.successContainer, colors.onSuccessContainer)
+        ColorSwatch("focus", colors.focus, colors.onFocus)
+        ColorSwatch("focus, onFocusVariant", colors.focus, colors.onFocusVariant)
+        ColorSwatch("focusAction", colors.focusAction, colors.onFocusAction)
+        Text(text = "text, Line, Container, OnFocus", style = MaterialTheme.typography.bodyMedium)
+        tones.forEach { tone -> ToneRow(tone) }
+    }
+}
+
+@Composable
+fun PinyinAndHanziCatalog(modifier: Modifier = Modifier) {
+    val styles = AppTheme.textStyles
+    CatalogPage(title = "Pinyin and hanzi", modifier = modifier) {
+        Text(text = "ā á ǎ à ē é ě è ī í ǐ ì", style = styles.pinyinLarge, maxLines = 1)
+        Text(text = "ō ó ǒ ò ū ú ǔ ù ǖ ǘ ǚ ǜ", style = styles.pinyinLarge, maxLines = 1)
+        TypeSample("pinyinMedium Lǜ nǚ", styles.pinyinMedium)
+        TypeSample("pinyinSmall Lǜ nǚ", styles.pinyinSmall)
+        Text(text = "中国", style = styles.hanziDisplay, maxLines = 1)
+        Text(text = "中国", style = styles.hanziDisplayCompact, maxLines = 1)
+        TypeSample("中国人", styles.hanziLarge)
+        TypeSample("中国人", styles.hanziMedium)
+        TypeSample("中国人", styles.hanziSmall)
+        TypeSample("中国人", styles.hanziInline)
     }
 }
 
@@ -139,6 +179,35 @@ private fun ColorSwatch(name: String, color: Color, onColor: Color) {
             .padding(Spacing.md),
     ) {
         Text(text = name, color = onColor, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+private class ToneSample(
+    val name: String,
+    val syllable: String,
+    val text: Color,
+    val line: Color,
+    val container: Color,
+    val onFocus: Color,
+)
+
+@Composable
+private fun ToneRow(tone: ToneSample) {
+    val app = AppTheme.colors
+    val pinyin = AppTheme.textStyles.pinyinMedium
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Text(text = tone.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+        Text(text = tone.syllable, modifier = Modifier.weight(1f), color = tone.text, style = pinyin)
+        Box(modifier = Modifier.weight(1f).height(Spacing.sm).background(tone.line))
+        listOf(tone.container to app.onToneContainer, app.focus to tone.onFocus).forEach { (ground, text) ->
+            Box(modifier = Modifier.weight(1f).background(ground).padding(Spacing.md)) {
+                Text(text = tone.syllable, color = text, style = pinyin)
+            }
+        }
     }
 }
 

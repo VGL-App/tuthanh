@@ -1,41 +1,95 @@
 package com.vglstudio.tuthanh.core.designsystem.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
 import com.vglstudio.tuthanh.core.designsystem.R
 
-/** Brand typeface, Inter 4.1 (SIL OFL 1.1, see third_party/inter). Each app may replace it (ADR-0008). */
-internal val InterFamily = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
+/**
+ * Brand typeface, Onest (SIL OFL 1.1, see third_party/onest). Static fonts cut from the variable font, one per weight
+ * of the type scale. It has every Vietnamese letter and every pinyin vowel with a tone mark.
+ */
+internal val OnestFamily = FontFamily(
+    Font(R.font.onest_medium, FontWeight.Medium),
+    Font(R.font.onest_semibold, FontWeight.SemiBold),
+    Font(R.font.onest_bold, FontWeight.Bold),
+    Font(R.font.onest_extrabold, FontWeight.ExtraBold),
 )
 
-/** Material 3 type scale in Inter, without letter spacing, as in the design (ADR-0020). */
+/** Type scale of the "Bốn thanh" design (ADR-0008); BrandTokensTest checks it against the token file. */
 internal val AppTypography: Typography = Typography().run {
     Typography(
-        displayLarge = displayLarge.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        displayMedium = displayMedium.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        displaySmall = displaySmall.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        headlineLarge = headlineLarge.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        headlineMedium = headlineMedium.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        headlineSmall = headlineSmall.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        titleLarge = titleLarge.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        // Error titles in the design are SemiBold (600).
-        titleMedium = titleMedium.copy(
-            fontFamily = InterFamily,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.sp,
-        ),
-        titleSmall = titleSmall.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        bodyLarge = bodyLarge.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        bodyMedium = bodyMedium.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        bodySmall = bodySmall.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        labelLarge = labelLarge.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        labelMedium = labelMedium.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
-        labelSmall = labelSmall.copy(fontFamily = InterFamily, letterSpacing = 0.sp),
+        displayLarge = displayLarge.onest(57, 64, FontWeight.ExtraBold),
+        displayMedium = displayMedium.onest(45, 52, FontWeight.ExtraBold),
+        displaySmall = displaySmall.onest(36, 44, FontWeight.ExtraBold),
+        headlineLarge = headlineLarge.onest(32, 40, FontWeight.ExtraBold),
+        headlineMedium = headlineMedium.onest(28, 36, FontWeight.ExtraBold),
+        headlineSmall = headlineSmall.onest(24, 32, FontWeight.Bold),
+        titleLarge = titleLarge.onest(22, 28, FontWeight.Bold),
+        titleMedium = titleMedium.onest(18, 24, FontWeight.Bold),
+        titleSmall = titleSmall.onest(16, 24, FontWeight.SemiBold),
+        bodyLarge = bodyLarge.onest(16, 24, FontWeight.Medium),
+        bodyMedium = bodyMedium.onest(14, 20, FontWeight.Medium),
+        bodySmall = bodySmall.onest(13, 18, FontWeight.Medium),
+        labelLarge = labelLarge.onest(16, 24, FontWeight.Bold),
+        labelMedium = labelMedium.onest(13, 16, FontWeight.SemiBold),
+        labelSmall = labelSmall.onest(12, 16, FontWeight.SemiBold),
     )
 }
+
+/**
+ * Text styles without a Material 3 slot: pinyin in the brand typeface, Chinese characters in the font of the device.
+ * Read them with `AppTheme.textStyles`.
+ */
+@Immutable
+data class AppTextStyleSet(
+    val pinyinLarge: TextStyle,
+    val pinyinMedium: TextStyle,
+    val pinyinSmall: TextStyle,
+    val hanziDisplay: TextStyle,
+    /** [hanziDisplay] on a short screen. */
+    val hanziDisplayCompact: TextStyle,
+    val hanziLarge: TextStyle,
+    val hanziMedium: TextStyle,
+    val hanziSmall: TextStyle,
+    /** Characters inside a line of Latin text. */
+    val hanziInline: TextStyle,
+)
+
+internal val AppTextStyles: AppTextStyleSet = Typography().bodyLarge.run {
+    AppTextStyleSet(
+        pinyinLarge = onest(32, 40, FontWeight.Bold),
+        pinyinMedium = onest(20, 28, FontWeight.Bold),
+        pinyinSmall = onest(14, 20, FontWeight.SemiBold),
+        hanziDisplay = hanzi(136, 144, FontWeight.Black),
+        hanziDisplayCompact = hanzi(88, 96, FontWeight.Black),
+        hanziLarge = hanzi(56, 64, FontWeight.Black),
+        hanziMedium = hanzi(28, 36, FontWeight.Bold),
+        hanziSmall = hanzi(20, 28, FontWeight.Bold),
+        hanziInline = hanzi(16, 20, FontWeight.Bold),
+    )
+}
+
+private fun TextStyle.onest(size: Int, line: Int, weight: FontWeight): TextStyle = copy(
+    fontFamily = OnestFamily,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    fontWeight = weight,
+    letterSpacing = 0.sp,
+)
+
+// The design uses Noto Sans SC, which the app does not bundle yet. The locale makes Android pick the simplified Chinese
+// form of a character that Japanese or traditional Chinese writes differently, whatever the language of the device.
+private fun TextStyle.hanzi(size: Int, line: Int, weight: FontWeight): TextStyle = copy(
+    fontFamily = FontFamily.Default,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    fontWeight = weight,
+    letterSpacing = 0.sp,
+    localeList = LocaleList("zh-Hans"),
+)
