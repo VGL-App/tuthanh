@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<path id="ink_board_frame" d="M46 12H114V68H46Z" fill="#12152B"/>
+<path id="board_surface" d="M51 17H109V63H51Z" fill="#E6E9F3"/>
+<path id="cloth_board_lines" d="M76 26H102V31H76ZM76 38H102V43H76ZM76 50H92V55H76Z" fill="#2338DB"/>
+<path id="ink_legs" d="M20 76H50L53 112H40L38 90H34L32 112H17Z" fill="#12152B"/>
+<path id="cloth_shirt" d="M26 46H44L66 42L68 50L50 58V82H20V78H11L13 58Q14 46 26 46Z" fill="#2338DB"/>
+<path id="ink_pointer" d="M64 43L84 34L85 37L67 47Z" fill="#12152B"/>
+<path id="ink_bun" d="M28 9A7 7 0 1 1 42 9A7 7 0 1 1 28 9Z" fill="#12152B"/>
+<path id="skin_face" d="M21 28A14 14 0 1 1 49 28A14 14 0 1 1 21 28Z" fill="#B4BEFF"/>
+<path id="ink_hair" d="M19 34V28A16 16 0 0 1 51 28V34H46V25Q35 23 24 30V34Z" fill="#12152B"/>
+</svg>

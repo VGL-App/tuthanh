@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<path id="ink_bag" d="M34 46Q26 48 26 58V80H94V58Q94 48 86 46Z" fill="#12152B"/>
+<path id="ink_legs" d="M44 76H76V112H63V86H57V112H44Z" fill="#12152B"/>
+<path id="cloth_shirt" d="M50 42H70Q82 42 83 54L85 78H76V82H44V78H35L37 54Q38 42 50 42Z" fill="#2338DB"/>
+<path id="trim_straps" d="M46 42H52V74H46ZM68 42H74V74H68Z" fill="#B4BEFF"/>
+<path id="skin_face" d="M46 24A14 14 0 1 1 74 24A14 14 0 1 1 46 24Z" fill="#B4BEFF"/>
+<path id="ink_hair" d="M44 28V24A16 16 0 0 1 76 24V28L71 24L64 18L49 22Z" fill="#12152B"/>
+</svg>
