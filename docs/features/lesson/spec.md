@@ -1,13 +1,13 @@
 ---
 feature: lesson
-status: draft                # draft | confirmed | changed
+status: confirmed            # draft | confirmed | changed
 owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-01-bai-hoc.md
 design: design/README.md     # chưa có trong repo, xem mục 4
 created: 2027-01-01
-confirmed:
+confirmed: 2027-01-01
 ---
 
 # SPEC: BÀI HỌC, CHẤM PHÁT ÂM VÀ KẾT QUẢ BÀI
@@ -781,7 +781,7 @@ Số lượt chấm mỗi ngày và ngưỡng đạt của câu nói do máy ch�
 
 ## 9. Câu hỏi còn mở
 
-Câu hỏi cần dev trả lời nằm ở cuối mục, sau phần đã chốt.
+Câu hỏi nêu cho dev, đã có trả lời, nằm ở cuối mục, sau phần đã chốt.
 
 ### Việc AI đã tự chốt
 
@@ -867,7 +867,7 @@ Tiêu chí của lát 1 để lại cho lát sau:
 
 KB-43 áp cho mọi lát có giao diện. Mọi lát cần lát 0. Lát 3 tới 7, 10 và 11 cần thêm lát 1 và 2, rồi làm song song được; lát 8 và 9 cần lát 7. Lát 11 cần feature đăng nhập và phần gửi nhắc học.
 
-Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006, ADR-1007 đang `proposed`, cần dev duyệt trước khi duyệt plan.
+Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006, ADR-1007, đã `accepted` ngày 2027-01-01 (ADR-1008).
 
 ### Điều kiện phát hành
 
@@ -881,7 +881,7 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 
 1. **Máy chủ có nhận phần thêm cho bài học ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.2, không?** Gồm lượt chấm còn lại khi mở bài, `passed` của từng chữ, âm đầu, vần, lấy lại phiên bản cũ của bài đang dở, và hoàn lượt khi người học rời câu.
    - Đề xuất của AI: có. App làm trước với dữ liệu giả có đủ các trường này.
-   - Trả lời:
+   - Trả lời: có. AI chọn ngày 2027-01-01 theo lời dev giao AI tự quyết (ADR-1008), vì thiết kế cần các trường này. Backend do dev làm sau; làm khác thì sửa hợp đồng rồi sửa spec theo.
 
 ## 10. Lịch sử
 
@@ -890,3 +890,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-01 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: thêm lát 0, chốt bài trước vòng ôn câu sai, luật lỗi kết nối, định nghĩa câu đã xong, trình đọc màn hình, trường hợp ngắt giữa chừng; chuyển hai câu hỏi sang điều kiện phát hành |
 | 2027-01-01 | AI | Bỏ câu hỏi về chờ chấm quá 15 giây, vì ADR-1001, mục 7, đã có ngoại lệ |
+| 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |

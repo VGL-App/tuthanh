@@ -1,13 +1,13 @@
 ---
 feature: path
-status: draft                # draft | confirmed | changed
+status: confirmed            # draft | confirmed | changed
 owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-01-lo-trinh.md
 design: design/README.md     # chưa có trong repo, xem mục 4
 created: 2027-01-01
-confirmed:
+confirmed: 2027-01-01
 ---
 
 # SPEC: LỘ TRÌNH VÀ THI VƯỢT CHẶNG
@@ -329,7 +329,7 @@ Không có. Chữ Hán dùng phông trong app, hình trên lộ trình do app v�
 
 ## 9. Câu hỏi còn mở
 
-Câu hỏi cần dev trả lời nằm ở cuối mục, sau phần đã chốt.
+Câu hỏi nêu cho dev, đã có trả lời, nằm ở cuối mục, sau phần đã chốt.
 
 ### Việc AI đã tự chốt
 
@@ -385,13 +385,13 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 
 ### Phụ thuộc
 
-- ADR-1001, ADR-1004, ADR-1006, ADR-1007 đang ở trạng thái `proposed`; cần dev duyệt trước khi duyệt plan.
+- ADR-1001, ADR-1004, ADR-1006, ADR-1007: đã `accepted` ngày 2027-01-01 (ADR-1008).
 
 ### Câu hỏi cho dev
 
 1. **Máy chủ có nhận phần thêm cho lộ trình và thi vượt ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.1 và 8.3, không?** Gồm số phút, chữ chính, chuỗi ngày, mục tiêu, từ đến hạn, khóa vừa học; số câu được sai, bài gốc của từng câu, đổi bộ câu mỗi lần thi, nhận kết quả của lần thi chưa vượt.
    - Đề xuất của AI: có. App làm trước với dữ liệu giả có đủ các trường này. Thiếu bài gốc của từng câu thì app bỏ phần bài nên học lại.
-   - Trả lời:
+   - Trả lời: có. AI chọn ngày 2027-01-01 theo lời dev giao AI tự quyết (ADR-1008), vì thiết kế cần các trường này. Backend do dev làm sau; làm khác thì sửa hợp đồng rồi sửa spec theo.
 
 ## 10. Lịch sử
 
@@ -400,3 +400,4 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 | 2027-01-01 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: bảng lát, bài nổi bật khi học hai khóa, thứ tự của nút chính, xong HSK 1 khi chưa có gói, thi vượt chỉ khi đủ đề và giữ chỗ dở 30 phút; gộp hai câu hỏi thành một |
 | 2027-01-01 | AI | Chốt số bài của chặng đã vượt (KB-10) và việc gửi câu sai của lần thi trượt (KB-11) |
+| 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |

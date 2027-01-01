@@ -212,11 +212,11 @@ Khi hết lượt trong ngày:
 2. Khách chưa đăng nhập có được lưu tiến độ trên máy chủ không? Đề xuất: có.
 3. Dùng nguồn từ vựng và ngữ pháp HSK 3.0 nào? Đề xuất: tài liệu gốc trên chinesetest.cn.
 4. Ai duyệt nội dung, Hán Việt và lời khuyên phát âm? Hiện chưa có người, là rủi ro lớn nhất của dự án. AI soạn nháp, người duyệt từng mục, không ghép âm Hán Việt bằng máy theo từng chữ. Mốc đầu là một chặng HSK 1 (5 bài).
-5. Có nhận phần thêm ở mục 8 không? Đề xuất: có. Câu trả lời ghi ở câu hỏi 1 của [spec path](../features/path/spec.md) và [spec lesson](../features/lesson/spec.md).
+5. Có nhận phần thêm ở mục 8 không? Đã trả lời ngày 2027-01-01: có, AI chọn theo ADR-1008. Câu trả lời đầy đủ ghi ở câu hỏi 1 của [spec path](../features/path/spec.md) và [spec lesson](../features/lesson/spec.md).
 
 ## 8. Đề xuất thêm cho lộ trình, bài học và thi vượt
 
-**Chưa được dev chấp nhận.** Thiết kế và hai spec cần các thông tin này mà mục 2 tới 6 chưa có. App làm trước với dữ liệu giả có đủ các trường. Tên trường là đề xuất.
+**Nhận vào hợp đồng ngày 2027-01-01, do AI chọn** theo lời dev giao AI tự quyết ([ADR-1008](../adr/1008-ai-tu-duyet-o-app-nay.md)); dev chưa xem riêng từng trường. AI chọn nhận vì thiết kế và hai spec cần các thông tin này mà mục 2 tới 6 chưa có. App làm trước với dữ liệu giả có đủ các trường. Backend do dev làm sau; làm khác thì sửa hợp đồng này, rồi sửa app theo. Tên trường có thể đổi lúc đó.
 
 ### 8.1. Lộ trình
 
