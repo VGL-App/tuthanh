@@ -11,6 +11,8 @@ package com.vglstudio.tuthanh.core.config
 enum class FeatureFlag(val key: String, val description: String, val defaultValue: Boolean = false) {
     SAMPLE("feature_sample_enabled", "Shows the sample feature screen, the reference pattern for new features."),
     LOADING("feature_loading_enabled", "Shows the loading screen that prepares the app before the start screen."),
+    PATH("feature_path_enabled", "Shows the Learn tab with the learning path and the unit skip test."),
+    LESSON("feature_lesson_enabled", "Lets learners open and take a lesson from the learning path."),
     ;
 
     /** The Remote Config key of this flag, listed with every other key of the app (ADR-0046). */

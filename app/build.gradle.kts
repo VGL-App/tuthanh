@@ -236,9 +236,14 @@ dependencies {
     implementation(project(":core:assets"))
     implementation(project(":core:logging"))
     implementation(project(":core:network"))
+    implementation(project(":core:api"))
+    // The fake server and its sample content, never in production (ADR-1001; checked by ProductionModulesTest).
+    stagingImplementation(project(":core:api-fake"))
 
     implementation(project(":feature:sample"))
     implementation(project(":feature:loading"))
+    implementation(project(":feature:path"))
+    implementation(project(":feature:lesson"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

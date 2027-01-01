@@ -24,4 +24,14 @@ object StagingFeatureFlagsModule {
     @IntoSet
     @LocallyEnabledFlags
     fun loading(): FeatureFlag = FeatureFlag.LOADING
+
+    @Provides
+    @IntoSet
+    @LocallyEnabledFlags
+    fun path(): FeatureFlag = FeatureFlag.PATH
+
+    @Provides
+    @IntoSet
+    @LocallyEnabledFlags
+    fun lesson(): FeatureFlag = FeatureFlag.LESSON
 }
