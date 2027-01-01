@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<path id="ink_bag_handle" d="M33 42V33A14 14 0 0 1 61 33V42H55V33A8 8 0 0 0 39 33V42Z" fill="#12152B"/>
+<path id="cloth_bag" d="M22 40H72L78 104H16Z" fill="#2338DB"/>
+<path id="trim_bag_band" d="M20 62H74L75 71H19Z" fill="#B4BEFF"/>
+<path id="ink_cup_handle" d="M98 76H102A11 11 0 0 1 102 98H98V92H102A5 5 0 0 0 102 82H98Z" fill="#12152B"/>
+<path id="coat_cup" d="M64 70H99V96Q99 104 91 104H72Q64 104 64 96Z" fill="#747A96"/>
+</svg>
