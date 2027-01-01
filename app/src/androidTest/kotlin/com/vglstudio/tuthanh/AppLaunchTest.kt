@@ -9,9 +9,8 @@ import org.junit.runner.RunWith
 
 /**
  * Smoke test on a real emulator: the app starts, goes through loading and reaches its start screen. Runs in CI only.
- * Checks only the stable end state: the loading screen is brief and covered by unit and JVM UI tests. A fresh
- * staging install shows the ad consent form over the app, so the start screen is looked up in the semantics tree
- * rather than asserted as displayed (CLAUDE.md, step 10).
+ * Checks only the stable end state: the loading screen is brief and covered by unit and JVM UI tests. The start screen
+ * is looked up in the semantics tree rather than asserted as displayed (CLAUDE.md, step 10).
  */
 @RunWith(AndroidJUnit4::class)
 class AppLaunchTest {

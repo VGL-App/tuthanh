@@ -28,7 +28,6 @@ import com.vglstudio.tuthanh.core.ads.BottomAdBarScaffold
 import com.vglstudio.tuthanh.core.ads.NativeAdAssets
 import com.vglstudio.tuthanh.core.ads.NativeAdCard
 import com.vglstudio.tuthanh.core.ads.NativeAdSize
-import com.vglstudio.tuthanh.core.ads.PrivacyOptionsButton
 import com.vglstudio.tuthanh.core.designsystem.component.PrimaryButton
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
@@ -83,8 +82,6 @@ fun SampleScreen(
                     SampleUiState.Disabled -> Text(text = stringResource(R.string.sample_disabled))
                     is SampleUiState.Ready -> ReadyContent(uiState, onIncrement)
                 }
-                // Only visible where the consent form applies; an app usually puts it in its settings screen.
-                PrivacyOptionsButton()
             }
         }
         // The bar is pinned to the bottom, apart from the scrolling content, never right under the button (design).
