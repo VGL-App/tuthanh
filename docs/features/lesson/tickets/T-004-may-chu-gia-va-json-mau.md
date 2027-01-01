@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: planned
 risk: high
 size: M
 depends_on: [T-003]
 sprint:
-plan:
+plan: features/lesson/plans/T-004-may-chu-gia-json-mau.md
 auto_run:
 created: 2027-01-02
 ---
