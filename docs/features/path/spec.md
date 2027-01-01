@@ -47,7 +47,7 @@ Ví dụ trong các kịch bản lấy từ nội dung mẫu: chặng 2 "Hỏi v
 
 - **Chặng đang học** tính riêng cho từng khóa: là chặng đầu tiên chưa xong và chưa vượt của khóa đó.
 - **Bài cần học tiếp** cũng tính riêng cho từng khóa: là bài đầu tiên đã mở mà chưa đạt trong chặng đang học.
-- **Bài nổi bật** chỉ có một trên cả trang: là bài cần học tiếp của khóa vừa học gần nhất. Khóa đó đã xong hết mà khóa kia còn bài học được thì lấy của khóa kia.
+- **Bài nổi bật** chỉ có một trên cả trang: là bài cần học tiếp của khóa vừa học gần nhất. Khóa đó không còn bài học được (đã xong hết, hay cần gói mà gói đã hết hạn) thì lấy của khóa kia. Cả hai khóa đều không còn thì hiện thẻ mời gói; người đang có gói thì thẻ nói đã học hết bài hiện có.
 - **Số phút còn lại** của bài đang dở = số phút ước chừng của bài × số câu chưa xong ÷ tổng số câu, làm tròn lên, ít nhất 1 phút. Tính từ chỗ dở lưu trên máy này.
 
 Máy chủ cho biết chặng đang học, bài cần học tiếp và khóa vừa học gần nhất; app không tự suy ra.
@@ -74,6 +74,8 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi người mới vào lần đầu thì thấy chuỗi 0 ngày, 0 phút, và bài nổi bật là bài được xếp ở phần mở đầu.
+- [ ] Khi người mới được xếp vào chặng 3 thì chặng 1 và 2 ghi "Đã vượt" như vượt bằng thi, mọi bài trong đó mở.
+- [ ] Khi gói hết hạn lúc đang học HSK 2 mà HSK 1 còn bài thì bài nổi bật chuyển về HSK 1; HSK 1 cũng đã xong thì hiện thẻ mời gói.
 - [ ] Khi chưa có gói mà đã xong hết HSK 1 thì thẻ nổi bật nói đã xong HSK 1, mời xem gói HSK 2 bằng nút "Xem gói", kèm một lối phụ "Ôn tập". Không có bảng mời mua nào tự hiện.
 - [ ] Khi cuộn qua hết chặng cuối của HSK 1 thì thấy tiếp các chặng của HSK 2, tên khóa ghi "HSK 2 (HSK 3.0)".
 - [ ] Khi có gói và đã xong mọi bài hiện có thì trang nói đã học hết bài hiện có và có lối sang Ôn tập.
@@ -201,7 +203,9 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi bấm nút thoát hay nút quay lại của máy thì app hỏi lại và nói lần thi này sẽ không được lưu; đồng ý thì về lộ trình và lần thi đó mất.
-- [ ] Khi hệ thống đóng app giữa bài thi mà người học quay lại trong 30 phút kể từ câu trả lời cuối thì thi tiếp được: cùng bộ câu, đúng câu đang làm, số câu đã sai giữ nguyên. Mở app từ đầu thì màn giới thiệu có nút "Thi tiếp từ câu 8".
+- [ ] Khi hệ thống đóng app giữa bài thi mà người học quay lại trong 30 phút kể từ câu trả lời cuối thì thi tiếp được: cùng bộ câu, đúng câu đang làm, số câu đã sai giữ nguyên. Mở app từ đầu thì màn giới thiệu có nút "Thi tiếp từ câu 8", kèm lối "Thi lại từ đầu".
+- [ ] Khi chọn "Thi lại từ đầu" thì lần thi dở mất, không gửi gì, và thi từ câu 1 với bộ câu mới.
+- [ ] Khi thi tiếp mà máy chủ không còn bộ câu đó thì lần thi coi như mất; app nói vậy và cho thi lại từ câu 1.
 - [ ] Khi quá 30 phút thì lần thi đó mất, thi lại từ câu 1.
 - [ ] Khi gặp câu ghép cặp thì ghép sai từ hai lần mới tính là sai một câu, như trong bài học.
 - [ ] Khi xoay máy giữa bài thi thì câu đang làm và phần đã chọn giữ nguyên.
@@ -284,7 +288,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | Chặng đã vượt, đã học hết bài hiện có, dòng báo chưa cập nhật được, dòng "Gửi lại" ở đầu trang | Thành phần dòng và thẻ của lộ trình |
 | Đã xong HSK 1, mời xem gói HSK 2 | Thẻ bài nổi bật, lời khác, thêm lối phụ "Ôn tập" |
 | Cần cập nhật app để thi | Như `LessonScreen_error`, lời khác |
-| "Thi tiếp từ câu 8" | Như `CheckpointScreen_intro`, nút khác |
+| "Thi tiếp từ câu 8" và "Thi lại từ đầu" | Như `CheckpointScreen_intro`, nút khác, thêm lối phụ |
 | "Sắp có" của tab chưa làm, chỉ trong thời gian phát triển (mục 9) | Một dòng chữ giữa màn |
 
 ## 5. Quảng cáo
@@ -339,7 +343,8 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | --- | --- | --- |
 | Thi vượt chặng nào | Luôn là chặng đang học, mỗi lần một chặng, kể cả khi chạm một chặng khóa ở xa | Lời của màn giới thiệu nói qua chặng 2 thì mở chặng 3; nhảy nhiều chặng đã có kiểm tra đầu vào |
 | Dạng câu trong bài thi | Không có câu nói, câu viết chữ và thẻ giới thiệu | Màn giới thiệu ghi "nghe, đọc và ghép câu"; câu nói tốn lượt chấm và không tính điểm |
-| Bài nổi bật khi học hai khóa | Một bài duy nhất, ở khóa vừa học gần nhất | Mở app là biết học gì; hai nút chính thì người học lại phải chọn |
+| Bài nổi bật khi học hai khóa | Một bài duy nhất, ở khóa vừa học gần nhất; khóa đó không còn bài học được (xong hết hay gói hết hạn) thì ở khóa kia | Mở app là biết học gì; hai nút chính thì người học lại phải chọn |
+| Chặng trước chỗ được xếp ở phần mở đầu | Coi như đã vượt, các bài mở | Người học đã chứng tỏ biết phần đó, và vẫn quay lại học được |
 | Thứ tự của nút chính | Gửi lại, Học tiếp, Học lại, Học | Chưa gửi được thì bài sau chưa mở nên phải xong trước; bài đang dở tốn ít công nhất để xong |
 | Số phút của bài bỏ dở | Chưa tính vào hôm nay tới khi xong bài | Máy chủ tính số phút từ kết quả, mà kết quả chỉ gửi khi bài xong |
 | Người miễn phí xong HSK 1 | Thẻ nổi bật mời xem gói, kèm lối ôn tập | Trang không được trống việc để làm, và không bắt mua |
@@ -373,11 +378,11 @@ Số lát ở đây là của `path`; lát của `lesson` theo spec `lesson`, m�
 
 | Lát | Nội dung | Kịch bản | Cần có trước |
 | --- | --- | --- | --- |
-| 1 | Khung bốn tab, lộ trình tối thiểu một chặng, vào bài và về lộ trình, bài sau mở theo trả lời của máy chủ giả; màn lỗi | KB-1 (khung chờ, trang đã tải, nút "Học" và "Học lại"), KB-3 (vào bài, học xong quay về, chưa cập nhật được), KB-7 | `lesson` lát 0; làm cùng `lesson` lát 1 |
-| 2 | Bài đang dở, số phút còn lại, kết quả chưa gửi, hai lý do khóa, hai khóa trên một trang | Phần còn lại của KB-1 (trừ thẻ mời gói) và KB-3, KB-4 (trừ nút thi vượt), KB-5 | `path` lát 1, `lesson` lát 2 |
+| 1 | Khung bốn tab, lộ trình tối thiểu một chặng, vào bài và về lộ trình, bài sau mở theo trả lời của máy chủ giả; màn lỗi. Chạm bài khóa thì hiện lý do ngắn gọn, ví dụ "Học xong bài 3 để mở"; bảng đầy đủ ở lát 2 | KB-1 (khung chờ, trang đã tải, nút "Học" và "Học lại"), KB-3 (vào bài, học xong quay về, chưa cập nhật được), KB-7 | `lesson` lát 0; làm cùng `lesson` lát 1 |
+| 2 | Bài đang dở, số phút còn lại, kết quả chưa gửi, hai lý do khóa, hai khóa trên một trang | Phần còn lại của KB-1 (trừ thẻ mời gói và gói hết hạn) và KB-3, KB-4 (trừ nút thi vượt), KB-5 | `path` lát 1, `lesson` lát 2 |
 | 3 | Thẻ từ đến hạn và lối sang ôn tập | KB-2 | `path` lát 1, feature ôn tập |
-| 4 | Khóa vì gói, mua xong quay lại, thẻ mời khi xong HSK 1 | KB-6, tiêu chí xong HSK 1 của KB-1 | `path` lát 2, màn gói trả phí |
-| 5 | Thi vượt chặng và lối vào từ KB-4 | KB-8, KB-9, KB-10, KB-11 | `path` lát 2, `lesson` lát 2 và 3. Trường hợp liên quan tới gói cần thêm `path` lát 4 |
+| 4 | Khóa vì gói, mua xong quay lại, thẻ mời khi xong HSK 1 | KB-6, tiêu chí xong HSK 1 và gói hết hạn của KB-1 | `path` lát 2, màn gói trả phí |
+| 5 | Thi vượt chặng và lối vào từ KB-4 | KB-8, KB-9, KB-10, KB-11 | `path` lát 2; `lesson` lát 2, 3 và 5 (lát 5 có bảng tra từ). Trường hợp liên quan tới gói cần thêm `path` lát 4 |
 
 KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trường hợp đã ghi.
 
@@ -401,3 +406,4 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: bảng lát, bài nổi bật khi học hai khóa, thứ tự của nút chính, xong HSK 1 khi chưa có gói, thi vượt chỉ khi đủ đề và giữ chỗ dở 30 phút; gộp hai câu hỏi thành một |
 | 2027-01-01 | AI | Chốt số bài của chặng đã vượt (KB-10) và việc gửi câu sai của lần thi trượt (KB-11) |
 | 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |
+| 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: bài nổi bật khi gói hết hạn, chặng trước chỗ được xếp, thi lại từ đầu khi có lần thi dở, mất bộ câu, chạm bài khóa ở lát 1, lát 5 cần `lesson` lát 5 |

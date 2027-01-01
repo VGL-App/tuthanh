@@ -49,7 +49,7 @@ Ví dụ lấy từ nội dung mẫu: bài 3 "Đây là cái gì?" của chặng
 - **Câu đã xong:** đã trả lời đúng, hoặc đã hiện đáp án. Câu nói đã xong khi có kết quả chấm, đã tự so, hay đã bỏ qua. Câu của phần kiểu đề đã xong khi nộp bài. Sai lần đầu mà còn được làm lại thì câu **chưa** xong.
 - Loa, chữ Hán đang che, pinyin và bảng nghĩa nào làm lộ đáp án thì chỉ mở khi câu đã xong.
 - **Câu tính điểm:** mọi câu trừ thẻ giới thiệu, câu nói, và câu bị bỏ.
-- **Bài đã chốt:** kết quả đã tính xong và được gửi đi (KB-36).
+- **Bài đã chốt:** kết quả đã tính xong và được gửi đi (KB-36). Bài chốt khi mọi câu tính điểm đều đã xong hoặc đã bỏ. Bài chỉ có thẻ và câu nói thì chốt khi tới hết bài.
 - **Lỗi kết nối:** không kết nối được tới máy chủ hay nơi chứa file, hoặc đứt giữa chừng. **Máy chủ lỗi:** kết nối được nhưng máy chủ trả lời là lỗi.
 
 ### Nhóm A. Khung chung của bài
@@ -549,8 +549,10 @@ Màn: `LessonResultScreen_passed`.
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi xong câu tính điểm cuối cùng thì bài chốt và kết quả được gửi ngay, trước vòng ôn câu sai. Bài có phần kiểu đề thì chốt lúc nộp bài.
-- [ ] Khi còn câu nói nằm sau câu tính điểm cuối thì vẫn làm tiếp các câu đó; kết quả của chúng gửi bổ sung. Thoát lúc này thì câu chưa làm ghi là bỏ qua.
+- [ ] Khi không còn câu tính điểm nào chưa xong hay chưa bỏ thì bài chốt và kết quả được gửi ngay, trước vòng ôn câu sai. Câu tính điểm cuối bị bỏ vì không tải được thì bài cũng chốt. Bài có phần kiểu đề thì chốt lúc nộp bài.
+- [ ] Khi bài vốn chỉ có thẻ và câu nói thì bài chốt khi tới hết bài.
+- [ ] Khi còn câu nói nằm sau câu tính điểm cuối thì lúc chốt các câu đó được gửi luôn là bỏ qua, rồi người học vẫn làm tiếp; làm câu nào thì kết quả mới gửi bổ sung và thay cho "bỏ qua". Thoát lúc này thì không mất gì, câu chưa làm vẫn là bỏ qua.
+- [ ] Khi máy chủ đã trả lời thì điểm, đạt hay chưa và bài tiếp theo trên màn theo máy chủ. Chưa có trả lời thì hiện điểm app tự tính và theo KB-39.
 - [ ] Khi trả lời đúng ngay lần đầu từ 80% số câu tính điểm thì bài đạt. Ví dụ đúng 12 trên 13 câu thì ghi 92%.
 - [ ] Khi tính điểm thì gộp câu của phần học và phần kiểu đề; không tính thẻ giới thiệu, câu nói và câu bị bỏ.
 - [ ] Khi xem kết quả thì điểm nói nằm ở thẻ riêng, ghi rõ không tính vào điểm bài.
@@ -563,7 +565,7 @@ Trường hợp đặc biệt:
 - [ ] Khi bài không có câu nói nào thì không có thẻ điểm nói.
 - [ ] Khi bài vốn chỉ có thẻ và câu nói thì học tới hết là đạt; màn kết quả không ghi phần trăm.
 - [ ] Khi bài có câu tính điểm nhưng mọi câu đó đều bị bỏ vì không tải được thì app không nói đạt hay chưa đạt và không gửi kết quả; màn nói chưa tính được điểm và có nút "Tải lại bài". Tải được thì làm các câu còn thiếu.
-- [ ] Khi mọi câu tính điểm đều được bỏ qua bằng nút dành cho trình đọc màn hình (KB-23) thì học tới hết là đạt, như bài chỉ có thẻ.
+- [ ] Khi mọi câu tính điểm đều được bỏ qua bằng nút dành cho trình đọc màn hình (KB-23) thì học tới hết là đạt và chốt lúc đó, như bài chỉ có thẻ.
 - [ ] Khi bài tiếp theo cần gói trả phí hay không còn bài nào thì nút chính là "Về lộ trình".
 - [ ] Khi học lại bài đã đạt mà điểm thấp hơn thì bài vẫn là đã đạt, điểm cao nhất được giữ.
 
@@ -601,7 +603,8 @@ Màn: `LessonResultScreen_submit-error`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi máy chủ lỗi lúc gửi thì người học vẫn thấy điểm, lời báo kết quả đã giữ trên máy và nút "Gửi lại". Lỗi kết nối thì thông báo mất mạng chung hiện trước, đóng rồi thì thấy màn này.
-- [ ] Khi đang ở vòng ôn câu sai hay câu nói cuối mà gửi không được thì app không ngắt người học, chỉ báo ở màn kết quả.
+- [ ] Khi đang ở vòng ôn câu sai hay câu nói cuối mà máy chủ lỗi lúc gửi thì app không ngắt người học, chỉ báo ở màn kết quả.
+- [ ] Khi đang ở các chỗ đó mà lỗi kết nối thì thông báo mất mạng chung hiện lên; đóng rồi thì về đúng câu đang làm, và màn kết quả báo chưa gửi được nếu lúc đó vẫn chưa gửi xong.
 - [ ] Khi chưa gửi được thì app không nói bài sau đã mở và không nói chuỗi ngày đã tăng.
 - [ ] Khi gửi lại được thì màn trở thành kết quả bình thường.
 - [ ] Khi về lộ trình hay đóng app lúc chưa gửi được thì app tự gửi lại khi có mạng hoặc ở lần mở sau.
@@ -733,7 +736,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | Cài đặt: hiện pinyin, giờ nhắc, mốc đã mời đăng nhập và đã mời nhắc | Giữ lựa chọn của người học | Tới khi xóa dữ liệu app |
 | Mốc "hôm nay đã học" | Chỉ để không nhắc khi đã học (ADR-1005) | Tới ngày sau |
 
-**Dữ liệu gửi đi:** bản ghi giọng nói gửi tới máy chủ của app rồi tới dịch vụ chấm, chấm xong thì xóa ở cả hai nơi. Kết quả từng câu gửi tới máy chủ một lần khi bài chốt; câu nói làm sau lúc chốt thì gửi bổ sung. Kết quả của vòng ôn câu sai không gửi. Báo lỗi chỉ gồm mã bài, phiên bản, mã câu, loại lỗi.
+**Dữ liệu gửi đi:** bản ghi giọng nói gửi tới máy chủ của app rồi tới dịch vụ chấm, chấm xong thì xóa ở cả hai nơi. Kết quả từng câu gửi tới máy chủ một lần khi bài chốt, kèm danh sách câu bị bỏ và lý do; câu nói chưa làm lúc đó gửi là bỏ qua, làm sau thì gửi bổ sung. Kết quả của vòng ôn câu sai không gửi. Báo lỗi chỉ gồm mã bài, phiên bản, mã câu, loại lỗi.
 
 **Sự kiện phân tích:** đây là đề xuất, lấy từ mục 9 của bản đề xuất app, thêm `passed` ở `lesson_completed` và `lesson_id` ở ba sự kiện cuối; chỉ có hiệu lực khi spec được xác nhận. Sự kiện bắt đầu thi vượt nằm ở spec `path`. Không kèm dữ liệu cá nhân, chữ người dùng gõ, âm thanh hay điểm từng âm.
 
@@ -790,7 +793,7 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | Việc | Quyết định | Lý do |
 | --- | --- | --- |
 | Thứ tự trong bài | Phần học, phần kiểu đề, vòng ôn câu sai, kết quả | Màn ôn câu sai ghi "làm lại là xong bài", nên nó đứng cuối |
-| Lúc bài chốt | Ngay sau câu tính điểm cuối hay khi nộp phần kiểu đề, trước vòng ôn câu sai | Vòng ôn và các câu nói cuối không đổi điểm bài, nên thoát ở đó không được làm mất bài đã học |
+| Lúc bài chốt | Khi không còn câu tính điểm nào chưa xong hay chưa bỏ, hoặc khi nộp phần kiểu đề, trước vòng ôn câu sai. Bài chỉ có thẻ và câu nói thì chốt khi tới hết bài | Vòng ôn và các câu nói cuối không đổi điểm bài, nên thoát ở đó không được làm mất bài đã học |
 | Vòng ôn câu sai | Chỉ câu của phần học, mỗi câu một lần, không tính câu nói | Câu kiểu đề đã xem lại sau khi nộp; câu nói tốn lượt chấm |
 | Ghép cặp tính điểm | Ghép sai từ hai lần là câu sai | Cần một kết quả đúng hay sai cho cả câu; một lần chạm nhầm trong nhiều cặp chưa phải là không biết |
 | Viết chữ tính điểm | Sai khi một nét sai hai lần. Xin gợi ý không trừ điểm bài, chỉ ghi vào kết quả gửi đi | Điểm bài không nên phạt người xin gợi ý; máy chủ vẫn biết để tính lịch ôn |
@@ -806,7 +809,8 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | Thời gian ghi tối đa | 15 giây, rồi tự dừng và gửi | Số đề xuất ở ADR-1002, đủ cho câu HSK 1-2 |
 | Chờ chấm tối đa | 15 giây | Đích là dưới 2 giây; quá 15 giây thì cho gửi lại. Máy vẫn có mạng thì không hiện thông báo mất mạng, theo ngoại lệ ở ADR-1001, mục 7 |
 | Rời câu khi đang chờ chấm | Không trừ lượt; máy chủ chịu chi phí nếu dịch vụ đã chấm | Bản đề xuất đã duyệt (mục 4) ghi thoát giữa chừng thì số lượt không đổi |
-| Gửi kết quả | Lưu trên máy sau từng câu, gửi một lần khi bài chốt. Câu nói làm sau đó gửi bổ sung bằng mã mới | "Làm lại từ đầu" phải xóa được các câu của lần dở; kết quả đã gửi thì không sửa |
+| Gửi kết quả | Lưu trên máy sau từng câu, gửi một lần khi bài chốt, câu nói chưa làm gửi luôn là bỏ qua. Câu nói làm sau đó gửi bổ sung bằng mã mới, máy chủ lấy kết quả mới thay cho "bỏ qua" | "Làm lại từ đầu" phải xóa được các câu của lần dở; thoát sau lúc chốt không phải gửi gì thêm; kết quả đã gửi thì không sửa |
+| Điểm trên màn kết quả | Theo máy chủ khi có trả lời; app và máy chủ dùng cùng một luật tính điểm ([hợp đồng dữ liệu](../../research/lesson-contract.md), mục 5) | Bài sau mở theo máy chủ, nên điểm trên màn không được nói khác |
 | Học tiếp bài dở | Nút "Học tiếp" vào thẳng câu dở; lối khác mới hỏi | Nút đã nói rõ ý định, hỏi nữa là thừa một chạm |
 | Bài không có câu tính điểm | Bài vốn chỉ có thẻ và câu nói: học hết là đạt. Câu tính điểm mất vì lỗi tải: không kết luận | Lỗi tải không được thành một bài đạt |
 | Sau bài đầu đạt | Kết quả, mời đăng nhập, mời nhắc học. Bỏ màn chuỗi ngày ở lần này | Chuỗi 1 ngày chưa có gì để xem; không để bốn màn nối nhau |
@@ -828,7 +832,7 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | ADR-1002 bắt nói có bên thứ ba chấm; chữ trên `mic-rationale` chỉ ghi "dịch vụ chấm phát âm" | Đổi thành: "File ghi âm được gửi tới máy chủ của app và một dịch vụ chấm bên ngoài, chấm xong là xóa." |
 | ADR-1005 ghi "khoảng 20:00"; thiết kế ghi "Bật nhắc lúc 20:00" và "Lời nhắc lúc 20:00 tự bật" | Thêm chữ "khoảng" |
 | Sổ lỗi sai chỉ bỏ câu khi đúng ở hai ngày khác nhau; màn `review-mistakes` dễ hiểu là làm lại ngay thì câu không vào ôn tập | Câu sai lần đầu luôn vào sổ lỗi sai, làm lại trong bài không gỡ ra |
-| Phần kiểu đề HSK 1 hiện pinyin, nhưng hợp đồng không có trường nói phần nào hiện | HSK 1 hiện, HSK 2 ẩn, app suy ra từ cấp của bài |
+| Phần kiểu đề HSK 1 hiện pinyin, nhưng hợp đồng không có trường nói phần nào hiện | HSK 1 hiện, HSK 2 ẩn, app suy ra từ cấp của bài, trường `hskLevel` trong JSON bài |
 
 ### Thứ tự làm đề xuất
 
@@ -836,8 +840,8 @@ Lát 0 là phần nền, chưa có màn nào. Từ lát 1, mỗi lát chạy đ�
 
 | Lát | Nội dung | Kịch bản |
 | --- | --- | --- |
-| 0 | Nền: `:core:api` và `:core:api-fake` (ADR-1001); `:core:exercise` kèm khung đăng ký dạng bài, mỗi dạng tự khai trong file riêng để các lát sau ít sửa chung một chỗ; phát tiếng ở `:core:audio`, có nghe chậm; phông chữ Hán (ADR-1007); file mẫu trên R2 staging | Chưa trọn kịch bản nào |
-| 1 | Lộ trình tối thiểu (spec `path`, lát 1), mở bài, làm thẻ từ, thẻ câu, chọn nghĩa, đúng sai, xem điểm. Kết quả gửi một lần khi bài chốt, máy chủ giả trả trạng thái mở khóa. Bài giả có ít nhất 5 câu tính điểm. Thoát giữa bài thì về lộ trình, chưa lưu chỗ dở | KB-1, KB-2, KB-3, KB-4, KB-11, KB-12 (trừ thẻ ngữ pháp), KB-13, KB-18, KB-36, KB-37, trừ các tiêu chí ở bảng dưới |
+| 0 | Phần nền, sáu ticket ở bảng dưới | Chưa trọn kịch bản nào |
+| 1 | Lộ trình tối thiểu (spec `path`, lát 1), mở bài, làm thẻ từ, thẻ câu, chọn nghĩa, đúng sai, xem điểm. Kết quả gửi một lần khi bài chốt, máy chủ giả trả trạng thái mở khóa. Bài giả có ít nhất 5 câu tính điểm. Thoát giữa bài thì về lộ trình, chưa lưu chỗ dở. Gửi kết quả bị lỗi thì vẫn giữ điểm trên màn, có nút "Gửi lại", không nói bài sau đã mở; thoát khỏi màn thì kết quả mất, vì chưa có hàng chờ | KB-1, KB-2, KB-3, KB-4, KB-11, KB-12 (trừ thẻ ngữ pháp), KB-13, KB-18, KB-36, KB-37, trừ các tiêu chí ở bảng dưới |
 | 2 | Lưu chỗ dở, hàng chờ kết quả, gửi lại | KB-5, KB-39, và phần còn lại của KB-2, KB-36 theo bảng dưới |
 | 3 | Các dạng chọn và xếp còn lại, thẻ ngữ pháp | KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21 |
 | 4 | Bàn phím pinyin | KB-22 |
@@ -848,6 +852,19 @@ Lát 0 là phần nền, chưa có màn nào. Từ lát 1, mỗi lát chạy đ�
 | 9 | Hội thoại | KB-26 |
 | 10 | Viết chữ, làm cùng feature luyện viết | KB-23, KB-24 |
 | 11 | Chuỗi ngày, lời mời đăng nhập, lời mời nhắc học | KB-40, KB-41, KB-42 |
+
+Lát 0 tách thành sáu ticket:
+
+| Ticket | Nội dung |
+| --- | --- |
+| a. Vỏ app | Không quảng cáo, không gọi UMP, gỡ AppsFlyer, `:app` tự khai báo luật sao lưu (ADR-1006; ADR-1003, mục 2) |
+| b. `:core:api` và `:core:api-fake` | `:core:api` chỉ gồm interface repository, model, phần đọc JSON và kiểm `AssetPath`; bản giả chạy bằng JSON mẫu theo hợp đồng. Retrofit, phiên khách và xử lý 401 để tới khi có backend (ADR-1001) |
+| c. `:core:designsystem` | Token và thành phần dùng chung còn thiếu so với thiết kế, cùng phông chữ Hán (ADR-1007) |
+| d. `:core:exercise` | Khung câu hỏi kèm khung đăng ký dạng bài; mỗi dạng tự khai trong file riêng để các lát sau ít sửa chung một chỗ |
+| e. `:core:audio` | Phát tiếng, có nghe chậm. File mẫu là tiếng tổng hợp bằng giọng có sẵn trên máy dev, chỉ để thử ở staging |
+| f. Gói thiết kế | Xuất ảnh và số liệu của `path`, `lesson` vào `design/`; đang làm ở nhánh `claude/thiet-ke-path-lesson` |
+
+File tiếng mẫu đóng trong `:core:api-fake` hay bản staging, không đưa lên R2 và không có trong bản phát hành. Trước khi phát hành phải thay bằng giọng thật.
 
 Tiêu chí của lát 1 để lại cho lát sau:
 
@@ -865,7 +882,7 @@ Tiêu chí của lát 1 để lại cho lát sau:
 | KB-36 | Học lại bài đã đạt giữ điểm cao nhất | 2 |
 | KB-37 | Câu phần kiểu đề gộp một dòng | 6 |
 
-KB-43 áp cho mọi lát có giao diện. Mọi lát cần lát 0. Lát 3 tới 7, 10 và 11 cần thêm lát 1 và 2, rồi làm song song được; lát 8 và 9 cần lát 7. Lát 11 cần feature đăng nhập và phần gửi nhắc học.
+KB-43 áp cho mọi lát có giao diện. Mọi lát cần lát 0. Lát 3 tới 7, 10 và 11 cần thêm lát 1 và 2, rồi làm song song được; lát 8 cần lát 7; lát 9 cần lát 7 và 8, vì hội thoại có bỏ qua câu nói và hết lượt giữa đoạn. Lát 11 cần feature đăng nhập và phần gửi nhắc học.
 
 Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006, ADR-1007, đã `accepted` ngày 2027-01-01 (ADR-1008).
 
@@ -873,6 +890,7 @@ Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006,
 
 Không chặn việc viết code với dữ liệu giả, nhưng thiếu một điều thì không mở `feature_lesson_enabled` cho người dùng thật:
 
+- Tiếng trong bài là giọng thật, không còn tiếng tổng hợp của bản staging.
 - Có người biết tiếng Trung và Hán Việt duyệt xong nội dung bài, âm Hán Việt, giải thích đáp án sai và lời khuyên phát âm của ít nhất một chặng HSK 1 (5 bài). Nội dung mẫu do AI soạn không đưa vào bản phát hành.
 - Đã chọn hãng chấm phát âm, và hãng cam kết bằng văn bản là xóa bản ghi ngay sau khi chấm (ADR-1002, mục 5). Lời giải thích ở KB-27 hứa điều này với người học.
 - Các việc của người ở ADR-1002, mục 7 và 8, và ở ADR-1007 (xem lại giấy phép dữ liệu nét) đã xong.
@@ -891,3 +909,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: thêm lát 0, chốt bài trước vòng ôn câu sai, luật lỗi kết nối, định nghĩa câu đã xong, trình đọc màn hình, trường hợp ngắt giữa chừng; chuyển hai câu hỏi sang điều kiện phát hành |
 | 2027-01-01 | AI | Bỏ câu hỏi về chờ chấm quá 15 giây, vì ADR-1001, mục 7, đã có ngoại lệ |
 | 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |
+| 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: tách lát 0 thành sáu ticket, lúc bài chốt, câu nói chưa làm gửi là bỏ qua, điểm theo máy chủ, lỗi kết nối ở KB-39, gửi lỗi ở lát 1, lát 9 cần lát 8 |
