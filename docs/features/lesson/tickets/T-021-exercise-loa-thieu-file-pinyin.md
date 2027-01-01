@@ -1,0 +1,58 @@
+---
+id: T-021
+title: Module core:exercise, loa, thiếu file và công tắc Pinyin
+feature: lesson
+spec: features/lesson/spec.md
+scenarios: []
+owner: Nhật
+status: backlog
+risk: high
+size: M
+depends_on: [T-006, T-012]
+sprint:
+plan:
+auto_run:
+created: 2027-01-02
+---
+
+# T-021: `:CORE:EXERCISE`: LOA, THIẾU FILE VÀ CÔNG TẮC PINYIN
+
+## Mô tả
+
+Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu file và công tắc Pinyin. Ticket thuộc lát 0, chưa trọn kịch bản nào: các dạng bài ở T-013, T-014 và T-022 dùng các phần này.
+
+## Phạm vi
+
+- Nối loa với `:core:audio`: phát khi chạm, tự phát một lần khi câu cần nghe, nghe chậm. Xoay máy thì không tự phát lại.
+- Thiếu file: nút thử lại ở câu dùng file; thử lại một lần vẫn không được thì có nút "Bỏ qua câu này". Câu không cần file đó vẫn trả lời được thì không bị chặn.
+- Công tắc Pinyin, lưu bằng DataStore, giữ qua câu sau và bài sau.
+- Trình đọc màn hình, phần của ticket này: nhãn và trạng thái của loa, nút thử lại, nút "Bỏ qua câu này" và công tắc Pinyin.
+
+**Không bao gồm:**
+
+- Luật tải file, thử lại và `omitted` (T-011), bộ phát tiếng (T-006).
+- Nội dung từng dạng bài (T-013, T-014, T-022).
+- Ẩn nút "Pinyin" và loa ở câu hỏi cách đọc (lát 3, 4).
+
+## File chính
+
+- `core/exercise/`.
+
+## Tài liệu cần đọc
+
+- Spec `lesson`, KB-1 (phần file thiếu), KB-2, KB-43.
+- `docs/features/lesson/design/context/components.md`, mục 4, phần `AudioButton`, `LessonTopBar`.
+- `docs/features/lesson/design/README.md`, mục 2.3 và 6.
+
+## Rủi ro sơ bộ
+
+Cao, do điểm chặn 7 (module core). Tự phát đúng một lần dễ sai khi xoay máy hay quay lại app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+
+## Định nghĩa hoàn thành
+
+- [ ] Test tự phát đúng một lần, nghe chậm, xoay máy không phát lại.
+- [ ] Test thiếu file, thử lại được, thử lại không được rồi bỏ qua câu, và câu không cần file thì không bị chặn.
+- [ ] Công tắc Pinyin giữ qua lần mở sau, có test; ghi DataStore lỗi thì app không dừng.
+- [ ] Trình đọc màn hình đọc được nhãn và trạng thái của các nút trên.
+- [ ] Ở khung 360 x 640 với chữ hệ thống 200%, các nút trên không bị che hay cắt.
+- [ ] CI qua toàn bộ, đã merge vào nhánh chính.
