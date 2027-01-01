@@ -1174,9 +1174,15 @@ object ProductionApiModule {
 
 Vì sao staging cần module tạm: Hilt chỉ báo thiếu binding khi có nơi tiêm. Trong T-003 chưa ai tiêm, nên staging build được dù không có module. Nhưng T-018 chỉ phụ thuộc T-003, không phụ thuộc T-004. ViewModel của nó nằm trong đồ thị Hilt của `:app`, nên merge trước T-004 thì staging không build được. Hai hàm tạm tránh việc đó mà không phải thêm phụ thuộc giữa các ticket.
 
-**Bước 6. Hợp đồng.** Sửa bảy chỗ của `docs/research/lesson-contract.md`, chép đúng chữ dưới đây.
+**Bước 6. Hợp đồng.** Sửa tám chỗ của `docs/research/lesson-contract.md`, chép đúng chữ dưới đây.
 
-Mục 2, cuối mục, ngay sau gạch đầu dòng "Đường dẫn file có mã băm ít nhất 8 ký tự hex...", thêm:
+Mục 2, gạch đầu dòng cuối ("Đường dẫn file có mã băm ít nhất 8 ký tự hex..."), thay cả dòng bằng dòng dưới đây. Chữ cũ hẹp hơn `AssetPath` và ADR-1001, vốn nhận cả thư mục phiên bản mà JSON mẫu của T-004 dùng:
+
+```markdown
+- Đường dẫn file có thư mục phiên bản (`v1/`), hoặc phiên bản hay mã băm trong tên file (mã băm ít nhất 8 ký tự hex viết thường, 0-9, a-f); nội dung đổi thì đường dẫn đổi. Sai dạng này thì app bỏ qua câu dùng file đó.
+```
+
+Mục 2, ngay sau dòng vừa thay, thêm:
 
 ```markdown
 - `syllables` có ít nhất một âm tiết; mỗi âm tiết có `hanzi`, `pinyin` không trắng và `tone` là số nguyên 1 tới 5, 5 là thanh nhẹ. Từ không đạt một trong các điều kiện này là từ hỏng: app bỏ cả từ, câu hỏi về từ đó là `invalid_content`. `tone` là thanh gốc, chưa tính biến điệu, và phải khớp dấu của `pinyin`; app không kiểm được điều này, nên phần soạn nội dung phải bảo đảm.
@@ -1314,7 +1320,7 @@ Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` 
 | Tạo | `core/api/src/main/kotlin/com/vglstudio/tuthanh/core/api/json/ReceiptDtos.kt` | Bước 4 |
 | Tạo | `app/src/production/kotlin/com/vglstudio/tuthanh/di/ProductionApiModule.kt` | Bước 5 |
 | Tạo | `app/src/staging/kotlin/com/vglstudio/tuthanh/di/StagingApiModule.kt` | Bước 5, tạm tới T-004 |
-| Sửa | `docs/research/lesson-contract.md` | Bước 6: thêm mẫu lộ trình ở mục 8.1, luật của `syllables` ở mục 2, các quy tắc câu hỏng và thiếu khóa ở mục 3 và 5, giá trị lạ ở mục 6 |
+| Sửa | `docs/research/lesson-contract.md` | Bước 6: thêm mẫu lộ trình ở mục 8.1, dạng đường dẫn file và luật của `syllables` ở mục 2, các quy tắc câu hỏng và thiếu khóa ở mục 3 và 5, giá trị lạ ở mục 6 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ContractSamples.kt` | Hàm dựng JSON cho test, mục 4 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ReadLessonTest.kt` | Mục 4 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ReadPathTest.kt` | Mục 4 |
@@ -1798,7 +1804,7 @@ Chưa thử: phần sửa hợp đồng ở bước 6 (chỉ là tài liệu), v
 
 ## 6. Ảnh hưởng chéo
 
-- **File dùng chung bị chạm:** chỉ `docs/research/lesson-contract.md`, thêm các đoạn ở bước 6, không đổi chữ đã có. Không script, workflow hay test nào đọc file này.
+- **File dùng chung bị chạm:** chỉ `docs/research/lesson-contract.md`, thêm các đoạn ở bước 6; chữ đã có chỉ đổi một dòng, về dạng đường dẫn file ở mục 2. Không script, workflow hay test nào đọc file này.
 - **Test quét mã nguồn có sẵn:** `app/src/test/kotlin/com/vglstudio/tuthanh/LocalRemoteValuesSourceSetTest.kt` và hai test `...SourceSetTest` cạnh nó quét `app/src/`, tìm ký hiệu của quảng cáo và Remote Config; hai Hilt module mới không có ký hiệu đó. `AppShellNoAdsSourceTest` của T-002 cũng vậy.
 - **Task có thể chạy song song:** T-002, T-006, T-007 không sửa file nào ở mục 3.2.
 - **Đề xuất thứ tự chạy:** sau T-001, trước T-004, T-011, T-015, T-018. T-018 merge trước hay sau T-004 đều được nhờ `StagingApiModule`.
