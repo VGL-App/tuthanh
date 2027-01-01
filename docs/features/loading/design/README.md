@@ -21,7 +21,7 @@ Phiên tự chạy chỉ đọc thư mục này, không mở được Figma.
 
 ## 1. Các màn hình và trạng thái
 
-Thiết kế này là bản của dự án mẫu (màu xanh lục, phông Inter). Từ ngày 2027-01-01 app dùng thương hiệu Bốn thanh (màu, phông Onest, dấu logo, khẩu hiệu), nên mã màu ở mục 3 và ảnh trong `screens/` không còn là giá trị của app, và ảnh so sánh trong `review/` lệch nhiều hơn; độ lệch đó do thương hiệu, không phải lỗi bố cục. Tên vai trò màu và kiểu chữ ở mục 3 vẫn đúng. Vẽ lại thiết kế theo Bốn thanh là việc riêng.
+Thiết kế này là bản của dự án mẫu (màu xanh lục, phông Inter). Từ ngày 2027-01-01 app dùng thương hiệu Bốn thanh (màu, phông Onest, dấu logo, khẩu hiệu), nên mã màu ở mục 3 và ảnh trong `screens/` không còn là giá trị của app, và ảnh so sánh trong `review/` lệch nhiều hơn; độ lệch đó do thương hiệu, không phải lỗi bố cục. Tên vai trò màu và kiểu chữ ở mục 3 vẫn đúng; riêng nền màn hình là `background`, không phải `surface`: ở dự án mẫu hai vai trò này cùng một màu, ở Bốn thanh chúng khác nhau và `surface` chỉ dành cho thẻ, sheet, hộp thoại. Vẽ lại thiết kế theo Bốn thanh là việc riêng.
 
 | Màn hình (composable) | Trạng thái | Ảnh trong `screens/`, số liệu trong `context/` | Kịch bản |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ Thiết kế dùng màu, phông và cỡ chữ chưa có trong hệ thống thi�
 
 | Mã màu sáng | Mã màu tối | Vai trò | Dùng cho |
 | --- | --- | --- | --- |
-| #F7FAF8 | #101F1D | `background`, `surface` | Nền màn hình |
+| #F7FAF8 | #101F1D | `background` | Nền màn hình |
 | #17352F | #EFF8F4 | `onSurface` | Tên app, tiêu đề lỗi |
 | #6D8079 | #96ADA5 | `onSurfaceVariant` | Khẩu hiệu, nhãn đang tải, dòng hướng dẫn, lời hướng dẫn khi lỗi, chân trang, biểu tượng khóa |
 | #147D68 | #84DCC1 | `primary` | Nền logo, phần đã chạy của thanh tiến trình, phần trăm khi đang tải, nền nút |

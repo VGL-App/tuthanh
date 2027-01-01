@@ -1,14 +1,19 @@
 package com.vglstudio.tuthanh.feature.loading
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.R as DesignSystemR
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -174,6 +180,36 @@ class LoadingScreenTest {
         val footerTop = footer.getUnclippedBoundsInRoot().top
         val retryBottom = composeRule.onNodeWithTag(LoadingTestTags.RETRY).getUnclippedBoundsInRoot().bottom
         assertTrue("footer top $footerTop overlaps retry bottom $retryBottom", footerTop >= retryBottom)
+    }
+
+    @Test
+    fun light_screenIsPaintedWithBackground() = assertScreenIsPaintedWithBackground(darkTheme = false)
+
+    @Test
+    fun dark_screenIsPaintedWithBackground() = assertScreenIsPaintedWithBackground(darkTheme = true)
+
+    /** The design paints screens with `background`; `surface` is for cards, sheets and dialogs. */
+    private fun assertScreenIsPaintedWithBackground(darkTheme: Boolean) {
+        var background = Color.Unspecified
+        var surface = Color.Unspecified
+        composeRule.setContent {
+            AppTheme(darkTheme = darkTheme) {
+                background = MaterialTheme.colorScheme.background
+                surface = MaterialTheme.colorScheme.surface
+                LoadingScreen(uiState = LoadingUiState.InProgress(0.68f), appName = APP_NAME, onRetry = {})
+            }
+        }
+        composeRule.waitForIdle()
+        assertNotEquals("the two roles must differ for this test to tell them apart", background, surface)
+
+        val view = (composeRule as AndroidComposeTestRule<*, *>).activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val screen = composeRule.onNodeWithTag(LoadingTestTags.SCREEN).fetchSemanticsNode().boundsInWindow
+        // Inside the side padding of the content, so nothing is drawn over the screen colour there.
+        val inset = with(composeRule.density) { 8.dp.toPx() }
+        val painted = Color(bitmap.getPixel((screen.left + inset).toInt(), (screen.top + inset).toInt()))
+        assertEquals(background, painted)
     }
 
     private companion object {

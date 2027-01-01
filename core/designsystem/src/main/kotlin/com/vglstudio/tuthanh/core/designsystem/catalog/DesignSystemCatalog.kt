@@ -155,7 +155,7 @@ internal const val CATALOG_CONTENT_TAG = "catalog_content"
  */
 @Composable
 internal fun CatalogPage(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .wrapContentHeight(align = Alignment.Top, unbounded = true)

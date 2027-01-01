@@ -24,8 +24,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The theme has exactly the values of the "Bốn thanh" design (ADR-0008). `brand-tokens.json` in the test resources is
- * a copy of the token file of the design; when the design changes, copy the new file first, then change the theme.
+ * The theme has exactly the colours and text styles of the "Bốn thanh" design (ADR-0008). `brand-tokens.json` in the
+ * test resources is a copy of the token file of the design; when the design changes, copy the new file first, then
+ * change the theme. The other values of the file (spacing, radius, stroke, size) are not checked here.
  */
 @RunWith(AndroidJUnit4::class)
 class BrandTokensTest {
