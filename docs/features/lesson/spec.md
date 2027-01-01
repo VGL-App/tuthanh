@@ -461,7 +461,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm dừng thì app gửi đi chấm ngay và hiện "Đang chấm" (`LessonScreen_scoring`).
 - [ ] Khi bấm "Hủy" thì bản ghi bị xóa, về trạng thái chưa ghi và không trừ lượt.
 - [ ] Khi ghi tới 15 giây thì app tự dừng và gửi chấm.
-- [ ] Khi chờ quá 15 giây mà chưa có điểm và máy vẫn có mạng thì chuyển sang `LessonScreen_scoring-error` (KB-32), không hiện thông báo mất mạng.
+- [ ] Khi chờ quá 15 giây mà chưa có điểm và máy vẫn có mạng thì chuyển sang `LessonScreen_scoring-error` (KB-32), không hiện thông báo mất mạng (ADR-1001, mục 7). Lúc đó máy không có mạng thì thông báo mất mạng hiện như ở KB-32.
 
 Trường hợp đặc biệt:
 
@@ -804,7 +804,7 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | Đọc lại câu nói | Không giới hạn số lần ngoài lượt chấm trong ngày; quy tắc sai hai lần không áp cho câu nói | Hội thoại và màn kết quả đều có nút đọc lại |
 | Lượt hội thoại không chấm | Vẫn ghi âm, không gửi đi, tự đi tiếp | Giữ nhịp hội thoại mà không tốn lượt |
 | Thời gian ghi tối đa | 15 giây, rồi tự dừng và gửi | Số đề xuất ở ADR-1002, đủ cho câu HSK 1-2 |
-| Chờ chấm tối đa | 15 giây | Đích là dưới 2 giây; quá 15 giây thì cho gửi lại |
+| Chờ chấm tối đa | 15 giây | Đích là dưới 2 giây; quá 15 giây thì cho gửi lại. Máy vẫn có mạng thì không hiện thông báo mất mạng, theo ngoại lệ ở ADR-1001, mục 7 |
 | Rời câu khi đang chờ chấm | Không trừ lượt; máy chủ chịu chi phí nếu dịch vụ đã chấm | Bản đề xuất đã duyệt (mục 4) ghi thoát giữa chừng thì số lượt không đổi |
 | Gửi kết quả | Lưu trên máy sau từng câu, gửi một lần khi bài chốt. Câu nói làm sau đó gửi bổ sung bằng mã mới | "Làm lại từ đầu" phải xóa được các câu của lần dở; kết quả đã gửi thì không sửa |
 | Học tiếp bài dở | Nút "Học tiếp" vào thẳng câu dở; lối khác mới hỏi | Nút đã nói rõ ý định, hỏi nữa là thừa một chạm |
@@ -821,7 +821,6 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | --- | --- |
 | App không được tự so điểm câu nói (ADR-1002), nhưng thiết kế đánh dấu đạt hay không cho từng chữ, âm đầu, vần, mà hợp đồng chỉ có `passed` cho cả câu | Đề xuất thêm ở mục 8 của hợp đồng, xem câu hỏi 1 |
 | Màn câu nói hiện số lượt còn lại trước lần ghi đầu, nhưng hợp đồng chỉ trả `remaining` sau khi chấm | Đề xuất thêm ở mục 8 của hợp đồng, xem câu hỏi 1 |
-| ADR-1001, mục 7, xếp "quá thời gian" chung với không kết nối được và báo để hiện thông báo mất mạng. Phần thông báo này hiện ngay khi được báo, không tự kiểm máy có mạng hay không | Chờ chấm quá 15 giây mà máy có mạng thì chỉ hiện `LessonScreen_scoring-error`, tức là không báo mất mạng. Cần dev chốt, xem câu hỏi 2 |
 | Hán Việt trong hợp đồng chỉ có cùng nghĩa hay không; nội dung mẫu có ba mức lệch, gần, trùng | Dùng hai mức: lệch thì cảnh báo; gần và trùng thì hiện âm, kèm `note` nếu có |
 | Lời giải thích vì sao sai chỉ có ở dạng có `options`; màn sai lần đầu áp cho cả xếp câu, bỏ từ thừa, gõ pinyin | Không có lời riêng thì chỉ mời thử lại |
 | Đề xuất mục 4 nói lượt chỉ trừ khi có kết quả chấm; hợp đồng và thiết kế trừ lượt khi đọc sang từ khác | Trừ, vì dịch vụ đã chấm, và ghi rõ trên màn |
@@ -883,9 +882,6 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 1. **Máy chủ có nhận phần thêm cho bài học ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.2, không?** Gồm lượt chấm còn lại khi mở bài, `passed` của từng chữ, âm đầu, vần, lấy lại phiên bản cũ của bài đang dở, và hoàn lượt khi người học rời câu.
    - Đề xuất của AI: có. App làm trước với dữ liệu giả có đủ các trường này.
    - Trả lời:
-2. **Chờ chấm quá 15 giây mà máy vẫn có mạng thì chỉ hiện `LessonScreen_scoring-error`, được không?** ADR-1001, mục 7, đang chờ duyệt, xếp mọi trường hợp quá thời gian vào nhóm hiện thông báo mất mạng. Thông báo đó hiện ngay khi được báo, kể cả khi máy có mạng, nên phải chọn một trong hai.
-   - Đề xuất của AI: được. Máy chủ chấm chậm không phải là mất mạng, và thông báo mất mạng che cả nút "Gửi lại" lẫn "Bỏ qua". Khi duyệt ADR-1001 thì ghi thêm ngoại lệ: chờ chấm phát âm quá giờ mà máy vẫn có mạng thì không báo `NetworkFailureReporter`.
-   - Trả lời:
 
 ## 10. Lịch sử
 
@@ -893,3 +889,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | --- | --- | --- |
 | 2027-01-01 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: thêm lát 0, chốt bài trước vòng ôn câu sai, luật lỗi kết nối, định nghĩa câu đã xong, trình đọc màn hình, trường hợp ngắt giữa chừng; chuyển hai câu hỏi sang điều kiện phát hành |
+| 2027-01-01 | AI | Bỏ câu hỏi về chờ chấm quá 15 giây, vì ADR-1001, mục 7, đã có ngoại lệ |

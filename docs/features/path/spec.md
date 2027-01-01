@@ -217,7 +217,8 @@ Tiêu chí chấp nhận:
 - [ ] Khi vượt thì chặng sau mở, và màn cho thấy các bài đầu của chặng đó.
 - [ ] Khi có câu sai thì màn ghi số câu sai sẽ có trong ôn tập, và kết quả gửi đi ghi các câu đó là sai; không sai câu nào thì không có dòng này.
 - [ ] Khi bấm "Học chặng 3" thì vào bài 1 của chặng 3; bấm "Về lộ trình" thì về trang học, chặng 2 ghi là đã vượt.
-- [ ] Khi đã vượt thì các bài của chặng cũ vẫn mở để học lại.
+- [ ] Khi vượt chặng 2 lúc mới học xong 2 bài thì lộ trình vẫn ghi số bài thật "2/5 bài" kèm nhãn "Đã vượt". Học thêm một bài đạt thì thành "3/5 bài", nhãn giữ nguyên.
+- [ ] Khi đã vượt thì mọi bài của chặng đó mở: bài đã xong thì học lại được, bài chưa học thì học tự do theo thứ tự nào cũng được. Học chưa đạt cũng không khóa lại bài hay chặng nào.
 
 Trường hợp đặc biệt:
 
@@ -234,6 +235,12 @@ Tiêu chí chấp nhận:
 - [ ] Khi xem màn này thì thấy các bài nên học lại, kèm số câu sai của từng bài, nhiều câu sai đứng trước.
 - [ ] Khi bấm "Về lộ trình" thì tiến độ cũ nguyên vẹn, không bài nào bị khóa lại.
 - [ ] Khi bấm "Thi lại" thì bắt đầu lại từ câu 1 với đủ số câu được sai và một bộ câu khác do máy chủ chọn. Thi lại bao nhiêu lần cũng được; chỉ phải chờ tải xong đề mới (KB-8).
+- [ ] Khi tới màn này thì app gửi kết quả các câu đã trả lời lên máy chủ; câu sai vào ôn tập như câu sai trong bài học. Câu chưa làm tới không được gửi và không tính là sai.
+
+Trường hợp đặc biệt:
+
+- [ ] Khi gửi kết quả bị lỗi thì màn này vẫn hiện đủ và vẫn bấm "Thi lại" được. Kết quả vào hàng chờ trên máy, tự gửi lại khi có mạng hay khi mở app; trong lúc chờ, đầu trang học có dòng "Gửi lại" như ở KB-3. Lỗi kết nối thì thông báo mất mạng chung hiện trước, đóng rồi thì thấy màn này.
+- [ ] Khi đã thi lại và vượt rồi mà kết quả của lần trượt trước mới gửi được thì chặng vẫn là đã vượt; các câu sai của lần trượt vẫn vào ôn tập.
 
 ### Nhóm C. Chung
 
@@ -294,7 +301,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 
 | Dữ liệu | Mục đích | Giữ trong bao lâu |
 | --- | --- | --- |
-| Kết quả bài thi vượt chưa gửi được | Gửi lại khi có mạng hay khi mở app | Tới khi máy chủ nhận hoặc từ chối hẳn |
+| Kết quả bài thi vượt chưa gửi được, cả lần vượt lẫn lần chưa vượt | Gửi lại khi có mạng hay khi mở app | Tới khi máy chủ nhận hoặc từ chối hẳn |
 | Chỗ đang thi dở: mã bộ câu, câu đang làm, các câu đã trả lời, giờ trả lời cuối | Thi tiếp khi hệ thống đóng app | 30 phút từ câu trả lời cuối, hoặc tới khi thi xong hay chủ động thoát |
 
 Lộ trình, chuỗi ngày, số phút và trạng thái mở khóa lấy từ máy chủ mỗi lần, app không tự tính và không lưu bản sao. Chỗ đang làm dở của bài học do spec `lesson` lưu; lộ trình chỉ đọc để biết bài nào đang dở và tính số phút còn lại. Bài dở trên máy khác thì máy này không biết, vẫn ghi "Học".
@@ -342,6 +349,10 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | Tra từ khi thi | Chỉ sau khi trả lời | Tra trước là lộ đáp án |
 | Nút hiện pinyin khi thi | Giữ như bài học | Thiết kế có nút này |
 | Chặng vượt bằng thi | Ghi "Đã vượt", các bài vẫn mở; chỉ câu sai vào ôn tập, từ của chặng không tự vào lịch ôn | Người học chưa học các từ đó trong app, đưa hết vào sẽ dồn nhiều từ đến hạn |
+| Số bài của chặng đã vượt | Ghi số bài thật, ví dụ "2/5 bài", kèm nhãn "Đã vượt"; không ghi thành 5/5 | Số bài luôn là số bài đã học đạt; người học thấy còn bài nào chưa học để quay lại |
+| Câu sai của lần thi trượt | Gửi lên máy chủ để vào ôn tập, như câu sai trong bài | Đây là chỗ người học còn yếu, bỏ đi thì ôn tập thiếu đúng phần cần ôn. Không làm mất tiến độ |
+| Gửi kết quả trượt bị lỗi | Vào hàng chờ gửi lại, không chặn màn kết quả hay việc thi lại | Lần trượt không mở khóa gì nên người học không cần chờ máy chủ |
+| Lần thi chủ động thoát hay quá 30 phút | Không gửi gì | Hộp hỏi lại đã nói lần thi này không được lưu |
 | Chuyển giữa HSK 1 và HSK 2 | Cùng một trang, cuộn liền nhau | Thiết kế không có nút chọn khóa; bản 1 chỉ có hai khóa |
 | Học lại bài đã xong | Làm lại từ đầu, giữ điểm cao nhất | Theo cách gộp kết quả ở bản đề xuất, mục 7 |
 | Phần dùng chung để làm câu hỏi | Đặt ở một module core mới, tên đề xuất `:core:exercise`; lộ trình, bài học, mở đầu, ôn tập cùng dùng | Feature không được phụ thuộc feature khác (ADR-0001), nên lộ trình không gọi thẳng `:feature:lesson` được |
@@ -378,7 +389,7 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 
 ### Câu hỏi cho dev
 
-1. **Máy chủ có nhận phần thêm cho lộ trình và thi vượt ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.1 và 8.3, không?** Gồm số phút, chữ chính, chuỗi ngày, mục tiêu, từ đến hạn, khóa vừa học; số câu được sai, bài gốc của từng câu, đổi bộ câu mỗi lần thi.
+1. **Máy chủ có nhận phần thêm cho lộ trình và thi vượt ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.1 và 8.3, không?** Gồm số phút, chữ chính, chuỗi ngày, mục tiêu, từ đến hạn, khóa vừa học; số câu được sai, bài gốc của từng câu, đổi bộ câu mỗi lần thi, nhận kết quả của lần thi chưa vượt.
    - Đề xuất của AI: có. App làm trước với dữ liệu giả có đủ các trường này. Thiếu bài gốc của từng câu thì app bỏ phần bài nên học lại.
    - Trả lời:
 
@@ -388,3 +399,4 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 | --- | --- | --- |
 | 2027-01-01 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-01 | AI | Sửa sau rà soát độc lập: bảng lát, bài nổi bật khi học hai khóa, thứ tự của nút chính, xong HSK 1 khi chưa có gói, thi vượt chỉ khi đủ đề và giữ chỗ dở 30 phút; gộp hai câu hỏi thành một |
+| 2027-01-01 | AI | Chốt số bài của chặng đã vượt (KB-10) và việc gửi câu sai của lần thi trượt (KB-11) |

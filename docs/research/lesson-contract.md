@@ -254,3 +254,5 @@ Gộp trong một lần lấy lộ trình, để trang chỉ có một trạng t
 | `sourceLessonId` ở từng câu | Câu thuộc bài nào, để gợi ý bài nên học lại |
 | Đổi bộ câu mỗi lần thi | Mỗi lần lấy đề, máy chủ chọn bộ câu khác từ kho câu của chặng, để thi lại không thành học thuộc đáp án. Kho câu cần nhiều hơn số câu của một đề |
 | `attemptSetId` | Mã của bộ câu, gửi lại cùng kết quả, để máy chủ biết người học đã thi bộ nào |
+| Gửi kết quả bài thi, cả lần vượt lẫn lần chưa vượt | Dạng ở mục 5, thay `lessonId`, `lessonVersion` bằng `unitId`, `attemptSetId`. Chỉ gồm câu đã trả lời: bài thi dừng khi sai quá `maxWrong`, nên lần chưa vượt có ít câu hơn `questionCount`. Trạng thái từng `attemptId` và cách gửi lại như mục 5 |
+| Máy chủ xử lý lần chưa vượt | Đưa câu có `outcome` là `wrong` vào ôn tập và sổ lỗi sai như câu sai trong bài. Không đổi `state`, `bestScore` của bài hay `state` của chặng. Kết quả tới muộn, sau khi chặng đã vượt, thì vẫn ghi câu sai và không làm mất trạng thái đã vượt |
