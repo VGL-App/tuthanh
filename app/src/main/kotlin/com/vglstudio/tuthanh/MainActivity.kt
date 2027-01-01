@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,7 +47,10 @@ class MainActivity : ComponentActivity() {
                     // The surface fills the whole window, including the area behind the system bars,
                     // so those areas take the theme background in both light and dark mode.
                     // testTag shows as resource-id in uiautomator dump, for the scenario files of the plans.
-                    Surface(modifier = Modifier.fillMaxSize().exposeTestTagsForUiAutomator().testTag(APP_ROOT_TAG)) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize().exposeTestTagsForUiAutomator().testTag(APP_ROOT_TAG),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
                         val networkDialogState by networkDialog.state.collectAsState()
                         // Back while the network dialog shows sends the app to the background (plan T-017).
                         NetworkDialogHost(

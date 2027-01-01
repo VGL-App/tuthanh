@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 
@@ -55,7 +54,7 @@ fun PrimaryButton(
             Icon(painter = icon, contentDescription = null, modifier = Modifier.size(IconSize))
             Spacer(modifier = Modifier.width(Spacing.sm))
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 

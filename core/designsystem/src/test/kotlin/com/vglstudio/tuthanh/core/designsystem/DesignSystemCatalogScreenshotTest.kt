@@ -2,8 +2,10 @@ package com.vglstudio.tuthanh.core.designsystem
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.vglstudio.tuthanh.core.designsystem.catalog.AppColorCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.BrandCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.ColorCatalog
+import com.vglstudio.tuthanh.core.designsystem.catalog.PinyinAndHanziCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.SpacingAndComponentCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.TypographyCatalog
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
@@ -31,6 +33,27 @@ class DesignSystemCatalogScreenshotTest {
     fun colors_dark() {
         captureRoboImage("src/test/screenshots/DesignSystem_colors_dark.png") {
             AppTheme(darkTheme = true) { ColorCatalog() }
+        }
+    }
+
+    @Test
+    fun appColors_light() {
+        captureRoboImage("src/test/screenshots/DesignSystem_app_colors_light.png") {
+            AppTheme(darkTheme = false) { AppColorCatalog() }
+        }
+    }
+
+    @Test
+    fun appColors_dark() {
+        captureRoboImage("src/test/screenshots/DesignSystem_app_colors_dark.png") {
+            AppTheme(darkTheme = true) { AppColorCatalog() }
+        }
+    }
+
+    @Test
+    fun pinyinAndHanzi_light() {
+        captureRoboImage("src/test/screenshots/DesignSystem_pinyin_hanzi_light.png") {
+            AppTheme(darkTheme = false) { PinyinAndHanziCatalog() }
         }
     }
 

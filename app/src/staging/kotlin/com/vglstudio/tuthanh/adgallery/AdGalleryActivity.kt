@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.vglstudio.tuthanh.core.ads.AdsController
@@ -37,7 +38,7 @@ class AdGalleryActivity : ComponentActivity() {
             // Provides the ads controller and reports the block of resume ads (G-04).
             AdsHost(ads) {
                 AppTheme {
-                    Surface(modifier = Modifier.fillMaxSize()) {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         AdGalleryRoute(
                             viewModel = viewModel,
                             onExit = ::finish,
