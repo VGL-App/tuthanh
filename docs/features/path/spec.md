@@ -151,7 +151,7 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi chưa lấy được giá từ Google Play thì bảng bỏ dòng giá, các phần khác vẫn đủ.
-- [ ] Khi gói hết hạn thì bài HSK 2 khóa lại với lý do gói, kết quả các bài đã học vẫn hiện.
+- [ ] Khi gói hết hạn thì bài HSK 2 khóa lại với lý do gói, kết quả các bài đã học vẫn hiện. Kết quả HSK 2 còn chờ gửi vẫn được gửi và được ghi; bài HSK 2 đang dở giữ nguyên chỗ dở, có gói lại thì ghi "Học tiếp".
 
 ### KB-7. Không tải được lộ trình
 
@@ -382,7 +382,7 @@ Số lát ở đây là của `path`; lát của `lesson` theo spec `lesson`, m�
 | 2 | Bài đang dở, số phút còn lại, kết quả chưa gửi, hai lý do khóa, hai khóa trên một trang | Phần còn lại của KB-1 (trừ thẻ mời gói và gói hết hạn) và KB-3, KB-4 (trừ nút thi vượt), KB-5 | `path` lát 1, `lesson` lát 2 |
 | 3 | Thẻ từ đến hạn và lối sang ôn tập | KB-2 | `path` lát 1, feature ôn tập |
 | 4 | Khóa vì gói, mua xong quay lại, thẻ mời khi xong HSK 1 | KB-6, tiêu chí xong HSK 1 và gói hết hạn của KB-1 | `path` lát 2, màn gói trả phí |
-| 5 | Thi vượt chặng và lối vào từ KB-4 | KB-8, KB-9, KB-10, KB-11 | `path` lát 2; `lesson` lát 2, 3 và 5 (lát 5 có bảng tra từ). Trường hợp liên quan tới gói cần thêm `path` lát 4 |
+| 5 | Thi vượt chặng và lối vào từ KB-4 | KB-8, KB-9, KB-10, KB-11 | `path` lát 2; `lesson` lát 2, 3, 4 và 5 (lát 4 có câu gõ pinyin, lát 5 có bảng tra từ). Trường hợp liên quan tới gói cần thêm `path` lát 4 |
 
 KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trường hợp đã ghi.
 
@@ -407,3 +407,4 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 | 2027-01-01 | AI | Chốt số bài của chặng đã vượt (KB-10) và việc gửi câu sai của lần thi trượt (KB-11) |
 | 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |
 | 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: bài nổi bật khi gói hết hạn, chặng trước chỗ được xếp, thi lại từ đầu khi có lần thi dở, mất bộ câu, chạm bài khóa ở lát 1, lát 5 cần `lesson` lát 5 |
+| 2027-01-02 | AI theo ADR-1008 | Rà soát độc lập lần ba: không có điểm chặn, 6 điểm nên sửa, đã sửa; phần lớn ở spec `lesson` và hợp đồng dữ liệu. Ở spec này: kết quả và chỗ dở của bài HSK 2 khi gói hết hạn, lát 5 cần thêm `lesson` lát 4 |
