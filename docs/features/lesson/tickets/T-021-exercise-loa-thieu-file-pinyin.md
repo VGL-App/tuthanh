@@ -37,6 +37,7 @@ Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu
 ## File chính
 
 - `core/exercise/`.
+- `core/designsystem/`, file `component/AudioButton.kt`: thêm trạng thái chờ tải, mà T-009 chưa làm (plan T-009, mục 3.1), kèm khóa chữ, test, trang catalog và ảnh chuẩn của trang đó.
 
 ## Tài liệu cần đọc
 

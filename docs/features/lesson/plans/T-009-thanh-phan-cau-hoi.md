@@ -46,15 +46,17 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Gốc Kotlin: `
 
 **Quyết định đã chọn.**
 
-- `AnswerState` có sáu giá trị. `Correct` là đã chọn và đúng, ghi "Đúng". `Solution` là đáp án nhưng người học không chọn, ghi "Đáp án". Hai trạng thái cùng màu, khác chữ. `Wrong` ghi "Bạn chọn" kèm dấu chéo.
+- `AnswerState` có sáu giá trị. `Correct` là đã chọn và đúng, ghi "Đúng". `Solution` là đáp án nhưng người học không chọn, ghi "Đáp án". Hai trạng thái cùng màu, khác chữ. `Wrong` ghi "Bạn chọn" kèm dấu chéo. Dấu chéo có nhãn đọc "Chưa đúng", vì "Bạn chọn" không nói là sai: ở câu đúng hay sai, ô "Đúng" bị chọn nhầm mà chỉ đọc "Đúng, Bạn chọn" thì hiểu ngược. Trạng thái đang chọn vẫn giữ riêng.
 - Viền của `AnswerOption` cộng thêm vào đệm, như `AppChip`, vì thiết kế cộng viền ra ngoài đệm còn Compose vẽ viền vào trong.
 - `AnswerOption` chỉ nhận chạm ở `Default` và `Selected`. Khi bảng phản hồi mở, nơi gọi truyền `enabled = false`; hình không đổi.
 - Loa đang phát: biểu tượng `ic_stop_fill`, trạng thái "Đang phát". Trạng thái chờ tải không thuộc ticket này, T-021 lo.
-- Loa lỗi tải, thiết kế không vẽ: nền `surface`, viền `outline`, biểu tượng `ic_replay`. Không dùng đỏ vì dễ hiểu nhầm là trả lời sai. Trình đọc màn hình đọc "Thử lại" (đã chốt ở plan T-007, mục 8) kèm trạng thái "Chưa tải được tiếng".
+- Loa lỗi tải, thiết kế không vẽ: nền `surface`, viền `outline`, biểu tượng `ic_replay`. Không dùng đỏ vì dễ hiểu nhầm là trả lời sai. Trình đọc màn hình đọc "Thử lại" (đã chốt ở plan T-007, mục 8), rồi tên riêng của loa, kèm trạng thái "Chưa tải được tiếng". Thẻ câu có loa thường và loa chậm cùng lỗi thì hai nút đọc khác nhau: "Thử lại, Nghe" và "Thử lại, Nghe chậm".
 - Hán Việt cùng nghĩa, thiết kế không vẽ: nền `surfaceVariant`, nhãn "Hán Việt", không có biểu tượng cảnh báo. `note` là câu ghi chú tùy chọn (spec, mục 9).
+- Tiêu đề của `BottomSheetPanel` và `note` của `HanVietNote` nhận `AnnotatedString`, vì có thể có chữ Hán ("Chưa đúng. Đáp án: 老师"): phông và ngôn ngữ zh phải nằm trên chính các chữ đó. Mỗi hàm có thêm bản nhận `String` cho câu không có chữ Hán. Trong bản này, `note` đứng ngay sau `reading`, nên truyền `modifier` bằng tên.
 - `coloredArguments` tô màu từng tham số của chuỗi kèm dấu ngoặc kép. Nó đọc chuỗi chưa điền tham số, nên bản dịch đổi thứ tự tham số vẫn đúng.
 - Trong `LessonTopBar`, thanh tiến độ và số câu đọc một lần bằng lời: "Câu 6 trên 14".
 - `BottomSheetPanel`: tiêu đề và nội dung cuộn chung, nút nằm ngoài vùng cuộn. Bảng tự chừa thanh điều hướng qua `windowInsets`. Nơi gọi phải giới hạn chiều cao, vì bảng có vùng cuộn.
+- Khi còn nội dung để cuộn xuống, bảng vẽ một đường kẻ 1 dp màu `outlineVariant` ở mép trên vùng nút; cuộn tới hết thì đường này mất. Đường chỉ được vẽ đè, không chiếm chỗ, nên các số đo không đổi. Thiết kế không vẽ trường hợp này; không có đường kẻ thì bảng ở chữ 200% trông như đã hết nội dung.
 
 **Để lát sau, không làm ở đây:** biến thể `[big]` của `AnswerOption`, loa cỡ 48 (`ListenPrompt`), bảng nổi có tay nắm, nút cờ báo lỗi.
 
@@ -78,7 +80,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Gốc Kotlin: `
 
 Mọi số trong bảng đã đo đúng trên code chạy thử (mục 4.1).
 
-**Chữ hiển thị.** Khóa theo `design/README.md`, mục 2.1. `exercise_progress` và `exercise_pinyin` không dịch nên không có ở bản tiếng Việt.
+**Chữ hiển thị.** Chín khóa có từ gói thiết kế (`design/README.md`, mục 2.1). Sáu khóa do plan này đặt, đã ghi thêm vào mục 2.1 đó để T-012 và T-021 không đặt trùng; chữ nằm ở mục 8 để duyệt: `exercise_progress_description`, `exercise_listen_playing`, `exercise_listen_failed`, `exercise_listen_retry`, `exercise_hanviet_label`, `exercise_answer_wrong_description`. `exercise_progress` và `exercise_pinyin` không dịch nên không có ở bản tiếng Việt.
 
 `core/designsystem/src/main/res/values/strings_exercise.xml`:
 
@@ -96,6 +98,7 @@ Mọi số trong bảng đã đo đúng trên code chạy thử (mục 4.1).
     <string name="exercise_listen_retry">Try again</string>
     <string name="exercise_feedback_correct">Correct</string>
     <string name="exercise_answer_yours">Your answer</string>
+    <string name="exercise_answer_wrong_description">Not correct</string>
     <string name="exercise_answer_correct">Answer</string>
     <string name="exercise_hanviet_label">Sino-Vietnamese reading</string>
     <string name="exercise_hanviet_mismatch_label">Misleading Sino-Vietnamese reading</string>
@@ -116,6 +119,7 @@ Mọi số trong bảng đã đo đúng trên code chạy thử (mục 4.1).
     <string name="exercise_listen_retry">Thử lại</string>
     <string name="exercise_feedback_correct">Đúng</string>
     <string name="exercise_answer_yours">Bạn chọn</string>
+    <string name="exercise_answer_wrong_description">Chưa đúng</string>
     <string name="exercise_answer_correct">Đáp án</string>
     <string name="exercise_hanviet_label">Hán Việt</string>
     <string name="exercise_hanviet_mismatch_label">Hán Việt lệch nghĩa</string>
@@ -275,7 +279,8 @@ enum class AudioButtonState {
 
 /**
  * Button that plays one sound. The caller plays, stops or loads again in [onClick], depending on [state].
- * [contentDescription] says what is played; after a failed load the button is called "Try again" instead.
+ * [contentDescription] says what is played; after a failed load "Try again" comes before it, so that
+ * two buttons that failed can be told apart.
  */
 @Composable
 fun AudioButton(
@@ -296,7 +301,8 @@ fun AudioButton(
         AudioButtonState.Failed -> R.drawable.ic_replay
     }
     val failed = state == AudioButtonState.Failed
-    val spokenName = if (failed) stringResource(R.string.exercise_listen_retry) else contentDescription
+    val retry = stringResource(R.string.exercise_listen_retry)
+    val spokenName = if (failed) "$retry, $contentDescription" else contentDescription
     val spokenState = when (state) {
         AudioButtonState.Idle -> null
         AudioButtonState.Playing -> stringResource(R.string.exercise_listen_playing)
@@ -440,7 +446,8 @@ private fun ResultMark(mark: Mark) {
         Text(text = stringResource(mark.text), style = MaterialTheme.typography.labelMedium)
         Icon(
             painter = painterResource(if (mark.right) R.drawable.ic_check else R.drawable.ic_close),
-            contentDescription = null,
+            // "Your answer" alone does not say that it is wrong; the words of the other two do say they are right.
+            contentDescription = if (mark.right) null else stringResource(R.string.exercise_answer_wrong_description),
             modifier = Modifier.size(Sizes.icon),
         )
     }
@@ -558,29 +565,36 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.vglstudio.tuthanh.core.designsystem.theme.Radius
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
+import com.vglstudio.tuthanh.core.designsystem.theme.StrokeWidth
 
 /**
  * Panel pinned to the bottom of a question that tells whether the answer is right. [body] is null when there is
  * nothing to explain, and then takes no space. When the panel is higher than the space it gets, the title and the
- * body scroll together and [action], a button as wide as the panel, stays in sight.
+ * body scroll together and [action], a button as wide as the panel, stays in sight; a line above it tells that there
+ * is more to scroll to. Chinese in [title] needs its font and language on the characters themselves.
  *
  * The parent must limit the height. The ground goes on under the navigation bar, [windowInsets] keeps the content
  * above it.
  */
 @Composable
 fun BottomSheetPanel(
-    title: String,
+    title: AnnotatedString,
     correct: Boolean,
     action: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.navigationBars,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    val scrollState = rememberScrollState()
+    val moreLine = MaterialTheme.colorScheme.outlineVariant
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(topStart = Radius.lg, topEnd = Radius.lg),
@@ -591,7 +605,7 @@ fun BottomSheetPanel(
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(start = Spacing.md, top = Spacing.mdl, end = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
@@ -616,6 +630,11 @@ fun BottomSheetPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .drawBehind {
+                        if (scrollState.canScrollForward) {
+                            drawRect(moreLine, size = Size(size.width, StrokeWidth.hair.toPx()))
+                        }
+                    }
                     .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.sm),
                 propagateMinConstraints = true,
             ) {
@@ -623,6 +642,26 @@ fun BottomSheetPanel(
             }
         }
     }
+}
+
+/** A panel whose [title] has no Chinese. */
+@Composable
+fun BottomSheetPanel(
+    title: String,
+    correct: Boolean,
+    action: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
+    body: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    BottomSheetPanel(
+        title = AnnotatedString(title),
+        correct = correct,
+        action = action,
+        modifier = modifier,
+        windowInsets = windowInsets,
+        body = body,
+    )
 }
 
 /** Height of the title line in the design, which leaves room for a button at its end. */
@@ -665,14 +704,15 @@ import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 /**
  * The Sino-Vietnamese [reading] of a word. When it does not mean what the word means, [misleadingMeaning] is the real
  * meaning and the block warns about it; otherwise it is null and the block only shows the reading. [note] is an extra
- * sentence of the lesson. A screen reader reads the block as one.
+ * sentence of the lesson; Chinese in it needs its font and language on the characters themselves. A screen reader reads
+ * the block as one.
  */
 @Composable
 fun HanVietNote(
     reading: String,
     modifier: Modifier = Modifier,
     misleadingMeaning: String? = null,
-    note: String? = null,
+    note: AnnotatedString? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val warns = misleadingMeaning != null
@@ -724,6 +764,17 @@ fun HanVietNote(
             Text(text = note, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/** A block whose [note] has no Chinese. */
+@Composable
+fun HanVietNote(reading: String, note: String, modifier: Modifier = Modifier, misleadingMeaning: String? = null) {
+    HanVietNote(
+        reading = reading,
+        modifier = modifier,
+        misleadingMeaning = misleadingMeaning,
+        note = AnnotatedString(note),
+    )
 }
 
 /**
@@ -965,8 +1016,8 @@ Không có: plan chỉ tạo file mới, không sửa hay xóa code Kotlin nào.
 Thứ tự làm:
 
 1. Chắc rằng T-008 đã merge vào nhánh đang làm. Chạy thử của plan dùng code nháp của T-008, nên mọi bước dưới đây phải chạy lại trên code đã merge.
-2. Viết 12 file test, hai file chữ (mục 3.1) và 9 file khung (cuối mục này). Chạy lệnh test bên dưới, phải thấy 42 test, 35 đỏ, 7 xanh. Commit test gồm các file đó.
-3. Viết 9 file code của mục 3.1 đè lên khung. Chạy lại: 42 test xanh.
+2. Viết 12 file test, hai file chữ (mục 3.1) và 9 file khung (cuối mục này). Chạy lệnh test bên dưới, phải thấy 46 test, 39 đỏ, 7 xanh. Commit test gồm các file đó.
+3. Viết 9 file code của mục 3.1 đè lên khung. Chạy lại: 46 test xanh.
 4. Ghi ảnh, mở xem cả bảy ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code và bảy ảnh.
 
 ```bash
@@ -976,19 +1027,21 @@ Thứ tự làm:
 
 Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Unknown command-line option".
 
-**Bảy screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, nên `TopBarCatalogScreenshotTest` (`light`, `dark`), `AnswerCatalogScreenshotTest` (`light`, `dark`) và `FeedbackCatalogScreenshotTest` (`light`, `dark`, `small`) xanh dù trang còn rỗng. 35 test kia đỏ vì không tìm thấy node, không có chữ nào ("there is text"), hay `coloredArguments` trả chuỗi rỗng. Lỗi biên dịch không tính là đỏ đúng lý do.
+**Bảy screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, nên `TopBarCatalogScreenshotTest` (`light`, `dark`), `AnswerCatalogScreenshotTest` (`light`, `dark`) và `FeedbackCatalogScreenshotTest` (`light`, `dark`, `small`) xanh dù trang còn rỗng. 39 test kia đỏ vì không tìm thấy node, không có chữ nào ("there is text"), hay `coloredArguments` trả chuỗi rỗng. Lỗi biên dịch không tính là đỏ đúng lý do.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
 | DOD-1, vừa khung | Compose UI test | `TopBarCatalogLayoutTest.topBarCatalog_fitsFrame`, `AnswerCatalogLayoutTest.answerCatalog_fitsFrame`, `FeedbackCatalogLayoutTest.feedbackCatalog_fitsFrame`: trang vừa khung 411 x 891, đủ số phần, không chữ nào bị cắt |
 | DOD-1, ảnh | Screenshot test | `TopBarCatalogScreenshotTest`, `AnswerCatalogScreenshotTest`, `FeedbackCatalogScreenshotTest`: `light`, `dark` |
-| DOD-2 | Compose UI test | `BottomSheetPanelTest.fontScale2_longContentScrolls_buttonStaysInSight` (360 x 640, chữ 200%): bảng cao hết khung, nút hiện đủ và bấm được, cuộn tới hết thì dòng cuối nằm trên nút 16 dp |
-| DOD-2, xoay ngang | Compose UI test | `BottomSheetPanelTest.landscape_fontScale2_buttonStaysInSight` (640 x 360, chữ 200%) |
+| DOD-2 | Compose UI test | `BottomSheetPanelTest.fontScale2_longContentScrolls_buttonStaysInSight` (360 x 640, chữ 200%): bảng cao hết khung, nút hiện đủ và bấm được, nút cao đủ 52 dp, cuộn tới hết thì dòng cuối nằm trên nút 16 dp |
+| DOD-2, xoay ngang | Compose UI test | `BottomSheetPanelTest.landscape_fontScale2_buttonStaysInSight` (640 x 360, chữ 200%): các câu kiểm như trên, chữ không bị cắt |
+| DOD-2, biết còn nội dung | Compose UI test | `BottomSheetPanelTest.lineAboveTheButton_isThereUntilTheEnd`, `lineAboveTheButton_isNotThereWhenAllIsShown`: đo màu điểm ảnh, có đường kẻ khi còn cuộn được, không có khi đã hết hay khi nội dung vừa bảng |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, chữ 200% | `FeedbackCatalogScreenshotTest.small`, ảnh `DesignSystem_feedback_small.png` |
-| DOD-3, lựa chọn | Compose UI test | `AnswerOptionTest.screenReader_knowsWhichOneIsChosen`: vai trò nút chọn, đang chọn hay không |
-| DOD-3, loa | Compose UI test | `AudioButtonTest.everyState_isAButtonWithANameAndAState`: "Nghe"; "Nghe" kèm "Đang phát"; "Thử lại" kèm "Chưa tải được tiếng"; tên riêng do nơi gọi truyền |
+| DOD-3, lựa chọn | Compose UI test | `AnswerOptionTest.screenReader_knowsWhichOneIsChosen`: vai trò nút chọn, đang chọn hay không, chỉ `Wrong` có nhãn "Chưa đúng" |
+| DOD-3, loa | Compose UI test | `AudioButtonTest.everyState_isAButtonWithANameAndAState`: "Nghe"; "Nghe" kèm "Đang phát"; "Thử lại, Nghe" kèm "Chưa tải được tiếng"; tên riêng do nơi gọi truyền, cả khi lỗi: "Thử lại, Nghe chậm" |
 | DOD-3, thanh trên | Compose UI test | `TopBarTest.lessonTopBar_isReadInWords`; tiêu đề là heading ở `topBar_isWhereTheDesignHasIt` |
 | DOD-3, bảng và Hán Việt | Compose UI test | Tiêu đề bảng là heading ở `BottomSheetPanelTest.withExplanation_hasTheSizesOfTheDesign`; khối Hán Việt đọc thành một mục ở `HanVietNoteTest.misleading_warnsInWordsIconAndColors` |
+| KB-43, chữ Hán đọc bằng giọng tiếng Trung | Compose UI test | `BottomSheetPanelTest.title_keepsTheFontAndLanguageOfItsChinese`, `HanVietNoteTest.note_keepsTheFontAndLanguageOfItsChinese`: đoạn 老师 giữ ngôn ngữ zh-Hans và phông chữ Hán, cả ở chữ vẽ ra lẫn chữ đưa cho trình đọc |
 | KB-43, không chỉ dựa vào màu | Compose UI test | `AnswerOptionTest.results_haveAWordAndAnIcon`: đúng từ, có biểu tượng, chỉ `Wrong` có dấu chéo; `BottomSheetPanelTest.badge_isATickOrACross` |
 | KB-43, chữ 200% ở 360 x 640 | Compose UI test | `TopBarTest.lessonTopBar_fontScale2_keepsAProgressBar` (thanh tiến độ còn ít nhất 48 dp), `TopBarTest.topBar_fontScale2_longTitleWraps`, `AnswerOptionTest.fontScale2_longAnswerWrapsBesideItsMark`, `HanVietNoteTest.fontScale2_isNotCut` |
 | KB-3, lệch nghĩa | Compose UI test | `HanVietNoteTest.misleading_warnsInWordsIconAndColors`, `english_fillsBothArguments`, `coloredArguments_colorsEachArgumentWithItsQuotes` |
@@ -998,7 +1051,7 @@ Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Un
 | Thanh điều hướng | Compose UI test | `BottomSheetPanelTest.navigationBar_isUnderTheGroundNotTheContent`: nền bảng xuống dưới thanh, nội dung thì không |
 | Hành động | Compose UI test | `AnswerOptionTest.onlyAnOpenOption_takesTaps`, `enabledFalse_keepsTheLookButTakesNoTaps`; `AudioButtonTest.everyState_takesTaps`; `TopBarTest.lessonTopBar_callsBack`, `topBar_otherNavigationAndActions` |
 | Nút Pinyin, bài chưa có câu | Compose UI test | `TopBarTest.lessonTopBar_withoutPinyinSwitch`, `lessonTopBar_noQuestions_isEmpty` |
-| Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở bảy ảnh: chữ không bị cắt, ba trạng thái có kết quả phân biệt được không cần màu. Ở `DesignSystem_feedback_small`, một vệt chữ ngay trên nút là nội dung đang cuộn, không phải lỗi |
+| Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở bảy ảnh: chữ không bị cắt, ba trạng thái có kết quả phân biệt được không cần màu. Ở `DesignSystem_feedback_small`, đường kẻ trên nút báo còn nội dung; một vệt chữ ngay trên đường đó là nội dung đang cuộn, không phải lỗi |
 
 Các ảnh `LessonScreen_*` trong `design/screens/` là của ticket khác (T-012, T-014 và các ticket của lát sau): task này không vẽ màn nào, nên không có screenshot test cùng tên và không chạy bước so ảnh với thiết kế. Trong trang catalog, bảng hẹp hơn màn 32 dp nên câu Hán Việt ngắt dòng khác thiết kế; ở bề rộng 411 thì ngắt đúng (mục 4.1).
 
@@ -1013,7 +1066,7 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** bảy screenshot test nói trên. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung rỗng: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Cả 19 đột biến đã chạy trên đúng code này, cái nào cũng có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Test ghi ở cột cuối là ít nhất.
+**Đột biến đối chứng.** Cả 25 đột biến đã chạy trên đúng code này, cái nào cũng có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Test ghi ở cột cuối là ít nhất.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -1022,20 +1075,26 @@ git status --short -- '*/src/test/screenshots/*'
 | m18 | `AnswerOption.kt` | `R.drawable.ic_check else` | `R.drawable.ic_close else` | `results_haveAWordAndAnIcon` |
 | m03 | `StatusBadge.kt` | `else R.drawable.ic_close` | `else R.drawable.ic_check` | `badge_isATickOrACross` |
 | m19 | `StatusBadge.kt` | `R.drawable.ic_check else` | `R.drawable.ic_close else` | `badge_isATickOrACross` |
-| m04, chạy lại | `BottomSheetPanel.kt` | dòng `.weight(1f, fill = false)` | bỏ | `fontScale2_longContentScrolls_buttonStaysInSight` |
-| m05 | `BottomSheetPanel.kt` | dòng `.verticalScroll(rememberScrollState())` | bỏ | `fontScale2_longContentScrolls_buttonStaysInSight` |
-| m06, chạy lại | `BottomSheetPanel.kt` | `Box` bọc `action()` nằm sau `Column` cuộn | chuyển vào cuối `Column` cuộn | sáu test của `BottomSheetPanelTest`, gồm hai test `..._buttonStaysInSight` |
+| m04, chạy lại | `BottomSheetPanel.kt` | dòng `.weight(1f, fill = false)` | bỏ | `fontScale2_longContentScrolls_buttonStaysInSight`, `landscape_fontScale2_buttonStaysInSight` |
+| m05, chạy lại | `BottomSheetPanel.kt` | dòng `.verticalScroll(scrollState)` | bỏ | `fontScale2_longContentScrolls_buttonStaysInSight`, `landscape_fontScale2_buttonStaysInSight` |
+| m06, chạy lại | `BottomSheetPanel.kt` | `Box` bọc `action()` nằm sau `Column` cuộn | chuyển vào cuối `Column` cuộn | bảy test của `BottomSheetPanelTest`, gồm hai test `..._buttonStaysInSight` |
 | m07 | `BottomSheetPanel.kt` | `if (body != null) {` và `content = body)` | `run {` và `content = body ?: {})` | `withoutExplanation_leavesNoGap` |
 | m11, chạy lại | `BottomSheetPanel.kt` | `Modifier.windowInsetsPadding(windowInsets)` | `Modifier` | `navigationBar_isUnderTheGroundNotTheContent` |
 | m12 | `BottomSheetPanel.kt` | `weight(1f, fill = false)` | `weight(1f)` | bốn test của `BottomSheetPanelTest`, `feedbackCatalog_fitsFrame` |
 | m08, chạy lại | `AudioButton.kt` | dòng `if (spokenState != null) stateDescription = spokenState` | bỏ | `everyState_isAButtonWithANameAndAState` |
-| m15 | `AudioButton.kt` | `if (failed) stringResource(R.string.exercise_listen_retry) else contentDescription` | `contentDescription` | `everyState_isAButtonWithANameAndAState`, `topBarCatalog_fitsFrame` |
+| m15 | `AudioButton.kt` | `if (failed) "$retry, $contentDescription" else contentDescription` | `contentDescription` | `everyState_isAButtonWithANameAndAState`, `topBarCatalog_fitsFrame` |
 | m09 | `TopBar.kt` | `.clearAndSetSemantics { contentDescription = spokenProgress }` | `.semantics { contentDescription = spokenProgress }` | `lessonTopBar_isReadInWords` |
 | m10 | `HanVietNote.kt` | `withStyle(SpanStyle(color = color))` | `withStyle(SpanStyle())` | `coloredArguments_colorsEachArgumentWithItsQuotes`, `misleading_warnsInWordsIconAndColors` |
 | m16, chạy lại | `HanVietNote.kt` | `val warns = misleadingMeaning != null` | `val warns = true` | `sameMeaning_showsTheReadingWithoutAWarning`, `feedbackCatalog_fitsFrame` |
 | m13 | `AnswerOption.kt` | `R.string.exercise_feedback_correct` và `R.string.exercise_answer_correct` | đổi chỗ cho nhau | `results_haveAWordAndAnIcon`, `answerCatalog_fitsFrame` |
 | m14 | `AnswerOption.kt` | `horizontal = Spacing.md + look.borderWidth, vertical = Spacing.sm + look.borderWidth` | `horizontal = Spacing.md, vertical = Spacing.sm` | `everyState_hasTheSizeOfTheDesign` |
 | m17, chạy lại | `AnswerOption.kt` | `enabled = enabled,` trong `.selectable(...)` | `enabled = true,` | `onlyAnOpenOption_takesTaps`, `enabledFalse_keepsTheLookButTakesNoTaps` |
+| m20, chạy lại | `BottomSheetPanel.kt` | `text = title,` | `text = title.text,` | `title_keepsTheFontAndLanguageOfItsChinese` |
+| m21 | `HanVietNote.kt` | `text = note,` | `text = note.text,` | `note_keepsTheFontAndLanguageOfItsChinese` |
+| m22, chạy lại | `AnswerOption.kt` | `if (mark.right) null else stringResource(R.string.exercise_answer_wrong_description)` | `null` | `screenReader_knowsWhichOneIsChosen` |
+| m23, chạy lại | `BottomSheetPanel.kt` | `if (scrollState.canScrollForward) {` | `if (false) {` | `lineAboveTheButton_isThereUntilTheEnd` |
+| m24 | `BottomSheetPanel.kt` | `if (scrollState.canScrollForward) {` | `if (true) {` | `lineAboveTheButton_isThereUntilTheEnd`, `lineAboveTheButton_isNotThereWhenAllIsShown` |
+| m25 | `AudioButton.kt` | `"$retry, $contentDescription"` | `retry` | `everyState_isAButtonWithANameAndAState`, `topBarCatalog_fitsFrame` |
 
 **Test.** Gốc: `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/`. Ngoài `QuestionTestSupport.kt`, test dùng hàm có sẵn: `assertCatalogPageFitsFrame`, `drawWindow`, `pixelAt`, `textLayout`, `hexOf` của `CatalogTestSupport.kt` (T-007); `part`, `drawnTexts`, `string`, `assertSize`, `shows`, `assertTextsAreWhole` của `ToneTestSupport.kt` (T-008).
 
@@ -1058,9 +1117,16 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
+import com.vglstudio.tuthanh.core.designsystem.theme.HanziFamily
+import com.vglstudio.tuthanh.core.designsystem.theme.HanziLocale
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
@@ -1097,6 +1163,27 @@ internal fun ComposeContentTestRule.assertNoTextIsCut() {
     }
 }
 
+/** [before] and a Chinese word that has its font and language, built the way a caller outside this module has to. */
+@Composable
+internal fun withTeacherInChinese(before: String): AnnotatedString {
+    val hanzi = AppTheme.textStyles.hanziInline.toSpanStyle().copy(fontSize = TextUnit.Unspecified)
+    return buildAnnotatedString {
+        append(before)
+        withStyle(hanzi) { append("老师") }
+    }
+}
+
+/** The text is drawn and read aloud with the Chinese font and language on exactly [hanzi]. */
+internal fun SemanticsNodeInteraction.assertChineseKeepsItsStyle(hanzi: String) {
+    val spoken = fetchSemanticsNode().config[SemanticsProperties.Text].single()
+    val drawn = textLayout().layoutInput.text
+    listOf("spoken" to spoken, "drawn" to drawn).forEach { (name, text) ->
+        val span = text.spanStyles.single { it.item.localeList == HanziLocale }
+        assertEquals("$name characters", hanzi, text.text.substring(span.start, span.end))
+        assertEquals("$name font", HanziFamily, span.item.fontFamily)
+    }
+}
+
 internal fun SemanticsNodeInteraction.spokenState(): String? =
     fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.StateDescription) { null }
 ```
@@ -1111,6 +1198,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
@@ -1239,6 +1327,9 @@ class AnswerOptionTest {
             val option = composeRule.onNodeWithTag(state.name)
             option.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
             if (state in chosen) option.assertIsSelected() else option.assertIsNotSelected()
+            val spoken = option.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
+            val expected = if (state == AnswerState.Wrong) listOf("Chưa đúng") else null
+            assertEquals("$state is called wrong", expected, spoken)
         }
     }
 
@@ -1332,6 +1423,7 @@ class AudioButtonTest {
     fun setButtons() = composeRule.setOnGround {
         AudioButtonState.entries.forEach { AudioButton(it, { clicks += it }, Modifier.testTag(it.name)) }
         AudioButton(AudioButtonState.Idle, {}, Modifier.testTag(SAMPLE), contentDescription = "Nghe giọng mẫu")
+        AudioButton(AudioButtonState.Failed, {}, Modifier.testTag(SLOW), contentDescription = "Nghe chậm")
     }
 
     @Test
@@ -1364,7 +1456,8 @@ class AudioButtonTest {
         }
         check("Idle", "Nghe", null)
         check("Playing", "Nghe", "Đang phát")
-        check("Failed", "Thử lại", "Chưa tải được tiếng")
+        check("Failed", "Thử lại, Nghe", "Chưa tải được tiếng")
+        check(SLOW, "Thử lại, Nghe chậm", "Chưa tải được tiếng")
         check(SAMPLE, "Nghe giọng mẫu", null)
     }
 
@@ -1376,6 +1469,7 @@ class AudioButtonTest {
 
     private companion object {
         const val SAMPLE = "sample"
+        const val SLOW = "slow"
     }
 }
 ```
@@ -1386,7 +1480,6 @@ class AudioButtonTest {
 package com.vglstudio.tuthanh.core.designsystem
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1486,25 +1579,55 @@ class BottomSheetPanelTest {
         composeRule.assertNoTextIsCut()
         composeRule.onNodeWithTag(PANEL).assertSize(height = 640f)
         assertButtonIsWhole(bottom = 632f)
-        val text = composeRule.onNodeWithTag(BODY)
-        val button = composeRule.onNodeWithTag(BUTTON).getUnclippedBoundsInRoot()
-        assertTrue("the text starts below the button", text.getUnclippedBoundsInRoot().bottom > button.top)
-        text.performScrollTo()
-        val end = text.fetchSemanticsNode().boundsInRoot.bottom / 3
-        assertEquals("the last line is shown above the button", button.top.value - 16, end, 0.5f)
+        assertScrollsToTheLastLine()
         assertButtonIsWhole(bottom = 632f)
+    }
+
+    @Test
+    @Config(qualifiers = "vi-w360dp-h640dp-xxhdpi")
+    fun lineAboveTheButton_isThereUntilTheEnd() {
+        composeRule.setOnGround(fontScale = 2f) {
+            Panel("Chưa đúng. Đáp án: đồ vật") {
+                HanVietNote(reading = "đông tây", misleadingMeaning = "đồ vật", note = WRONG_FIRST)
+                Text(WRONG_FIRST + WRONG_FIRST, Modifier.testTag(BODY))
+            }
+        }
+
+        assertEquals("more to read", listOf("#FFFFFF", "#D0D5E4", "#FFFFFF"), colorsAboveTheButton())
+        composeRule.onNodeWithTag(BODY).performScrollTo()
+        assertEquals("at the end", listOf("#FFFFFF", "#FFFFFF", "#FFFFFF"), colorsAboveTheButton())
+    }
+
+    @Test
+    fun lineAboveTheButton_isNotThereWhenAllIsShown() {
+        composeRule.setOnGround { Panel("Chưa đúng, thử lại nhé") { Text(WRONG_FIRST) } }
+
+        assertEquals(listOf("#FFFFFF", "#FFFFFF", "#FFFFFF"), colorsAboveTheButton())
+    }
+
+    @Test
+    fun title_keepsTheFontAndLanguageOfItsChinese() {
+        composeRule.setOnGround {
+            BottomSheetPanel(title = withTeacherInChinese("Đáp án: "), correct = false, action = {})
+        }
+
+        composeRule.part("Đáp án: 老师").assertChineseKeepsItsStyle("老师")
     }
 
     @Test
     @Config(qualifiers = "vi-w640dp-h360dp-xxhdpi")
     fun landscape_fontScale2_buttonStaysInSight() {
         composeRule.setOnGround(fontScale = 2f) {
-            Column {
-                Text("Câu hỏi", Modifier.weight(1f))
-                Panel("Chưa đúng. Đáp án: đồ vật") { Text(WRONG_FIRST + WRONG_FIRST + WRONG_FIRST + WRONG_FIRST) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                Panel("Chưa đúng. Đáp án: đồ vật") {
+                    Text(WRONG_FIRST + WRONG_FIRST + WRONG_FIRST + WRONG_FIRST, Modifier.testTag(BODY))
+                }
             }
         }
 
+        composeRule.assertNoTextIsCut()
+        assertButtonIsWhole(bottom = 352f)
+        assertScrollsToTheLastLine()
         assertButtonIsWhole(bottom = 352f)
     }
 
@@ -1545,9 +1668,30 @@ class BottomSheetPanelTest {
         assertEquals("panel badge", "#1B7438", hexOf(panel.pixelAt(window, 19.dp, 36.dp)))
     }
 
+    /** Just above, on and just below the line that starts 16 above the button, left of every text. */
+    private fun colorsAboveTheButton(): List<String> {
+        composeRule.waitForIdle()
+        val window = composeRule.drawWindow()
+        val panel = composeRule.onNodeWithTag(PANEL)
+        val line = composeRule.onNodeWithTag(BUTTON).getUnclippedBoundsInRoot().top -
+            panel.getUnclippedBoundsInRoot().top - 16.dp
+        return listOf((-0.5).dp, 0.5.dp, 1.5.dp).map { hexOf(panel.pixelAt(window, 4.dp, line + it)) }
+    }
+
+    private fun assertScrollsToTheLastLine() {
+        val text = composeRule.onNodeWithTag(BODY)
+        val button = composeRule.onNodeWithTag(BUTTON).getUnclippedBoundsInRoot()
+        val hidden = text.getUnclippedBoundsInRoot().bottom > button.top - 16.dp
+        assertTrue("the end of the text is out of sight", hidden)
+        text.performScrollTo()
+        val end = text.fetchSemanticsNode().boundsInRoot.bottom / 3
+        assertEquals("the last line is shown above the button", button.top.value - 16, end, 0.5f)
+    }
+
     private fun assertButtonIsWhole(bottom: Float) {
         val button = composeRule.onNodeWithTag(BUTTON).assertIsDisplayed()
         val whole = button.getUnclippedBoundsInRoot()
+        assertTrue("button height ${whole.height}", whole.height >= 51.5.dp)
         assertEquals("button bottom", bottom, whole.bottom.value, 0.5f)
         assertEquals("shown part", whole.height.value, button.fetchSemanticsNode().boundsInRoot.height / 3, 0.5f)
         val before = clicks
@@ -1632,7 +1776,7 @@ class HanVietNoteTest {
 
     @Test
     fun sameMeaning_showsTheReadingWithoutAWarning() {
-        composeRule.setOnGround { HanVietNote("lão sư", Modifier.testTag(NOTE), note = "Ghi chú của bài.") }
+        composeRule.setOnGround { HanVietNote("lão sư", note = "Ghi chú của bài.", Modifier.testTag(NOTE)) }
 
         val note = composeRule.onNodeWithTag(NOTE)
         note.assertTextEquals("Hán Việt", "lão sư", "Ghi chú của bài.")
@@ -1640,6 +1784,13 @@ class HanVietNoteTest {
         assertEquals("#E6E9F3", hexOf(note.pixelAt(window, 8.dp, 50.dp)))
         assertTrue(composeRule.part("lão sư").shows(Color(0xFF12152B), window))
         assertFalse("no warning color", note.shows(Color(0xFF7F1B04), window))
+    }
+
+    @Test
+    fun note_keepsTheFontAndLanguageOfItsChinese() {
+        composeRule.setOnGround { HanVietNote("lão sư", note = withTeacherInChinese("Viết là ")) }
+
+        composeRule.part("Viết là 老师").assertChineseKeepsItsStyle("老师")
     }
 
     @Test
@@ -2060,7 +2211,7 @@ class TopBarCatalogLayoutTest {
         composeRule.assertCatalogPageFitsFrame { TopBarCatalog() }
 
         composeRule.assertNoTextIsCut()
-        mapOf("Câu 6 trên 14" to 3, "Thoát bài" to 6, "Nghe" to 2, "Thử lại" to 1).forEach { (name, count) ->
+        mapOf("Câu 6 trên 14" to 3, "Thoát bài" to 6, "Nghe" to 2, "Thử lại, Nghe" to 1).forEach { (name, count) ->
             composeRule.onAllNodesWithContentDescription(name).assertCountEquals(count)
         }
         composeRule.onAllNodesWithText("Pinyin").assertCountEquals(2)
@@ -2231,7 +2382,8 @@ enum class AudioButtonState {
 
 /**
  * Button that plays one sound. The caller plays, stops or loads again in [onClick], depending on [state].
- * [contentDescription] says what is played; after a failed load the button is called "Try again" instead.
+ * [contentDescription] says what is played; after a failed load "Try again" comes before it, so that
+ * two buttons that failed can be told apart.
  */
 @Composable
 fun AudioButton(
@@ -2253,15 +2405,29 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 
 /**
  * Panel pinned to the bottom of a question that tells whether the answer is right. [body] is null when there is
  * nothing to explain, and then takes no space. When the panel is higher than the space it gets, the title and the
- * body scroll together and [action], a button as wide as the panel, stays in sight.
+ * body scroll together and [action], a button as wide as the panel, stays in sight; a line above it tells that there
+ * is more to scroll to. Chinese in [title] needs its font and language on the characters themselves.
  *
  * The parent must limit the height. The ground goes on under the navigation bar, [windowInsets] keeps the content
  * above it.
  */
+@Composable
+fun BottomSheetPanel(
+    title: AnnotatedString,
+    correct: Boolean,
+    action: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
+    body: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+}
+
+/** A panel whose [title] has no Chinese. */
 @Composable
 fun BottomSheetPanel(
     title: String,
@@ -2287,15 +2453,21 @@ import androidx.compose.ui.text.AnnotatedString
 /**
  * The Sino-Vietnamese [reading] of a word. When it does not mean what the word means, [misleadingMeaning] is the real
  * meaning and the block warns about it; otherwise it is null and the block only shows the reading. [note] is an extra
- * sentence of the lesson. A screen reader reads the block as one.
+ * sentence of the lesson; Chinese in it needs its font and language on the characters themselves. A screen reader reads
+ * the block as one.
  */
 @Composable
 fun HanVietNote(
     reading: String,
     modifier: Modifier = Modifier,
     misleadingMeaning: String? = null,
-    note: String? = null,
+    note: AnnotatedString? = null,
 ) {
+}
+
+/** A block whose [note] has no Chinese. */
+@Composable
+fun HanVietNote(reading: String, note: String, modifier: Modifier = Modifier, misleadingMeaning: String? = null) {
 }
 
 /**
@@ -2375,15 +2547,16 @@ fun LessonTopBar(
 
 | Lệnh (`./gradlew ...`) | Trên | Kết quả |
 | --- | --- | --- |
-| `:core:designsystem:testDebugUnitTest --continue` kèm bộ lọc ở mục 4 | khung | 42 test, 35 đỏ, 7 xanh |
+| `:core:designsystem:testDebugUnitTest --continue` kèm bộ lọc ở mục 4 | khung | 46 test, 39 đỏ, 7 xanh |
 | `:core:designsystem:ktlintCheck` | khung | xanh |
-| như dòng đầu | code | 42 test xanh |
-| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 179 test xanh, thêm đúng 7 ảnh, 20 ảnh cũ giữ nguyên mã băm |
-| `:core:designsystem:verifyRoborazziDebug :core:designsystem:testDebugUnitTest :core:designsystem:ktlintCheck :core:designsystem:lintDebug` | code | xanh, 179 test |
+| như dòng đầu | code của bản plan trước rà soát, chỉ đổi kiểu tham số cho biên dịch được | 46 test, 6 đỏ: đúng các câu về nhãn "Chưa đúng", tên loa lỗi (2 test), đường kẻ, chữ Hán ở tiêu đề và ở ghi chú |
+| như dòng đầu | code | 46 test xanh |
+| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 183 test xanh, thêm đúng 7 ảnh, 20 ảnh cũ giữ nguyên mã băm |
+| `:core:designsystem:verifyRoborazziDebug :core:designsystem:testDebugUnitTest :core:designsystem:ktlintCheck :core:designsystem:lintDebug` | code | xanh, 183 test |
 
-- **Đối chứng:** 19 đột biến đều đỏ. m01, m18, m19 chạy trên test cuối cùng. m02 tới m17 chạy trước khi `results_haveAWordAndAnIcon` có thêm câu về vị trí của từ, và trước khi rút ngắn hai câu chữ mẫu của trang catalog; không chạy lại, vì hai việc đó chỉ thêm câu kiểm và đổi chữ mẫu.
-- **Ảnh:** đã mở cả bảy. Sau đó hai câu chữ mẫu được rút ngắn nên `top_bars` và `answers` ghi lại; phần đổi của bản sáng đã xem lại, hai bản tối thì chưa.
-- **So với ảnh thiết kế:** dựng tạm màn `correct` (sáng, tối), `wrong-first` (sáng), `wrong-final` (sáng, tối) từ các thành phần này ở khung 411 x 891 rồi so điểm ảnh; test tạm đã xóa. Vị trí, cỡ, màu, chỗ ngắt dòng khớp.
+- **Đối chứng:** 25 đột biến đều đỏ, chạy trên test và code cuối cùng.
+- **Ảnh:** cả bảy đều đã được mở xem, gồm hai bản tối (ở lượt rà soát). So với bản plan trước rà soát chỉ `DesignSystem_feedback_small` đổi, thêm đường kẻ trên nút.
+- **So với ảnh thiết kế:** dựng tạm màn `correct` (sáng, tối), `wrong-first` (sáng), `wrong-final` (sáng, tối) từ các thành phần này ở khung 411 x 891 rồi so điểm ảnh; test tạm đã xóa. Việc so này làm trước lượt sửa sau rà soát và không làm lại, vì lượt sửa chỉ đổi hình của bảng khi còn nội dung phải cuộn. Vị trí, cỡ, màu, chỗ ngắt dòng khớp.
 
 | Vùng | Điểm ảnh khác rõ |
 | --- | --- |
@@ -2419,6 +2592,10 @@ fun LessonTopBar(
 
 - T-012: đặt `BottomSheetPanel` trong cha có giới hạn chiều cao; trong cha cao vô hạn thì vùng cuộn báo lỗi. Bảng tự chừa thanh điều hướng, nơi gọi không cộng thêm.
 - T-012: bảng mở thì truyền `enabled = false` cho mọi lựa chọn; đặt `Modifier.selectableGroup()` ở cha của các lựa chọn; tự làm phần trình đọc màn hình tự đọc khi bảng hiện (KB-43); dùng lại khóa `exercise_feedback_correct`.
+- T-012: `WindowInsets.navigationBars` không gồm tai thỏ. Khi xoay ngang, truyền `windowInsets` rộng hơn cho bảng nếu cần, ví dụ gộp thêm `WindowInsets.displayCutout`.
+- T-012, T-014: tiêu đề có chữ Hán ("Chưa đúng. Đáp án: 老师") thì dựng `AnnotatedString`, bọc đoạn chữ Hán bằng `AppTheme.textStyles.hanziInline.toSpanStyle().copy(fontSize = TextUnit.Unspecified)`, như `withTeacherInChinese` trong `QuestionTestSupport.kt`. Câu giải thích có chữ Hán cũng vậy.
+- T-013, T-021: truyền tên riêng cho từng loa (`contentDescription`), ví dụ "Nghe chậm"; loa lỗi tự đọc "Thử lại, Nghe chậm".
+- T-021: thêm trạng thái chờ tải vào `AudioButton` ở `:core:designsystem`; đã ghi vào mục File chính của ticket.
 - T-021: `stateDescription` của loa đổi khi con trỏ đọc đang ở loa có thể làm trình đọc nói đè lên tiếng; kiểm trên máy thật.
 
 ## 7. Điều kiện dừng riêng
@@ -2429,9 +2606,19 @@ fun LessonTopBar(
 
 ## 8. Câu hỏi cho người duyệt
 
-1. Loa lỗi tải: nền `surface`, viền `outline`, biểu tượng `ic_replay`, không dùng đỏ? Thiết kế không vẽ trạng thái này. Đề xuất: đồng ý, vì đỏ dễ hiểu nhầm là trả lời sai.
-2. Hán Việt cùng nghĩa: nền `surfaceVariant`, không biểu tượng? Thiết kế không vẽ. Đề xuất: đồng ý, để phân biệt rõ với dạng cảnh báo.
-3. Ở chữ 200%, bảng phản hồi cuộn được nhưng không có dấu hiệu nào khác ngoài dòng chữ bị cắt ngang ở mép nút. Có cần thêm dấu hiệu không? Đề xuất: không ở task này, vì dòng chữ cắt ngang đã gợi ý còn nội dung và thiết kế không vẽ gì thêm.
+1. Loa lỗi tải: nền `surface`, viền `outline`, biểu tượng `ic_replay`, không dùng đỏ? Thiết kế không vẽ trạng thái này. Đề xuất: đồng ý, vì đỏ dễ hiểu nhầm là trả lời sai. Trả lời (AI theo ADR-1008): đồng ý.
+2. Hán Việt cùng nghĩa: nền `surfaceVariant`, không biểu tượng? Thiết kế không vẽ. Đề xuất: đồng ý, để phân biệt rõ với dạng cảnh báo. Trả lời (AI theo ADR-1008): đồng ý.
+3. Ở chữ 200%, bảng phản hồi cuộn được: có cần dấu hiệu báo còn nội dung không? Trả lời (AI theo ADR-1008): có, vẽ đường kẻ trên vùng nút khi còn cuộn được. Lý do: trong ảnh `DesignSystem_feedback_small` trước đó, phần chữ bị cắt chỉ còn một chấm nhỏ, người học dễ bỏ lỡ cả lời giải thích.
+4. Chữ của sáu khóa mới. Trả lời (AI theo ADR-1008): duyệt năm khóa đầu. Khóa thứ sáu, `exercise_answer_wrong_description`, thêm sau rà soát theo đúng chữ bản rà soát nêu, chờ duyệt cùng plan.
+
+| Khóa | Tiếng Việt | Tiếng Anh |
+| --- | --- | --- |
+| `exercise_progress_description` | Câu %1$d trên %2$d | Question %1$d of %2$d |
+| `exercise_listen_playing` | Đang phát | Playing |
+| `exercise_listen_failed` | Chưa tải được tiếng | Audio could not be loaded |
+| `exercise_listen_retry` | Thử lại | Try again |
+| `exercise_hanviet_label` | Hán Việt | Sino-Vietnamese reading |
+| `exercise_answer_wrong_description` | Chưa đúng | Not correct |
 
 ## 9. Quyết định duyệt
 
