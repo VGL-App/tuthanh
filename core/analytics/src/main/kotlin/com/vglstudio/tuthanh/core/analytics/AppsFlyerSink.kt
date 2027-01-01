@@ -1,8 +1,5 @@
 package com.vglstudio.tuthanh.core.analytics
 
-import android.content.Context
-import com.appsflyer.AppsFlyerLib
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
@@ -16,25 +13,11 @@ internal interface AppsFlyerSink {
     fun logEvent(name: String, params: Map<String, Any>?)
 }
 
-/**
- * The AppsFlyer SDK: the only file of the repo that uses it (AppsFlyerSdkUseTest). `init` reads the TCF consent
- * string of UMP (ADR-0045) and sets no customer id, no conversion listener and no debug log; events go through the
- * plain event call of the SDK, never its ad revenue module (section 8.3).
- */
-internal class AppsFlyerLibSink @Inject constructor(@param:ApplicationContext private val context: Context) :
-    AppsFlyerSink {
-    override fun init(devKey: String) {
-        val lib = AppsFlyerLib.getInstance()
-        // Before init, so the SDK reads the consent string from its first request (ADR-0027, decision 3).
-        lib.enableTCFDataCollection(true)
-        lib.init(devKey, null, context)
-    }
+/** The app has no AppsFlyer SDK (ADR-1006, AppsFlyerSdkUseTest): every call does nothing. */
+internal class NoAppsFlyerSink @Inject constructor() : AppsFlyerSink {
+    override fun init(devKey: String) = Unit
 
-    override fun start() {
-        AppsFlyerLib.getInstance().start(context)
-    }
+    override fun start() = Unit
 
-    override fun logEvent(name: String, params: Map<String, Any>?) {
-        AppsFlyerLib.getInstance().logEvent(context, name, params)
-    }
+    override fun logEvent(name: String, params: Map<String, Any>?) = Unit
 }
