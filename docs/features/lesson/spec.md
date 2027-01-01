@@ -7,7 +7,7 @@ requests:
   - requests/2027-01-01-bai-hoc.md
 design: design/README.md     # chưa có trong repo, xem mục 4
 created: 2027-01-01
-confirmed: 2027-01-01
+confirmed: 2027-01-02
 ---
 
 # SPEC: BÀI HỌC, CHẤM PHÁT ÂM VÀ KẾT QUẢ BÀI
@@ -92,7 +92,7 @@ Tiêu chí chấp nhận:
 
 Trường hợp đặc biệt:
 
-- [ ] Khi tiếng đang phát mà có cuộc gọi, app khác phát tiếng hay app vào nền thì tiếng dừng. Quay lại thì tiếng không tự phát tiếp, chạm loa thì nghe lại từ đầu.
+- [ ] Khi tiếng đang phát mà có cuộc gọi, app khác phát tiếng hay app vào nền thì tiếng dừng. Tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, thì không làm dừng. Quay lại thì tiếng không tự phát tiếp, chạm loa thì nghe lại từ đầu.
 - [ ] Khi xoay máy thì màn hình xoay theo, và câu đang làm, phần đã chọn hay đã gõ, nét đã viết, hộp đang mở đều giữ nguyên.
 - [ ] Khi hệ thống đóng app ở nền rồi người học mở lại từ danh sách app gần đây thì vẫn ở câu đó, với đủ các phần kể trên.
 - [ ] Khi đang ghi âm mà xoay máy hay hệ thống đóng app thì dừng ghi và xóa bản dở, câu về trạng thái chưa ghi.
@@ -427,7 +427,7 @@ Tiêu chí chấp nhận:
 
 Trường hợp đặc biệt:
 
-- [ ] Khi tiếng của nhân vật kia bị ngắt (cuộc gọi, app khác phát tiếng, app vào nền) thì tiếng dừng; quay lại thì thấy đủ chữ của câu đó, nghe lại được, và nút nói bấm được ngay, không phải nghe hết.
+- [ ] Khi tiếng của nhân vật kia bị ngắt theo luật của KB-2 (cuộc gọi, app khác phát tiếng, app vào nền) thì tiếng dừng; quay lại thì thấy đủ chữ của câu đó, nghe lại được, và nút nói bấm được ngay, không phải nghe hết.
 - [ ] Khi không tải được tiếng của nhân vật kia thì thấy đủ chữ, có nút thử lại, và nút nói bấm được ngay.
 - [ ] Khi bỏ qua một lượt thì hội thoại vẫn đi tiếp; cả đoạn chỉ tính là một câu nói bị bỏ.
 - [ ] Khi hết lượt chấm giữa đoạn thì các lượt nói còn lại ghi để tự so như KB-33. Điểm của đoạn lấy theo các lượt đã chấm, và đoạn này không tính là bỏ qua.
@@ -945,3 +945,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed` vì chỉ làm khớp với ADR-1001, mục 6, không thêm yêu cầu: KB-11, màn cần cập nhật app có thêm nút "Thử lại". Hợp đồng dữ liệu, mục 5, nói rõ trường hợp mọi câu tính điểm bị máy chủ từ chối |
 | 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-37, giữ `confirmed` vì chỉ khớp với hợp đồng dữ liệu, mục 5: máy chủ trả `score` là `null` thì màn báo chưa tính được điểm, có nút làm lại, bài sau không mở. Tách 20 ticket của lát 0 và lát 1 |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát ticket, giữ `confirmed` vì chỉ làm rõ và khớp hợp đồng dữ liệu: điều kiện chưa tính được điểm ở KB-37, KB-39 và sự kiện `lesson_completed`; tiếng mẫu không dùng giọng hệ thống của Apple; điều kiện phát hành có màn giấy phép OFL. Tách thêm T-021 (từ T-012) và T-022 (từ T-014), tổng 22 ticket |
+| 2027-01-02 | AI theo ADR-1008 | Đổi một tiêu chí của KB-2 khi viết plan T-006: trước đây app khác phát tiếng là dừng, nay tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, không làm dừng. Lý do: các tiếng này ngắn, không nên cắt ngang từ đang đọc. KB-26 theo KB-2. Rà soát độc lập: không có điểm chặn. AI theo ADR-1008 xác nhận lại, trạng thái `confirmed` |

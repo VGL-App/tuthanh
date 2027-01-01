@@ -19,12 +19,16 @@ created: 2027-01-02
 
 ## Mô tả
 
-Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người học mở app thấy lộ trình, học trọn một bài, xem kết quả, rồi bài sau mở. Ticket cũng hoàn tất phần nối của KB-1 và KB-3 ở spec `path`; `scenarios` chỉ ghi được kịch bản của một spec.
+Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người học mở app thấy lộ trình, học trọn một bài, xem kết quả, rồi bài sau mở. Ticket cũng hoàn tất phần nối của KB-1, KB-3 và KB-7 ở spec `path`; `scenarios` chỉ ghi được kịch bản của một spec.
 
 ## Phạm vi
 
 - Khung bốn tab Học, Ôn tập, Luyện, Tôi; ba tab chưa làm mở màn "Sắp có".
-- Nối lộ trình với bài học: bấm "Học" vào thẳng bài; nút chính ở kết quả mở bài tiếp theo; "Về lộ trình" thì lộ trình cập nhật.
+- Bốn tab bấm được cả khi lộ trình đang tải (khung chờ) và khi tải lỗi (KB-1, KB-7 của spec `path`), có test cho từng trạng thái.
+- Nối lộ trình với bài học: bấm "Học" vào thẳng bài; nút chính ở kết quả mở bài tiếp theo; "Về lộ trình" thì lộ trình cập nhật. Đích bài học mở với `launchSingleTop`.
+- Test ở mức app: chạm bài khóa thì không vào bài. Máy chủ giả vẫn trả nội dung của bài khóa (plan T-004, mục 8, câu 2), nên app mở nhầm thì chỉ test này phát hiện.
+- Mở thử bản staging release, thấy lộ trình và vào được bài đọc từ JSON. Đây là lần đầu có màn dùng code đọc JSON, và R8 chưa được kiểm với các lớp `@Serializable` (plan T-004, mục 4.1); build qua hay test trên bản debug không chứng minh được điều này.
+- Nối tín hiệu kết quả đã ghi của T-015 vào `PathViewModel` để lộ trình tải lại, kèm test: người học về lộ trình trước khi máy chủ ghi xong thì lộ trình vẫn tự cập nhật.
 - Theo cờ: `feature_path_enabled` tắt thì giữ màn mẫu như hiện nay; `feature_lesson_enabled` tắt thì lộ trình không mở bài, plan chốt cách báo.
 - `ScreenName` cho các màn mới.
 - Sửa `AppLaunchTest` trên emulator: staging bật cờ nên chờ màn lộ trình thay cho `sample_screen`; kiểm lại các kịch bản máy đang chờ `sample_screen`.
@@ -39,21 +43,27 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 ## File chính
 
 - `app/`: `AppNavHost`, khung tab, màn "Sắp có", `ScreenName`, `app/src/androidTest/.../AppLaunchTest`, `app/src/deviceScenarios/`.
+- `feature/path/`: `PathViewModel` và test của nó, chỉ để nối tín hiệu của T-015.
 
 ## Tài liệu cần đọc
 
-- Spec `path`, KB-1, KB-3 và đoạn "Tab và lối đi chưa làm" ở mục 9; spec `lesson`, KB-36 và mục 9, lát 1.
+- Spec `path`, KB-1, KB-3, KB-7 và đoạn "Tab và lối đi chưa làm" ở mục 9; spec `lesson`, KB-36 và mục 9, lát 1.
+- Đoạn "Cho ticket sau" của plan T-004 (cuối bước 5) và plan T-018 (mục 3.1).
 - `docs/features/path/design/README.md`, mục 4; `docs/features/lesson/design/README.md`, mục 4; `components.md` của `lesson`, mục 4, phần `BottomNav`.
 - `CLAUDE.md`, mục Viết một feature mới, ý 6 (điều hướng) và ý test trên emulator.
 
 ## Rủi ro sơ bộ
 
-Trung bình: chỉ sửa `:app`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Chờ T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Trung bình: chỉ sửa `:app` và `PathViewModel`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Chờ T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 
 - [ ] Trên staging: học trọn một bài từ lộ trình tới kết quả, bài sau mở; có test tự động với máy chủ giả.
+- [ ] Test `PathViewModel`: có tín hiệu kết quả đã ghi thì lộ trình tải lại.
 - [ ] Chưa đạt thì bài sau vẫn khóa; cờ tắt thì app như hiện nay; có test cho cả hai.
+- [ ] Bốn tab bấm được khi lộ trình đang tải và khi tải lỗi; có test cho cả hai.
+- [ ] Test ở mức app: chạm bài khóa không vào bài.
+- [ ] Đã mở thử bản staging release: thấy lộ trình và một bài đọc được từ JSON; ghi kết quả vào PR.
 - [ ] Có kịch bản máy cho luồng trên, mang mã T-020.
 - [ ] CI qua toàn bộ, đã merge; `ui-test` sau merge xanh.
 - [ ] Đã được nghiệm thu chéo và nghiệm thu cuối trên bản staging.

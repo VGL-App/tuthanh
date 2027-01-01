@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: approved
 risk: high
 size: M
 depends_on: [T-001]
 sprint:
-plan:
+plan: features/lesson/plans/T-003-core-api-model-json.md
 auto_run:
 created: 2027-01-02
 ---
