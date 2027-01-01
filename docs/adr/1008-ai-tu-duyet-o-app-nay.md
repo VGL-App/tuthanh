@@ -27,7 +27,7 @@ Ngày 2027-01-01, AI xin dev (anh Nhật) duyệt trong phiên: ADR-1001 tới A
 
 **2. Điều kiện trước khi duyệt và trước khi merge.**
 
-- Một agent `reviewer` có ngữ cảnh mới rà soát độc lập trước khi duyệt plan và trước khi merge. Còn điểm chặn thì sửa rồi rà lại, không duyệt.
+- Một agent `reviewer` có ngữ cảnh mới rà soát độc lập. ADR, spec và danh sách chạy rà trước khi merge PR chứa chúng; plan rà trước khi duyệt; PR có code rà trước khi merge. Còn điểm chặn thì sửa rồi rà lại, không duyệt, không merge.
 - Nội dung đổi sau rà soát thì rà lại phần đã đổi.
 - `scripts/plan-check.py`, `scripts/run-check.py` và `scripts/check.sh` phải qua. Chỉ merge bằng `scripts/merge-if-green.sh`.
 - Không làm test qua bằng cách sửa test; các ngoại lệ sẵn có trong `CLAUDE.md` giữ nguyên.
@@ -41,9 +41,15 @@ Ngày 2027-01-01, AI xin dev (anh Nhật) duyệt trong phiên: ADR-1001 tới A
 - phát hành lên Google Play và chạy `scripts/release.sh`;
 - tạo hay sửa cấu hình production;
 - đọc hay chuyển bí mật;
-- đổi chế độ công khai của repo.
+- đổi chế độ công khai của repo;
+- duyệt thay đổi làm yếu cổng chất lượng, hook hay quyền lệnh: `.github/`, `scripts/check.sh`, `scripts/merge-if-green.sh`, phần kiểm tra của `build-logic/`, `.claude/settings.json`;
+- duyệt ADR nới mục 2 (rà soát), mục 4 (giới hạn) hay mục 6 (thu hồi) của ADR này.
 
 Gặp các việc này thì báo dev và làm tiếp phần khác không phụ thuộc chúng.
+
+Vẫn tự duyệt được: thay đổi ở `gradle/libs.versions.toml`, và việc đồng bộ nguyên văn từ dự án mẫu, kể cả khi nó chạm các file trên.
+
+AI được kích hoạt phiên tự chạy trong hạn mức sẵn có, không mua thêm. Hết hạn mức thì dừng và báo dev.
 
 **5. Phạm vi thay.** Chỉ trong app này. Các file của dự án mẫu giữ nguyên.
 
@@ -52,9 +58,14 @@ Gặp các việc này thì báo dev và làm tiếp phần khác không phụ t
 | ADR-0048, phần C | C1, C2, C3: lời đồng ý của người cho từng bản thay bằng lời giao chung ở trên, cộng rà soát độc lập ở mục 2. C4: phiên chính được ghi trạng thái duyệt khi không có người theo dõi |
 | ADR-0048, B4, B5, B6 | Người duyệt cả đợt là AI; tóm tắt của đợt gửi dev để biết, không chờ trả lời |
 | `docs/CLAUDE.md`, `docs/README.md`, `docs/auto-run.md` | Các câu đòi người xác nhận spec, duyệt plan và danh sách chạy, hay chỉ người mới merge |
-| `docs/risk-scoring.md`, mục 3 | Ai duyệt, duyệt chéo, và người phụ trách sản phẩm phải biết trước khi duyệt. Cách chấm rủi ro giữ nguyên |
+| `docs/risk-scoring.md`, mục 3 | Ai duyệt, duyệt chéo, và người phụ trách sản phẩm phải biết trước khi duyệt: với quảng cáo, dữ liệu cá nhân và hộp thoại đồng ý, AI vẫn báo dev trước khi duyệt, không chờ trả lời. Cách chấm rủi ro giữ nguyên |
+| Mọi skill trong `.claude/skills/` và mọi tài liệu trong `docs/ops/` | Câu nào đòi người duyệt từng bản thì theo ADR này |
 
-Mọi phần khác còn nguyên. Phiên đang thực hiện danh sách chạy vẫn chỉ soạn plan `draft`; phiên chính duyệt sau. Nhãn `needs-human` và issue `main-broken` vẫn theo quy tắc của dự án mẫu: AI không gỡ nhãn, không đóng issue để được merge.
+Mọi phần khác còn nguyên. Đường làm nhanh (ADR-0048, phần A) không bị thay: vẫn cần dev ngồi cùng.
+
+Phiên đang thực hiện danh sách chạy vẫn chỉ soạn plan `draft`; phiên chính duyệt sau. PR plan soạn cuối phiên mang nhãn `needs-human`: phiên chính chép plan sang PR của đợt (ADR-0048, B1), rà soát và duyệt ở đó, để nguyên PR cũ và nhãn của nó.
+
+Nhãn `needs-human` và issue `main-broken` vẫn theo quy tắc của dự án mẫu: AI không gỡ nhãn, không đóng issue để được merge.
 
 **6. Thu hồi.** Dev thu hồi bất cứ lúc nào bằng một câu. Từ lúc đó ADR-0048 áp lại đầy đủ; phần đã duyệt giữ nguyên trừ khi dev nói bỏ.
 
@@ -76,4 +87,4 @@ Mọi phần khác còn nguyên. Phiên đang thực hiện danh sách chạy v�
   - Lỗi sản phẩm (hiểu sai ý dev, luồng khó dùng, nội dung sai) chỉ lộ khi dev thử bản staging. Test và rà soát của AI kiểm app có khớp spec không, mà spec cũng do AI duyệt.
   - Agent rà soát cũng là AI, nên có thể cùng bỏ sót một lỗi với AI viết.
   - Quyết định sai phát hiện muộn thì phải làm lại nhiều hơn.
-- **Việc AI phải tuân thủ:** trong app này, phiên chính tự duyệt ADR, spec, plan, danh sách chạy và tự merge PR, không chờ người, thay phần đòi người đồng ý từng bản của ADR-0048 phần C, `docs/CLAUDE.md` và quyền duyệt ở `docs/risk-scoring.md` mục 3; trước khi duyệt plan và trước khi merge phải có agent `reviewer` ngữ cảnh mới rà soát, còn điểm chặn thì không duyệt, nội dung đổi sau rà soát thì rà lại phần đổi; `plan-check.py`, `run-check.py`, `check.sh` phải qua và chỉ merge bằng `merge-if-green.sh`; không làm test qua bằng cách sửa test; `main-guard` đỏ thì sửa trước; người duyệt ghi "AI theo ADR-1008", không ghi tên dev; không tự tiêu tiền, tạo tài khoản dịch vụ, ký hợp đồng, phát hành lên Google Play, chạy `scripts/release.sh`, tạo hay sửa cấu hình production, đọc hay chuyển bí mật, đổi chế độ công khai của repo, mà báo dev rồi làm tiếp phần khác; không gỡ nhãn `needs-human`, không đóng issue `main-broken` để được merge; mỗi lát chạy được phải có bản staging và tóm tắt dễ hiểu cho dev; dev thu hồi bằng một câu thì ADR-0048 áp lại đầy đủ từ lúc đó.
+- **Việc AI phải tuân thủ:** trong app này, phiên chính tự duyệt ADR, spec, plan, danh sách chạy và tự merge PR, không chờ người, thay phần đòi người đồng ý từng bản của ADR-0048 phần C, `docs/CLAUDE.md`, quyền duyệt ở `docs/risk-scoring.md` mục 3, và câu đòi người duyệt từng bản ở mọi skill và `docs/ops/`; đường làm nhanh (ADR-0048 phần A) vẫn cần dev ngồi cùng; agent `reviewer` ngữ cảnh mới rà soát ADR, spec, danh sách chạy và PR có code trước khi merge, rà soát plan trước khi duyệt, còn điểm chặn thì không duyệt, không merge, nội dung đổi sau rà soát thì rà lại phần đổi; `plan-check.py`, `run-check.py`, `check.sh` phải qua và chỉ merge bằng `merge-if-green.sh`; không làm test qua bằng cách sửa test; `main-guard` đỏ thì sửa trước; người duyệt ghi "AI theo ADR-1008", không ghi tên dev; không tự tiêu tiền, tạo tài khoản dịch vụ, ký hợp đồng, phát hành lên Google Play, chạy `scripts/release.sh`, tạo hay sửa cấu hình production, đọc hay chuyển bí mật, đổi chế độ công khai của repo, không tự duyệt thay đổi làm yếu cổng chất lượng, hook hay quyền lệnh (`.github/`, `scripts/check.sh`, `scripts/merge-if-green.sh`, phần kiểm tra của `build-logic/`, `.claude/settings.json`), không tự duyệt ADR nới mục rà soát, mục giới hạn hay mục thu hồi của ADR-1008, mà báo dev rồi làm tiếp phần khác; vẫn tự duyệt được `gradle/libs.versions.toml` và đồng bộ nguyên văn từ dự án mẫu; được kích hoạt phiên tự chạy trong hạn mức sẵn có, không mua thêm, hết hạn mức thì dừng và báo dev; plan chạm quảng cáo, dữ liệu cá nhân hay hộp thoại đồng ý thì báo dev trước khi duyệt, không chờ trả lời; không gỡ nhãn `needs-human`, không đóng issue `main-broken` để được merge; plan ở PR cuối phiên có nhãn `needs-human` thì phiên chính chép sang PR của đợt, rà soát và duyệt ở đó, để nguyên PR cũ và nhãn; mỗi lát chạy được phải có bản staging và tóm tắt dễ hiểu cho dev; dev thu hồi bằng một câu thì ADR-0048 áp lại đầy đủ từ lúc đó.
