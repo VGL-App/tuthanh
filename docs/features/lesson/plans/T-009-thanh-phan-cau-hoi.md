@@ -54,6 +54,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Gốc Kotlin: `
 - Loa lỗi tải, thiết kế không vẽ: nền `surface`, viền `outline`, biểu tượng `ic_replay`. Không dùng đỏ vì dễ hiểu nhầm là trả lời sai. Trình đọc màn hình đọc "Thử lại" (đã chốt ở plan T-007, mục 8), rồi tên riêng của loa, kèm trạng thái "Chưa tải được tiếng". Thẻ câu có loa thường và loa chậm cùng lỗi thì hai nút đọc khác nhau: "Thử lại, Nghe" và "Thử lại, Nghe chậm".
 - Hán Việt cùng nghĩa, thiết kế không vẽ: nền `surfaceVariant`, nhãn "Hán Việt", không có biểu tượng cảnh báo. `note` là câu ghi chú tùy chọn (spec, mục 9).
 - `HanVietNote` nhận `word`, chữ Hán của từ, mặc định `null`. Có `word` thì nhãn thành "Hán Việt: 老师" hay "Hán Việt lệch nghĩa: 东西", phần chữ Hán mang phông và ngôn ngữ zh. Không có thì hình như thiết kế. Tham số này thêm sau rà soát của plan, theo tiêu chí mới của KB-3 (spec, ngày 2027-01-02).
+- Chữ Hán của `word` giữ cỡ 16 của `hanziInline`, và nhãn có `word` dùng chiều cao dòng 20 của `hanziInline` thay cho 16 của `labelMedium`. Thiết kế cũng đặt `hanziInline` trong dòng `labelMedium` và dòng cao thành 21 ("小明 đang nói", `LessonScreen_dialogue-partner-turn_light.md`). Đã dựng ảnh tạm ở 360 dp, chữ 100% và 200%, tiếng Anh và tiếng Việt, cả hai dạng, để so: giữ dòng 16 thì hai dòng chạm nhau; cho chữ Hán nhỏ bằng nhãn (13) thì hai dòng chỉ cách khoảng 1 dp và chữ Hán khó đọc hơn. Nhãn một dòng có `word` vì thế cao 20 thay vì 16. Nhãn không có `word` không đổi.
 - Tiêu đề của `BottomSheetPanel` và `note` của `HanVietNote` nhận `AnnotatedString`, vì có thể có chữ Hán ("Chưa đúng. Đáp án: 老师"): phông và ngôn ngữ zh phải nằm trên chính các chữ đó. Mỗi hàm có thêm bản nhận `String` cho câu không có chữ Hán. Trong bản này, `note` đứng ngay sau `reading`, nên truyền `modifier` bằng tên.
 - `coloredArguments` tô màu từng tham số của chuỗi kèm dấu ngoặc kép. Nó đọc chuỗi chưa điền tham số, nên bản dịch đổi thứ tự tham số vẫn đúng.
 - Trong `LessonTopBar`, thanh tiến độ và số câu đọc một lần bằng lời: "Câu 6 trên 14".
@@ -721,6 +722,7 @@ fun HanVietNote(
     val colors = MaterialTheme.colorScheme
     val warns = misleadingMeaning != null
     val labelColor = if (warns) colors.onPrimaryContainer else colors.onSurfaceVariant
+    val labelStyle = MaterialTheme.typography.labelMedium
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -749,7 +751,12 @@ fun HanVietNote(
                     ),
                 ),
                 color = labelColor,
-                style = MaterialTheme.typography.labelMedium,
+                // The Chinese characters are larger than the label; in its own line height two lines would touch.
+                style = if (word == null) {
+                    labelStyle
+                } else {
+                    labelStyle.copy(lineHeight = AppTheme.textStyles.hanziInline.lineHeight)
+                },
             )
         }
         Text(
@@ -1038,9 +1045,9 @@ Không có: plan chỉ tạo file mới, không sửa hay xóa code Kotlin nào.
 
 Thứ tự làm:
 
-1. Chắc rằng T-008 đã có trên nhánh đang làm (merge ở `f96b4d1`). Chạy thử của plan dùng commit `ed2721a` của nhánh T-008; thư mục `core/designsystem` của hai commit giống hệt nhau. `git diff --stat f96b4d1 HEAD -- core/designsystem` rỗng thì số của mục 4.1 còn đúng; có khác thì xem mục 7. Các bước dưới đây vẫn làm đủ.
-2. Viết 12 file test, hai file chữ (mục 3.1) và 9 file khung (cuối mục này). Chạy lệnh test bên dưới, phải thấy 47 test, 40 đỏ, 7 xanh. Commit test gồm các file đó.
-3. Viết 9 file code của mục 3.1 đè lên khung. Chạy lại: 47 test xanh.
+1. Chắc rằng T-008 đã có trên nhánh đang làm (merge ở `f96b4d1`). Chạy thử của plan dùng commit `ed2721a` của nhánh T-008; thư mục `core/designsystem` của hai commit giống hệt nhau. `git diff --stat f96b4d1 HEAD -- core/designsystem` rỗng thì số của mục 4.1 còn đúng; có khác thì làm theo mục 4.1, ý "Nền là code thật của T-008", và mục 7. Các bước dưới đây vẫn làm đủ.
+2. Viết 12 file test, hai file chữ (mục 3.1) và 9 file khung (cuối mục này). Chạy lệnh test bên dưới, phải thấy 48 test, 41 đỏ, 7 xanh. Commit test gồm các file đó.
+3. Viết 9 file code của mục 3.1 đè lên khung. Chạy lại: 48 test xanh.
 4. Ghi ảnh, mở xem cả bảy ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code và bảy ảnh.
 
 ```bash
@@ -1050,7 +1057,7 @@ Thứ tự làm:
 
 Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Unknown command-line option".
 
-**Bảy screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, nên `TopBarCatalogScreenshotTest` (`light`, `dark`), `AnswerCatalogScreenshotTest` (`light`, `dark`) và `FeedbackCatalogScreenshotTest` (`light`, `dark`, `small`) xanh dù trang còn rỗng. 40 test kia đỏ vì không tìm thấy node, không có chữ nào ("there is text", "no text is drawn"), hay `coloredArguments` trả chuỗi rỗng. Lỗi biên dịch không tính là đỏ đúng lý do.
+**Bảy screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, nên `TopBarCatalogScreenshotTest` (`light`, `dark`), `AnswerCatalogScreenshotTest` (`light`, `dark`) và `FeedbackCatalogScreenshotTest` (`light`, `dark`, `small`) xanh dù trang còn rỗng. 41 test kia đỏ vì không tìm thấy node, không có chữ nào ("there is text", "no text is drawn"), hay `coloredArguments` trả chuỗi rỗng. Lỗi biên dịch không tính là đỏ đúng lý do.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
@@ -1069,7 +1076,7 @@ Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Un
 | KB-43, chữ 200% ở 360 x 640 | Compose UI test | `TopBarTest.lessonTopBar_fontScale2_keepsAProgressBar` (thanh tiến độ còn ít nhất 48 dp), `TopBarTest.topBar_fontScale2_longTitleWraps`, `AnswerOptionTest.fontScale2_longAnswerWrapsBesideItsMark`, `HanVietNoteTest.fontScale2_isNotCut` |
 | KB-3, lệch nghĩa | Compose UI test | `HanVietNoteTest.misleading_warnsInWordsIconAndColors`, `english_fillsBothArguments`, `coloredArguments_colorsEachArgumentWithItsQuotes` |
 | KB-3, cùng nghĩa | Compose UI test | `HanVietNoteTest.sameMeaning_showsTheReadingWithoutAWarning` |
-| KB-3, ghi rõ của từ nào | Compose UI test | `HanVietNoteTest.word_isNamedInChinese_inBothLooks`: cả hai dạng, đoạn chữ Hán giữ ngôn ngữ zh-Hans và phông chữ Hán |
+| KB-3, ghi rõ của từ nào | Compose UI test | `HanVietNoteTest.word_isNamedInChinese_inBothLooks`: cả hai dạng, đoạn chữ Hán giữ ngôn ngữ zh-Hans và phông chữ Hán. `HanVietNoteTest.word_onTwoLines_linesDoNotTouch` (chữ 100%, hai dạng) và `fontScale2_isNotCut` (chữ 200%): nhãn xuống dòng thì không nét nào nằm trong 1 dp quanh ranh giới hai dòng |
 | KB-4, không để trống chỗ | Compose UI test | `BottomSheetPanelTest.withoutExplanation_leavesNoGap` |
 | Cỡ, màu theo thiết kế | Compose UI test | `AnswerOptionTest.everyState_hasItsColors`, `everyState_hasTheSizeOfTheDesign`, `hanziContent_takesTheColorOfTheState`; `AudioButtonTest.everyState_hasItsSizeColorsAndIcon`; `TopBarTest.lessonTopBar_isWhereTheDesignHasIt`, `topBar_isWhereTheDesignHasIt`; `BottomSheetPanelTest.withHanVietNote_isAsHighAsTheDesign` |
 | Thanh điều hướng | Compose UI test | `BottomSheetPanelTest.navigationBar_isUnderTheGroundNotTheContent`: nền bảng xuống dưới thanh, nội dung thì không |
@@ -1090,7 +1097,7 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** bảy screenshot test nói trên. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung rỗng: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Cả 27 đột biến đã chạy trên đúng code này, cái nào cũng có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Test ghi ở cột cuối là ít nhất.
+**Đột biến đối chứng.** Cả 29 đột biến đã chạy trên đúng code của file bị đổi, cái nào cũng có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Test ghi ở cột cuối là ít nhất.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -1121,6 +1128,8 @@ git status --short -- '*/src/test/screenshots/*'
 | m25 | `AudioButton.kt` | `"$retry, $contentDescription"` | `retry` | `everyState_isAButtonWithANameAndAState`, `topBarCatalog_fitsFrame` |
 | m26, chạy lại | `HanVietNote.kt` | trong `labelOf`: `AnnotatedString(text, spanStyles = listOf(AnnotatedString.Range(hanzi, start, start + word.length)))` | `AnnotatedString(text)` | `word_isNamedInChinese_inBothLooks` |
 | m27 | `HanVietNote.kt` | dòng `word = word,` cuối bản nhận `String` | bỏ | `word_isNamedInChinese_inBothLooks` |
+| m28, chạy lại | `HanVietNote.kt` | `labelStyle.copy(lineHeight = AppTheme.textStyles.hanziInline.lineHeight)` | `labelStyle` | `word_onTwoLines_linesDoNotTouch`, `fontScale2_isNotCut` |
+| m29 | `HanVietNote.kt` | `if (word == null) {` | `if (false) {` | `misleading_warnsInWordsIconAndColors` |
 
 **Test.** Gốc: `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/`. Ngoài `QuestionTestSupport.kt`, test dùng hàm có sẵn: `assertCatalogPageFitsFrame`, `drawWindow`, `pixelAt`, `textLayout`, `hexOf` của `CatalogTestSupport.kt` (T-007); `part(tag, text)`, `string`, `rect`, `assertSize`, `Bitmap.shows(color, rect)`, `assertTextsAreWhole(texts, holder)` của `ToneTestSupport.kt` (T-008, không sửa). `drawnTexts(tag)` của T-008 chỉ tìm trong một thành phần, nên `QuestionTestSupport.kt` có thêm `allDrawnTexts()`: mọi chữ vẽ trên màn.
 
@@ -1843,6 +1852,18 @@ class HanVietNoteTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun word_onTwoLines_linesDoNotTouch() {
+        composeRule.setOnGround {
+            HanVietNote("xuất tô xa tư cơ", Modifier.width(240.dp).testTag(NOTE), word = "出租车司机")
+            HanVietNote("xuất tô xa tư cơ", Modifier.width(320.dp).testTag(WARNING), "tài xế taxi", word = "出租车司机")
+        }
+
+        assertLinesDoNotTouch(NOTE, "Sino-Vietnamese reading: 出租车司机")
+        assertLinesDoNotTouch(WARNING, "Misleading Sino-Vietnamese reading: 出租车司机")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun english_fillsBothArguments() {
         composeRule.setOnGround { HanVietNote("đông tây", Modifier.testTag(NOTE), "đồ vật") }
 
@@ -1867,10 +1888,27 @@ class HanVietNoteTest {
     @Config(qualifiers = "vi-w360dp-h640dp-xxhdpi")
     fun fontScale2_isNotCut() {
         composeRule.setOnGround(fontScale = 2f) {
-            HanVietNote("đông tây", misleadingMeaning = "đồ vật", note = "Chữ thứ hai đọc nhẹ.", word = "东西")
+            HanVietNote("đông tây", "Chữ thứ hai đọc nhẹ.", Modifier.width(328.dp).testTag(NOTE), "đồ vật", "东西")
         }
 
         composeRule.assertNoTextIsCut()
+        assertLinesDoNotTouch(NOTE, "Hán Việt lệch nghĩa: 东西")
+    }
+
+    /** No stroke is drawn within 1 dp of the edge between two lines of [text]. The box of a line does not show that. */
+    private fun assertLinesDoNotTouch(tag: String, text: String) {
+        val label = composeRule.part(tag, text)
+        val layout = label.textLayout()
+        assertTrue("$text is on more than one line", layout.lineCount > 1)
+        val rect = label.rect
+        val columns = rect.left.toInt() until rect.right.toInt()
+        val window = composeRule.drawWindow()
+        val ground = window.getPixel(columns.first, rect.top.toInt() - 6)
+        repeat(layout.lineCount - 1) { line ->
+            val edge = (rect.top + layout.getLineBottom(line)).toInt()
+            val drawn = (edge - 3 until edge + 3).filter { y -> columns.any { x -> window.getPixel(x, y) != ground } }
+            assertEquals("$text, rows drawn at the end of line $line", emptyList<Int>(), drawn.map { it - edge })
+        }
     }
 
     private fun AnnotatedString.Range<*>.textIn(text: AnnotatedString): String = text.text.substring(start, end)
@@ -2604,14 +2642,14 @@ fun LessonTopBar(
 
 | Lệnh (`./gradlew ...`) | Trên | Kết quả |
 | --- | --- | --- |
-| `:core:designsystem:testDebugUnitTest --continue` kèm bộ lọc ở mục 4 | khung | 47 test, 40 đỏ, 7 xanh |
+| `:core:designsystem:testDebugUnitTest --continue` kèm bộ lọc ở mục 4 | khung | 48 test, 41 đỏ, 7 xanh |
 | `:core:designsystem:ktlintCheck` | khung | xanh |
 | như dòng đầu | code của bản plan trước rà soát, chỉ đổi kiểu tham số cho biên dịch được; chạy trên code nháp của T-008, trước khi có `word`, không chạy lại | 46 test, 6 đỏ: đúng các câu về nhãn "Chưa đúng", tên loa lỗi (2 test), đường kẻ, chữ Hán ở tiêu đề và ở ghi chú |
-| như dòng đầu | code | 47 test xanh |
-| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 185 test xanh, thêm đúng 7 ảnh, 20 ảnh cũ giữ nguyên mã băm |
-| `:core:designsystem:verifyRoborazziDebug :core:designsystem:testDebugUnitTest :core:designsystem:ktlintCheck :core:designsystem:lintDebug` | code | xanh, 185 test |
+| như dòng đầu | code | 48 test xanh |
+| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code, trước khi sửa chiều cao dòng của nhãn có `word` | 185 test xanh, thêm đúng 7 ảnh, 20 ảnh cũ giữ nguyên mã băm |
+| `:core:designsystem:verifyRoborazziDebug :core:designsystem:testDebugUnitTest :core:designsystem:ktlintCheck :core:designsystem:lintDebug` | code | xanh, 186 test; 27 ảnh qua phép so ảnh, không ghi lại ảnh nào |
 
-- **Đối chứng:** 27 đột biến đều đỏ, chạy trên test và code cuối cùng.
+- **Đối chứng:** 29 đột biến đều đỏ. Bảy đột biến của `HanVietNote.kt` (m10, m16, m21, m26 tới m29) chạy trên code và test cuối cùng. 22 đột biến còn lại chạy trước lượt sửa chiều cao dòng của nhãn có `word`; từ đó chỉ `HanVietNote.kt` và `HanVietNoteTest.kt` đổi, nên không chạy lại.
 - **Ảnh:** cả bảy đều đã được mở xem, gồm hai bản tối (ở lượt rà soát). So với bản plan trước rà soát chỉ `DesignSystem_feedback_small` đổi, thêm đường kẻ trên nút. Bảy ảnh vẽ trên code T-008 thật trùng từng byte với bảy ảnh đã xem.
 - **So với ảnh thiết kế:** dựng tạm màn `correct` (sáng, tối), `wrong-first` (sáng), `wrong-final` (sáng, tối) từ các thành phần này ở khung 411 x 891 rồi so điểm ảnh; test tạm đã xóa. Việc so này làm trước lượt sửa sau rà soát và không làm lại, vì lượt sửa chỉ đổi hình của bảng khi còn nội dung phải cuộn. Vị trí, cỡ, màu, chỗ ngắt dòng khớp.
 
@@ -2650,9 +2688,12 @@ fun LessonTopBar(
 - T-012: đặt `BottomSheetPanel` trong cha có giới hạn chiều cao; trong cha cao vô hạn thì vùng cuộn báo lỗi. Bảng tự chừa thanh điều hướng, nơi gọi không cộng thêm.
 - T-012: bảng mở thì truyền `enabled = false` cho mọi lựa chọn; đặt `Modifier.selectableGroup()` ở cha của các lựa chọn; tự làm phần trình đọc màn hình tự đọc khi bảng hiện (KB-43); dùng lại khóa `exercise_feedback_correct`.
 - T-012: `WindowInsets.navigationBars` không gồm tai thỏ. Khi xoay ngang, truyền `windowInsets` rộng hơn cho bảng nếu cần, ví dụ gộp thêm `WindowInsets.displayCutout`.
-- T-012, T-014: tiêu đề có chữ Hán ("Chưa đúng. Đáp án: 老师") thì dựng `AnnotatedString`, bọc đoạn chữ Hán bằng `AppTheme.textStyles.hanziInline.toSpanStyle().copy(fontSize = TextUnit.Unspecified)`, như `withTeacherInChinese` trong `QuestionTestSupport.kt`. Câu giải thích có chữ Hán cũng vậy.
+- T-012, T-014: chữ Hán trong chữ của bài thì dựng `AnnotatedString`, đặt kiểu chữ trên đúng đoạn chữ Hán. Có hai trường hợp:
+  - Câu giải thích và `note` (`bodyMedium`, `bodyLarge`): dùng nguyên `AppTheme.textStyles.hanziInline.toSpanStyle()`, cỡ 16. Thiết kế ghi 西 trong câu `bodyMedium` là `hanziInline` (`LessonScreen_correct_light.md`, `BottomSheetPanel`).
+  - Tiêu đề của bảng (`titleLarge`, "Chưa đúng. Đáp án: 老师"): thêm `.copy(fontSize = TextUnit.Unspecified)` để chữ Hán to bằng tiêu đề, như `withTeacherInChinese` trong `QuestionTestSupport.kt`. Thiết kế không vẽ tiêu đề có chữ Hán; 16 trong dòng chữ 22 thì đáp án nhỏ hơn chữ quanh nó.
+  - Chữ Hán cỡ 16 trong chữ có dòng thấp hơn 20 (`labelMedium`, `labelSmall`, `bodySmall`) thì đặt `lineHeight` của `hanziInline` cho cả đoạn, như nhãn của `HanVietNote`, không thì hai dòng chạm nhau.
 - T-012: `SinoVietnamese.note` của `:core:api` là `String?`, còn `HanVietNote` có một bản nhận `AnnotatedString?` và một bản nhận `String` không null. Đổi sang `AnnotatedString?` trước khi truyền, đánh dấu đoạn chữ Hán. Không đổi bản `String` thành `String?`: `note = null` khi đó nhập nhằng.
-- T-012: câu có từ hai từ trở lên có âm Hán Việt thì truyền `word` (chữ Hán của từ) cho mỗi `HanVietNote`; chỉ một từ thì để `null`.
+- T-012: câu có từ hai từ trở lên có âm Hán Việt thì truyền `word` (chữ Hán của từ) cho mỗi `HanVietNote`; chỉ một từ thì để `null`. Không truyền chuỗi rỗng: nhãn khi đó thành "Hán Việt: " mà không có chữ nào sau.
 - T-013, T-021: truyền tên riêng cho từng loa (`contentDescription`), ví dụ "Nghe chậm"; loa lỗi tự đọc "Thử lại, Nghe chậm". Chữ "Nghe chậm" đã có khóa `exercise_action_listen_slow` trong `design/README.md`, không tạo khóa mới.
 - T-021: thêm trạng thái chờ tải vào `AudioButton` ở `:core:designsystem`; đã ghi vào mục File chính của ticket.
 - T-021: `stateDescription` của loa đổi khi con trỏ đọc đang ở loa có thể làm trình đọc nói đè lên tiếng; kiểm trên máy thật.
