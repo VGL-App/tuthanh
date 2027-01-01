@@ -63,7 +63,7 @@ Hai file tạo ra (đã chạy script ngoài repo, mục 4.1):
 - Cả task làm APK `stagingRelease` nặng thêm 2.752.624 byte (2,75 MB), đo ở mục 4.1. ADR-1007 ghi 2,8 MB, khớp.
 - **Chiều cao dòng của phông.** Phông gốc đòi dòng cao 1,448 em (`hhea` 1160 và -288). Compose không vẽ một dòng chữ thấp hơn mức phông đòi, dù `lineHeight` nhỏ hơn: `hanziDisplay` 136/144 sẽ cao 197, `ToneWord` lớn cao 290 thay vì 236. Vì vậy script đặt `hhea` bằng `sTypoAscender` và `sTypoDescender` của chính phông (880 và -120, đúng 1 em); mọi kiểu chữ Hán có dòng cao hơn 1 em nên cao đúng thiết kế. Nét chữ không đổi.
 - HSK 3.0: so với `complete.min.json` của [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, commit `ca50123cd46c251820c2969a9657879a550df292`). 2.970 chữ của danh sách 2021 đều nằm trong GB 2312. Cả các danh sách khác trong file chỉ thừa ra 啰 (啰唆), nên thêm vào. File này chỉ dùng để đối chiếu lúc viết plan, không vào repo.
-- **Chữ ngoài tập** (tên riêng hiếm, chữ phồn thể): hệ thống tự vẽ bằng phông của máy. Chữ vẫn hiện, nhưng nét và độ đậm khác chữ bên cạnh. Ngôn ngữ `zh-Hans` có sẵn trong `Type.kt` giữ dạng giản thể. Muốn thêm chữ thì thêm vào `EXTRA` của script rồi chạy lại.
+- **Chữ ngoài tập** (tên riêng hiếm, chữ phồn thể): hệ thống tự vẽ bằng phông của máy. Chữ vẫn hiện, nhưng nét và độ đậm khác chữ bên cạnh, và ô có thể cao hơn vì phông của máy đòi dòng cao hơn (suy luận, chưa đo). Ngôn ngữ `zh-Hans` có sẵn trong `Type.kt` giữ dạng giản thể. Muốn thêm chữ thì thêm vào `EXTRA` của script rồi chạy lại.
 - Pinyin dùng Onest, không dùng phông Hán. Phông Hán cố ý không có nguyên âm mang dấu.
 
 **Plan cần phiên mở với `open_with: local`.** Cách tạo, do phiên làm task chạy, cần mạng tới `raw.githubusercontent.com` và PyPI, mà proxy của phiên `cloud` và `routine` chặn (`docs/ops/session-capabilities.md`). Không tải được thì theo mục 3.4, điểm 3.
@@ -466,7 +466,7 @@ Mọi bề rộng tính và so bằng số nguyên px, mỗi phần làm tròn n
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/SentenceLine.kt` | `SentenceLine`, `SentencePiece`, `groupPieces` |
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/catalog/ToneWordCatalog.kt` | Trang chữ kèm thanh |
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/catalog/SentenceCatalog.kt` | Trang câu, pinyin |
-| Tạo | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/ToneTestSupport.kt` | Từ thử, `word`, `part`, `drawnTexts`, `spokenTexts`, `assertSize`, `shows`, `assertTextsAreWhole` |
+| Tạo | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/ToneTestSupport.kt` | Từ thử, `word`, `part`, `drawnTexts`, `spokenTexts`, `assertSize`, `shows`, `assertTextsAreWhole`, `Unlimited`, `string`, `rect` |
 | Tạo | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/HanziFontTest.kt` | Đọc file phông: độ đậm, tập chữ, mã băm |
 | Tạo | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/ToneTest.kt` | `Tone.of`, `pinyinOf`, `chooseHeadline`, `groupPieces`, `scaledHanzi` |
 | Tạo | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/ToneContourTest.kt` | Hình, màu, cỡ |
@@ -499,7 +499,7 @@ Chỉ một ảnh cũ đổi. Ngoài `:core:designsystem`, không code hay tài 
 
 - **Điểm chưa chắc:** (1) `LocalWindowInfo.current.containerSize` trên Robolectric có đúng chiều cao của khung `@Config` không. (2) Ảnh mới vẽ trên Linux có khác máy dev không. (3) Phiên có tải được phông gốc và fontTools không.
 - **Điều kiện chuyển:** (1) `ToneWordHeadlineTest.window700_isDisplay` hay `window699_isCompact` đỏ trong khi test của `chooseHeadline` xanh, và chiều cao in ra khác 700, 699. (2) `pr-check` đỏ ở sáu ảnh của mục 3.2. (3) `curl` hay `pip` của mục 3.1 lỗi sau khi thử lại một lần.
-- **Cách làm thay:** (1) lấy `LocalView.current.rootView.height`, đổi ra dp; cửa sổ của app tràn cạnh nên số này cũng gồm thanh hệ thống. Test giữ nguyên. (2) Lấy ảnh `_actual.png` từ artifact `build-and-test-reports` theo mục 3.4, bước 1 và 2 của plan T-007: chỉ khi mép chữ hay nét lệch không quá 1 điểm ảnh. (3) Dùng bốn file dev tạo sẵn bằng chính script này (hai phông, `hanzi-charset.txt`, `LICENSE.txt`), chép vào đúng đường dẫn ở mục 3.2, rồi so `shasum -a 256` với mục 3.1; ghi vào mô tả PR là chưa chạy `--check`. Không có file sẵn, hay mã băm không khớp, thì dừng theo mục 7.
+- **Cách làm thay:** (1) lấy `LocalView.current.rootView.height`, đổi ra dp; cửa sổ của app tràn cạnh nên số này cũng gồm thanh hệ thống. Test giữ nguyên. (2) Lấy ảnh `_actual.png` từ artifact `build-and-test-reports` theo mục 3.4, bước 1 và 2 của plan T-007: chỉ khi mép chữ hay nét lệch không quá 1 điểm ảnh. (3) Dùng bốn file dev tạo sẵn bằng chính script này (hai phông, `hanzi-charset.txt`, `LICENSE.txt`), nằm trong `/Users/khacnhat/.local/share/tuthanh/drafts/t008-src/` theo đúng cây thư mục repo, chép vào đúng đường dẫn ở mục 3.2, rồi so `shasum -a 256` với mục 3.1; ghi vào mô tả PR là chưa chạy `--check`. Không có file sẵn, hay mã băm không khớp, thì dừng theo mục 7.
 
 ### 3.5. Hành vi đã có bị đổi
 
@@ -631,7 +631,7 @@ git status --short -- '*/src/test/screenshots/*'
 
 - **Đã chạy thử, không dùng Gradle**, ngày 2027-01-02, ở thư mục tạm ngoài repo:
   - Tải phông gốc, chạy script, chạy lại với `--check`: bốn file khớp từng byte; dung lượng, mã băm ở mục 3.1. Cảnh báo của fontTools không ảnh hưởng kết quả.
-  - Đọc hai file bằng fontTools: `usWeightClass` 700 và 900, đủ 7.050 chữ, bảng `cmap` format 4 cho Windows BMP. Chạy cách đọc của `FontFile` (mục 4, viết lại bằng Python) trên hai file: độ đậm đúng, 0 chữ thiếu, "龘" và "ǎ" ra 0. Nét chữ cao nhất 0,879 và thấp nhất -0,121 em, tức đúng 1 em, nhỏ hơn chiều cao dòng 144/136 của `hanziDisplay`; nét dưới của vài chữ như 斯 có thể thò khỏi khung dòng khoảng 4 dp ở cỡ này, vì vậy không đặt `clip` ở ô âm tiết.
+  - Đọc hai file bằng fontTools: `usWeightClass` 700 và 900, đủ 7.050 chữ, bảng `cmap` format 4 cho Windows BMP. Chạy cách đọc của `FontFile` (mục 4, viết lại bằng Python) trên hai file: độ đậm đúng, 0 chữ thiếu, "龘" và "ǎ" ra 0. Chữ Hán (U+4E00 tới U+9FFF) cao nhất 0,879 và thấp nhất -0,121 em, tức đúng 1 em, nên không thò khỏi khung dòng. Ký tự Latin và dấu thì có: `g` xuống -0,24 em, `j`, `y`, `p`, `q`, `Q` khoảng -0,21 tới -0,23, `|` -0,29, dấu phẩy của bản 900 -0,23; `g` ở `hanziMedium` thò khoảng 2,5 dp (tính tay). Vì vậy không đặt `clip` ở ô âm tiết.
   - Bề rộng tính từ bảng `hmtx` của Onest và cỡ ở mục 3.1, mỗi phần làm tròn lên px ở 3 px mỗi dp: 东西 288; 204; 152. 出租车 440; 314; 232. 这是什么？ `Large` 318,7. Khớp bảng của `components.md` trong sai số 1 dp.
   - Dòng "中国人 56/64" của trang catalog cũ rộng 338,8 bằng phông mới, vừa bề rộng 379.
   - Đọc mã máy của Compose 1.9.1: ngôn ngữ trong `SpanStyle` thành `LocaleSpan`; trợ năng chỉ đọc phần tử đầu của `Text`; `FlowRow` không có `overflow` không mang dấu thử nghiệm, và làm tròn khoảng cách lên khi quyết định xuống dòng; cây ngữ nghĩa chưa gộp vẫn có phần con của `clearAndSetSemantics`.
@@ -641,7 +641,7 @@ git status --short -- '*/src/test/screenshots/*'
   - **Code đủ:** 56 test xanh; cả module 134 test xanh. `containerSize` ở khung 699 và 700 đúng, không cần phương án dự phòng (1). Đáy chữ của các ô cao khác nhau thẳng hàng.
   - **Code phải đổi:** script phông đặt lại `hhea` (lý do ở mục 3.1; trước đó 17 test đỏ vì `Text` cao theo phông), nên mã băm hai phông đổi; `ToneWordHeadline.kt` thêm import `constrainWidth`, `constrainHeight`.
   - **Test phải đổi:** `ToneContourTest` dùng `List<Color>` vì Kotlin cấm `vararg` với `Color`. `Display` có pinyin so với 236,7 (bảng cỡ, mục 3.1). Số của chữ 200% tính lại theo cách phóng không tuyến tính của Compose (đọc mã máy `FontScaling`, không kiểm bản Android); "装东西" thay "装装" ở hai test khung 360 vì "装装" nay vừa cạnh hộp ở cỡ gọn. `cellWiderThanTheLine_isNotCut` dùng “《书》”, vì 《书》 nay vừa dòng. `assertTextsAreWhole` kiểm thêm `maxIntrinsicWidth`: thiếu câu này thì đối chứng 11 vẫn xanh.
-  - **Đối chứng:** cả 11 đột biến đỏ đúng test ghi ở mục 4.
+  - **Đối chứng:** cả 11 đột biến đỏ đúng test ghi ở mục 4. Tên test ở mục 4 là ít nhất: đột biến 1, 2, 4, 5, 6 làm đỏ thêm test khác cùng đo điều đó, không tính là lệch plan.
   - **Ảnh:** năm ảnh mới, và chỉ `DesignSystem_pinyin_hanzi_light` đổi trong các ảnh cũ. Đã mở xem cả sáu: đường thanh đúng hình, pinyin thẳng cột, dấu câu sát chữ trước, không chữ nào bị cắt, nét 900 và 700 khác nhau rõ.
   - **Cỡ APK `stagingRelease`:** 26.585.953 byte, thành 29.338.577 byte: thêm 2.752.624 byte.
   - **`scripts/check.sh`:** qua, 2.626 test, 0 lỗi, không tệp nào bị lệnh này làm đổi.
