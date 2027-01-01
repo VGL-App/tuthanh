@@ -1,0 +1,69 @@
+[
+  {
+    "id": "e01",
+    "type": "intro",
+    "wordIds": ["w_dongxi"],
+    "payload": {
+      "blocks": [
+        { "kind": "word", "wordId": "w_dongxi", "image": "images/w_dongxi.b2c3d4e5.webp" }
+      ]
+    }
+  },
+  {
+    "id": "e03",
+    "type": "intro",
+    "wordIds": ["w_zhe", "w_shi", "w_shenme"],
+    "payload": {
+      "blocks": [
+        {
+          "kind": "sentence",
+          "tokens": [
+            { "text": "这", "wordId": "w_zhe" },
+            { "text": "是", "wordId": "w_shi" },
+            { "text": "什么", "wordId": "w_shenme" },
+            { "text": "？" }
+          ],
+          "meaning": "Đây là cái gì?",
+          "audio": "audio/s_zheshishenme.c3d4e5f6.mp3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e09",
+    "type": "true_false",
+    "wordIds": ["w_laoshi", "w_xuesheng"],
+    "skill": "reading",
+    "payload": {
+      "context": {
+        "audio": "audio/d_nishilaoshima.d4e5f6a7.mp3",
+        "lines": [
+          {
+            "speaker": "A",
+            "tokens": [
+              { "text": "你", "wordId": "w_ni" },
+              { "text": "是", "wordId": "w_shi" },
+              { "text": "老师", "wordId": "w_laoshi" },
+              { "text": "吗", "wordId": "w_ma" },
+              { "text": "？" }
+            ],
+            "meaning": "Bạn là giáo viên à?"
+          },
+          {
+            "speaker": "B",
+            "tokens": [
+              { "text": "我", "wordId": "w_wo" },
+              { "text": "是", "wordId": "w_shi" },
+              { "text": "学生", "wordId": "w_xuesheng" },
+              { "text": "。" }
+            ],
+            "meaning": "Tôi là học sinh."
+          }
+        ]
+      },
+      "statement": { "text": "B là giáo viên." },
+      "answer": false
+    },
+    "explanation": "B nói 我是学生, tức B là học sinh."
+  }
+]
