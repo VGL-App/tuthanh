@@ -1,0 +1,30 @@
+{
+  "sessionId": "5b0b7c0e-31c5-4f0b-8f0e-6a2f6f1f8a20",
+  "attempts": [
+    { "attemptId": "7f7c1f3a-0b7a-4a0c-8a2e-2f1d7c9b1e44", "status": "recorded" },
+    { "attemptId": "b1d2c3e4-5f60-4a7b-8c9d-0e1f2a3b4c5d", "status": "recorded" },
+    { "attemptId": "c2e3d4f5-6071-4b8c-9dae-1f203b4c5d6e", "status": "recorded" },
+    { "attemptId": "d3f4e5a6-7182-4c9d-8ebf-203a4c5d6e7f", "status": "recorded" },
+    { "attemptId": "e4a5f6b7-8293-4dae-9fc0-314b5d6e7f80", "status": "recorded" },
+    { "attemptId": "f5b6a7c8-93a4-4ebf-a0d1-425c6e7f8091", "status": "recorded" },
+    { "attemptId": "a6c7b8d9-a4b5-4fc0-b1e2-536d7f8091a2", "status": "recorded" }
+  ],
+  "lessonResult": {
+    "score": 80.0,
+    "passed": true,
+    "nextLesson": {
+      "lessonId": "hsk1-u02-l04",
+      "title": "Người Trung Quốc",
+      "access": "free",
+      "lockReason": null
+    },
+    "streak": {
+      "days": 6,
+      "increased": true,
+      "studiedDatesThisWeek": ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]
+    },
+    "minutesToday": 12,
+    "dailyGoalMinutes": 10,
+    "dueWordCount": 12
+  }
+}

@@ -75,7 +75,8 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
 - `prompt.audio` dùng được cho mọi dạng bài, ví dụ nghe rồi xếp câu hay điền chỗ trống.
 - `sinoVietnamese.sameMeaning = false` để cảnh báo từ Hán Việt khác nghĩa. Nghĩa gần hay trùng thì là `true`, kèm `note` nếu có. Từ không có dữ liệu Hán Việt thì `sinoVietnamese` là `null`.
 - `pinyin` là âm gốc của chữ. Biến điệu (nǐ hǎo đọc thành ní hǎo) do phần chấm phát âm xử lý, xem `expectedTone` ở mục 4.
-- Đường dẫn file có mã băm ít nhất 8 ký tự hex viết thường (0-9, a-f); nội dung đổi thì đường dẫn đổi. Sai dạng này thì app bỏ qua câu dùng file đó.
+- Đường dẫn file có thư mục phiên bản (`v1/`), hoặc phiên bản hay mã băm trong tên file (mã băm ít nhất 8 ký tự hex viết thường, 0-9, a-f); nội dung đổi thì đường dẫn đổi. Sai dạng này thì app bỏ qua câu dùng file đó.
+- `syllables` có ít nhất một âm tiết; mỗi âm tiết có `hanzi`, `pinyin` không trắng và `tone` là số nguyên 1 tới 5, 5 là thanh nhẹ. Từ không đạt một trong các điều kiện này là từ hỏng: app bỏ cả từ, câu hỏi về từ đó là `invalid_content`. `tone` là thanh gốc, chưa tính biến điệu, và phải khớp dấu của `pinyin`; app không kiểm được điều này, nên phần soạn nội dung phải bảo đảm.
 
 ## 3. Các dạng bài của bản 1
 
@@ -181,6 +182,11 @@ Mẫu cho thẻ từ, thẻ câu và câu đúng sai. Nội dung tiếng Trung l
 - `tokens` tách câu thành từng từ. Pinyin trên chữ và nghĩa từng từ lấy từ `words[]` theo `wordId`; dấu câu không có `wordId`.
 - `context` là `null` khi câu không có đoạn đọc hay hội thoại. `meaning` trong `context` chỉ hiện khi câu đã xong.
 - `statement` có `text` khi là tiếng Việt, hoặc `tokens` khi là tiếng Trung. `answer` là `true` hay `false`. Khi gửi kết quả, trường `answer` là `["true"]` hoặc `["false"]`.
+- Khối có `kind` mà app chưa biết thì cả câu là `unsupported_type`, như `promptMode` lạ. App xét `type`, `promptMode` và `kind` trước mọi phần khác của câu, nên câu vừa có giá trị lạ vừa có nội dung hỏng là `unsupported_type`, không phải `invalid_content`.
+- Mọi câu phải có `id`, và `id` không trùng trong bài. Câu thiếu `id`, hay dùng lại `id` của câu đứng trước, là `invalid_content`; app không đưa nó vào `omitted` vì không có mã để gọi tên. Bài có câu thiếu hay trùng `id` không được phát hành; nếu vẫn có, máy chủ không tính câu đó vào điểm (đây là ngoại lệ của luật tính điểm 1 và của ý `omitted` ở mục 5).
+- Mọi câu phải có khóa `wordIds`. Từ trong `wordIds` và từ của khối `word` phải có trong `words[]` và có `audio`; thiếu một trong hai thì câu là `invalid_content`. Ở `intro`, `true_false` `wordIds` được rỗng; `choose_meaning` không được rỗng; các dạng khác chốt khi làm dạng đó.
+- Từ chỉ để tra nghĩa (không câu nào hỏi) mà thiếu `audio` thì app vẫn giữ từ đó, chỉ không có tiếng; câu có từ đó không bị bỏ.
+- Thiếu khóa `explanation`, `whyWrong`, `sinoVietnamese`, `image`, `context` thì như `null`. Thiếu `newWordIds` thì như rỗng. Thiếu khóa khác mà app cần thì câu hay từ đó hỏng.
 
 **`choose_meaning` có ba kiểu đề**, app phân biệt bằng `promptMode`, không đoán từ các trường có mặt:
 
@@ -190,7 +196,7 @@ Mẫu cho thẻ từ, thẻ câu và câu đúng sai. Nội dung tiếng Trung l
 | `listen` | `prompt.audio`, `prompt.hanzi` | `text` tiếng Việt | Tiếng tự phát một lần lúc vào câu; `prompt.hanzi` che tới khi câu xong |
 | `text` | `prompt.text` tiếng Việt | `hanzi` và `pinyin` | Không có loa tới khi câu xong; lúc đó tiếng lấy từ `words[]` theo `wordIds` |
 
-Thiếu `promptMode` hay thiếu trường của kiểu đó thì câu là `invalid_content`. Giá trị app chưa biết thì là `unsupported_type`. Mẫu, lần lượt `hanzi`, `listen`, `text`:
+Thiếu `promptMode` hay thiếu trường của kiểu đó thì câu là `invalid_content`. Giá trị app chưa biết thì là `unsupported_type`. `answer` có đúng một mã, là `id` của một lựa chọn; `id` các lựa chọn không trùng nhau. `wordIds` có ít nhất một từ. Mẫu, lần lượt `hanzi`, `listen`, `text`:
 
 ```json
 [
@@ -410,6 +416,8 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 - `attemptId` do app tạo. Gửi lại cùng mã thì máy chủ không ghi thêm lần nữa.
 - **Câu nói có chấm** thì `attemptId` là mã của lần chấm được giữ, tức lần điểm cao nhất ([spec lesson](../features/lesson/spec.md), KB-30), và `outcome` theo `passed` của lần đó. Lần gửi kết quả đầu tiên của mã này vẫn là `recorded`, không phải `duplicate`. Câu nói `skipped` hay `self_checked` dùng mã mới. Đoạn hội thoại có nhiều lượt chấm: cách ghi chốt ở plan của lát hội thoại.
 - **`omitted`** là các câu app đã bỏ, không có trong `results`. `reason`: `unsupported_type` (dạng app chưa biết), `invalid_content` (nội dung hỏng), `asset_unavailable` (không tải được file), `screen_reader` (bỏ bằng nút dành cho trình đọc màn hình), `rejected` (chỉ dùng khi gửi lại từng kết quả, xem dưới). Câu nói người học bỏ qua là `skipped` trong `results`, không nằm ở đây. Mọi câu tính điểm đều có trong `results` hoặc trong `omitted`.
+- Câu có trong `exercises` mà không nằm trong phần nào của `sections`, và mã có trong `sections` mà không có câu trong `exercises`, cũng là `invalid_content`. App coi mã không có câu là câu tính điểm và gửi mã đó trong `omitted`; máy chủ không từ chối lời gọi vì mã lạ đó.
+- Bài không có câu nào (`exercises` rỗng và `sections` không ghi mã câu nào) thì cả câu trả lời lấy bài không dùng được.
 
 **Luật tính điểm.** App tính để hiện ngay, máy chủ tính lại theo cùng luật, và kết quả của máy chủ là kết quả cuối:
 
@@ -468,6 +476,7 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 - `streak.increased`: lượt này có làm chuỗi ngày tăng không. Gửi lại đúng lượt đó vì mất câu trả lời thì trường này vẫn như lần đầu. App chỉ đọc nó ở lần gửi lúc bài chốt, không đọc ở lần gửi bổ sung.
 - `studiedDatesThisWeek` là các ngày đã học trong tuần này, tuần bắt đầu từ thứ Hai.
 - `minutesToday` đã gồm bài vừa xong.
+- Trong câu trả lời này, `lessonResult`, `score`, `nextLesson` và `lockReason` luôn phải có mặt, kể cả khi là `null`. Thiếu khóa thì app coi cả câu trả lời là hỏng, không hiểu là `null`.
 
 ## 6. Các API app cần cho bản 1
 
@@ -486,6 +495,8 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 | Xóa tài khoản | Có trong app |
 
 `access`: `free` hoặc `premium`. `lockReason`: `previous_lesson`, `score_too_low`, `premium`, để app luôn nói rõ vì sao bài bị khóa.
+
+Giá trị lạ của `state`, `access` hay `feedback` (mục 2) làm hỏng cả câu trả lời chứa nó, nên thêm giá trị mới phải đi cùng bản app mới. `lockReason` lạ thì bài vẫn khóa, và phần còn lại của câu trả lời vẫn dùng được.
 
 ## 7. Câu hỏi cho dev backend
 
@@ -514,7 +525,76 @@ Gộp trong một lần lấy lộ trình, để trang chỉ có một trạng t
 | `state` | Từng chặng | `locked`, `current`, `completed`, `skipped` (đã vượt bằng thi, hay đứng trước chặng được xếp ở phần mở đầu). Ví dụ người được xếp vào chặng 3 thì chặng 1 và 2 là `skipped` |
 | `bestScore`, `passScore` | Từng bài | Điểm cao nhất, số thật không làm tròn, và ngưỡng đạt; `bestScore` là `null` khi chưa học hay bài không có câu tính điểm |
 | `estimatedMinutes` | Từng bài | Số phút ước chừng của cả bài. App tính số phút còn lại từ chỗ dở trên máy |
-| `mainHanzi`, `mainPinyin` | Từng bài | Chữ chính và pinyin hiện trên lộ trình |
+| `mainHanzi`, `mainPinyin`, `mainTones` | Từng bài | Chữ chính, pinyin và thanh hiện trên lộ trình. `mainTones` là danh sách số nguyên 1 tới 5, mỗi âm tiết của `mainHanzi` một số, theo thứ tự; là thanh gốc, chưa tính biến điệu, 5 là thanh nhẹ. Backend phải gửi. Nếu vẫn thiếu, `null`, rỗng hay có phần tử ngoài 1 tới 5 thì app không vẽ đường thanh; bài và lộ trình vẫn dùng được |
+
+Mẫu lộ trình. `courseId`, `unitId`, `lessonId`, `title`, `hskLevel` là tên đề xuất như các trường khác. Trường có thể `null` thì vẫn phải có mặt.
+
+```json
+{
+  "streakDays": 5,
+  "minutesToday": 6,
+  "dailyGoalMinutes": 10,
+  "dueWordCount": 12,
+  "lastStudiedCourseId": "hsk1",
+  "courses": [
+    {
+      "courseId": "hsk1",
+      "title": "HSK 1 (HSK 3.0)",
+      "hskLevel": 1,
+      "currentUnitId": "hsk1-u02",
+      "currentLessonId": "hsk1-u02-l03",
+      "units": [
+        {
+          "unitId": "hsk1-u02",
+          "title": "Đồ vật quanh ta",
+          "state": "current",
+          "lessons": [
+            {
+              "lessonId": "hsk1-u02-l02",
+              "title": "Đây là ai",
+              "state": "passed",
+              "access": "free",
+              "lockReason": null,
+              "bestScore": 83.3,
+              "passScore": 80,
+              "estimatedMinutes": 6,
+              "mainHanzi": "谁",
+              "mainPinyin": "shéi",
+              "mainTones": [2]
+            },
+            {
+              "lessonId": "hsk1-u02-l03",
+              "title": "Đây là cái gì",
+              "state": "available",
+              "access": "free",
+              "lockReason": null,
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 7,
+              "mainHanzi": "什么",
+              "mainPinyin": "shénme",
+              "mainTones": [2, 5]
+            },
+            {
+              "lessonId": "hsk1-u02-l04",
+              "title": "Người Trung Quốc",
+              "state": "locked",
+              "access": "free",
+              "lockReason": "previous_lesson",
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 7,
+              "mainHanzi": "中国人",
+              "mainPinyin": "Zhōngguórén",
+              "mainTones": [1, 2, 2]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ### 8.2. Bài học và chấm phát âm
 
