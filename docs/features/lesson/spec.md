@@ -44,6 +44,14 @@ Tên dạng `LessonScreen_correct` trong kịch bản là tên màn trong thiế
 
 Ví dụ lấy từ nội dung mẫu: bài 3 "Đây là cái gì?" của chặng 2, 14 câu, rồi 5 câu kiểu đề.
 
+**Cách gọi dùng trong mọi kịch bản:**
+
+- **Câu đã xong:** đã trả lời đúng, hoặc đã hiện đáp án. Câu nói đã xong khi có kết quả chấm, đã tự so, hay đã bỏ qua. Câu của phần kiểu đề đã xong khi nộp bài. Sai lần đầu mà còn được làm lại thì câu **chưa** xong.
+- Loa, chữ Hán đang che, pinyin và bảng nghĩa nào làm lộ đáp án thì chỉ mở khi câu đã xong.
+- **Câu tính điểm:** mọi câu trừ thẻ giới thiệu, câu nói, và câu bị bỏ.
+- **Bài đã chốt:** kết quả đã tính xong và được gửi đi (KB-36).
+- **Lỗi kết nối:** không kết nối được tới máy chủ hay nơi chứa file, hoặc đứt giữa chừng. **Máy chủ lỗi:** kết nối được nhưng máy chủ trả lời là lỗi.
+
 ### Nhóm A. Khung chung của bài
 
 ### KB-1. Mở một bài
@@ -59,8 +67,11 @@ Tiêu chí chấp nhận:
 
 Trường hợp đặc biệt:
 
-- [ ] Khi tới một câu mà âm thanh hay hình vẫn không tải được thì câu đó có nút thử lại; thử lại vẫn không được thì có nút "Bỏ qua câu này", câu đó không tính vào điểm.
-- [ ] Khi mất mạng thì thông báo mất mạng chung của app hiện lên; có mạng lại thì vẫn ở đúng câu, đúng phần đang chọn.
+- [ ] Khi lỗi kết nối lúc tải bài thì thông báo mất mạng chung của app hiện lên; thông báo đóng thì app tự tải lại một lần, vẫn không được thì hiện `LessonScreen_error`.
+- [ ] Khi lỗi kết nối lúc tải âm thanh, hình hay nét chữ thì cũng hiện thông báo mất mạng chung; thông báo đóng thì về đúng câu, và file còn thiếu có nút thử lại tại câu dùng nó.
+- [ ] Khi máy chủ lỗi hay không có file đó thì không có thông báo mất mạng, chỉ có nút thử lại tại câu dùng file.
+- [ ] Khi thử lại một lần mà file vẫn không tải được thì câu đó có nút "Bỏ qua câu này", câu đó không tính vào điểm. Câu không cần file đó vẫn trả lời được thì không bị chặn.
+- [ ] Khi mất mạng giữa bài thì thông báo mất mạng chung hiện lên; có mạng lại thì vẫn ở đúng câu, đúng phần đang chọn.
 
 ### KB-2. Trả lời một câu trong khung chung
 
@@ -73,8 +84,16 @@ Tiêu chí chấp nhận:
 - [ ] Khi đã chọn thì đổi lựa chọn bao nhiêu lần cũng được tới lúc bấm "Kiểm tra"; chọn chưa phải là trả lời.
 - [ ] Khi bấm nút "Pinyin" thì pinyin trên chữ Hán ẩn hoặc hiện ngay, và giữ nguyên lựa chọn này ở câu sau, bài sau.
 - [ ] Khi câu hỏi về cách đọc (chọn pinyin, phân biệt thanh, gõ pinyin) thì không có nút "Pinyin".
-- [ ] Khi câu hiện chữ để hỏi cách đọc thì không có loa trước khi trả lời; trả lời xong thì có.
+- [ ] Khi câu hiện chữ để hỏi cách đọc thì không có loa tới khi câu đã xong.
 - [ ] Khi câu cần nghe mới làm được thì âm thanh tự phát một lần lúc vào câu; các câu khác chỉ phát khi chạm loa.
+- [ ] Khi chọn nghe chậm thì nghe đúng tiếng đó ở tốc độ 0,7 lần, giọng không bị trầm đi.
+
+Trường hợp đặc biệt:
+
+- [ ] Khi tiếng đang phát mà có cuộc gọi, app khác phát tiếng hay app vào nền thì tiếng dừng. Quay lại thì tiếng không tự phát tiếp, chạm loa thì nghe lại từ đầu.
+- [ ] Khi xoay máy thì màn hình xoay theo, và câu đang làm, phần đã chọn hay đã gõ, nét đã viết, hộp đang mở đều giữ nguyên.
+- [ ] Khi hệ thống đóng app ở nền rồi người học mở lại từ danh sách app gần đây thì vẫn ở câu đó, với đủ các phần kể trên.
+- [ ] Khi đang ghi âm mà xoay máy hay hệ thống đóng app thì dừng ghi và xóa bản dở, câu về trạng thái chưa ghi.
 
 ### KB-3. Trả lời đúng
 
@@ -94,7 +113,7 @@ Màn: `LessonScreen_wrong-first`, `LessonScreen_wrong-final`.
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi sai lần đầu thì thấy vì sao lựa chọn đó sai và nút "Làm lại"; app chưa nói đáp án (`LessonScreen_wrong-first`).
+- [ ] Khi sai lần đầu thì thấy vì sao lựa chọn đó sai và nút "Làm lại"; app chưa nói đáp án, loa và bảng nghĩa của đáp án vẫn đóng (`LessonScreen_wrong-first`).
 - [ ] Khi bấm "Làm lại" thì các lựa chọn đổi thứ tự, phần đã chọn được xóa.
 - [ ] Khi sai lần hai thì thấy đáp án đúng, lựa chọn của mình, giải thích và nút "Tiếp tục" (`LessonScreen_wrong-final`).
 - [ ] Khi câu chỉ có hai lựa chọn thì sai lần đầu là thấy đáp án ngay, không có làm lại.
@@ -109,13 +128,14 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi bấm nút thoát hay nút quay lại của máy thì app hỏi "Thoát bài?" và nói đã lưu tới câu nào (`LessonScreen_exit-dialog`).
 - [ ] Khi bấm "Học tiếp" trong hộp hỏi thì ở lại đúng câu, phần đang chọn còn nguyên. Bấm "Thoát" thì về lộ trình.
-- [ ] Khi mở lại bài đang dở thì app hỏi học tiếp từ câu đang dở hay làm lại từ đầu (`LessonScreen_resume-dialog`).
-- [ ] Khi chọn học tiếp thì vào đúng câu đó; các câu đã làm và điểm giữ nguyên.
-- [ ] Khi chọn làm lại từ đầu thì các câu đã làm trong lần dở bị xóa; kết quả các lần trước và lịch ôn giữ nguyên.
+- [ ] Khi bấm "Học tiếp" ở lộ trình thì vào thẳng câu đang dở, không hỏi; các câu đã làm và điểm giữ nguyên.
+- [ ] Khi mở bài đang dở bằng lối khác, ví dụ chạm dòng bài, thì app hỏi học tiếp từ câu đang dở hay làm lại từ đầu (`LessonScreen_resume-dialog`).
+- [ ] Khi chọn làm lại từ đầu thì các câu đã làm trong lần dở bị xóa; kết quả đã gửi của các lần trước không bị đụng tới.
 
 Trường hợp đặc biệt:
 
-- [ ] Khi app bị đóng đột ngột giữa bài thì lần sau vẫn được hỏi học tiếp từ đúng câu đang làm.
+- [ ] Khi app bị đóng đột ngột giữa bài thì lần sau vẫn học tiếp được từ đúng câu đang làm.
+- [ ] Khi thoát sau lúc bài đã chốt, ví dụ ở vòng ôn câu sai, thì về lộ trình ngay, không hỏi; bài tính là đã học xong và không còn dở.
 - [ ] Khi đã sai lần đầu rồi thoát thì quay lại câu đó vẫn là lần làm lại, không được tính lại từ đầu.
 - [ ] Khi thoát lúc chưa làm câu nào thì về lộ trình ngay, không hỏi.
 - [ ] Khi bài đã có nội dung mới mà người học đang dở bản cũ thì vẫn học tiếp bản cũ; máy chủ không còn bản cũ thì app nói bài đã được cập nhật và bắt đầu từ câu 1.
@@ -127,9 +147,9 @@ Màn: `LessonScreen_word-sheet`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi chạm một từ ở đề bài thì bảng nghĩa hiện từ dưới lên: chữ, pinyin, loa, nghĩa, Hán Việt kèm dòng lệch nghĩa nếu có, nút "Lưu từ".
-- [ ] Khi từ đó chính là từ đang được hỏi, hay nằm trong ô đáp án, thì chỉ tra được sau khi đã trả lời.
-- [ ] Khi bấm "Lưu từ" thì nút đổi thành "Đã lưu" và từ vào lịch ôn; bấm lần nữa thì bỏ lưu.
-- [ ] Khi tra một từ khác trước lúc trả lời thì vẫn được điểm bình thường, nhưng lịch ôn coi câu đó là có dùng gợi ý.
+- [ ] Khi từ đó chính là từ đang được hỏi, hay nằm trong ô đáp án, thì chỉ tra được khi câu đã xong.
+- [ ] Khi bấm "Lưu từ" và máy chủ đã nhận thì nút đổi thành "Đã lưu"; bấm lần nữa thì bỏ lưu.
+- [ ] Khi tra một từ khác trước lúc trả lời thì vẫn được điểm bình thường, và kết quả gửi đi ghi là có dùng gợi ý.
 - [ ] Khi đóng bảng thì câu đang làm giữ nguyên.
 
 Trường hợp đặc biệt:
@@ -163,7 +183,8 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Làm câu 4" trong hộp hỏi thì về đúng câu 4. Khi bấm "Nộp bài" thì không sửa được nữa.
 - [ ] Khi đã làm đủ câu thì hộp hỏi không có phần câu chưa làm.
 - [ ] Khi làm phần này thì không có giờ đếm ngược và không có làm lại.
-- [ ] Khi là bài HSK 1 thì chữ Hán có pinyin.
+- [ ] Khi là bài HSK 1 thì chữ Hán có pinyin, bài HSK 2 thì không. Phần này không có nút "Pinyin" và không theo lựa chọn ẩn hiện pinyin của phần học.
+- [ ] Khi câu hỏi về cách đọc thì không có pinyin và không có loa ở mọi cấp, tới khi nộp bài.
 
 Trường hợp đặc biệt:
 
@@ -189,9 +210,10 @@ Tiêu chí chấp nhận:
 - [ ] Khi phần học có câu sai ở lần trả lời đầu thì cuối bài app mời làm lại, ghi số câu và liệt kê từng câu.
 - [ ] Khi bấm làm lại thì làm lần lượt các câu đó; trả lời xong là biết đúng sai kèm đáp án, mỗi câu một lần.
 - [ ] Khi bấm "Để ôn sau" thì tới thẳng kết quả bài.
-- [ ] Khi làm đúng trong vòng này thì điểm bài không đổi.
+- [ ] Khi làm trong vòng này thì điểm bài không đổi, vì bài đã chốt trước đó.
+- [ ] Khi thoát giữa vòng này thì bài vẫn tính là đã học xong, đạt hay chưa theo điểm đã chốt; lần sau không quay lại vòng này.
 - [ ] Khi không có câu sai trong phần học thì vòng này không hiện.
-- [ ] Khi câu sai nằm ở phần kiểu đề hay là câu nói thì không có trong vòng này; câu kiểu đề đã xem lại ở KB-9, câu nói có ở nhóm Nói của sổ lỗi sai.
+- [ ] Khi câu sai nằm ở phần kiểu đề hay là câu nói thì không có trong vòng này; câu kiểu đề đã xem lại ở KB-9, câu nói làm lại được ở màn kết quả (KB-38).
 
 ### KB-11. Bài có câu mà app chưa hiểu
 
@@ -203,6 +225,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi một câu bị hỏng nội dung thì app cũng bỏ đúng câu đó.
 - [ ] Khi có câu bị bỏ thì số câu trên thanh tiến độ và điểm chỉ tính các câu còn lại.
 - [ ] Khi không còn câu nào dùng được thì hiện màn không tải được bài kèm nút "Thử lại".
+- [ ] Khi bài vốn có câu tính điểm mà mọi câu đó đều thuộc dạng app chưa biết thì app báo cần cập nhật app để học bài này, kèm lối mở trang app trên Google Play; không tính là đạt.
 
 ### Nhóm B. Từng dạng bài
 
@@ -224,7 +247,7 @@ Màn: `LessonScreen_choose-meaning`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi đề là chữ Hán thì có loa và các lựa chọn là nghĩa tiếng Việt; chiều ngược lại thì đề là tiếng Việt và lựa chọn là chữ Hán.
-- [ ] Khi đề là nghe thì chỉ thấy loa, chữ Hán hiện sau khi trả lời.
+- [ ] Khi đề là nghe thì chỉ thấy loa, chữ Hán hiện khi câu đã xong.
 - [ ] Khi chọn 东西 là "đông và tây" thì lời giải thích nói đây là nghĩa của từng chữ, ghép lại là từ khác.
 
 ### KB-14. Chọn hình
@@ -235,7 +258,7 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi gặp câu này thì thấy từ hay câu cần hỏi và bốn hình cùng cỡ.
 - [ ] Khi chọn một hình thì hình đó được đánh dấu rõ bằng viền và dấu, không chỉ bằng màu.
-- [ ] Khi dùng trình đọc màn hình thì các hình đọc là "Hình 1" tới "Hình 4" trước khi trả lời, không đọc lộ đáp án.
+- [ ] Khi dùng trình đọc màn hình thì các hình đọc là "Hình 1" tới "Hình 4" tới khi câu đã xong, không đọc lộ đáp án.
 
 ### KB-15. Chọn pinyin
 
@@ -244,7 +267,8 @@ Màn: `LessonScreen_choose-pinyin`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi gặp chữ 老师 thì thấy chữ không kèm pinyin, không có loa, và các lựa chọn chỉ khác nhau ở dấu thanh hay âm.
-- [ ] Khi trả lời xong thì có loa để nghe cách đọc đúng.
+- [ ] Khi câu đã xong thì có loa để nghe cách đọc đúng.
+- [ ] Khi dùng trình đọc màn hình thì đề đọc bằng nghĩa tiếng Việt, không đọc chữ Hán; mỗi lựa chọn đọc từng âm tiết bằng chữ cái và số thanh, ví dụ "lao thanh 3, shi thanh 1", không dùng giọng tiếng Trung.
 
 ### KB-16. Phân biệt hai thanh, hai âm gần giống
 
@@ -253,7 +277,8 @@ Màn: `LessonScreen_tone-contrast`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi vào câu thì âm thanh tự phát, có nút nghe lại và "Nghe chậm".
-- [ ] Khi trả lời xong, dù đúng hay sai, thì app nói rõ vừa nghe thanh nào, ví dụ 买 là thanh 3, 卖 là thanh 4, và nghe lại được cả hai.
+- [ ] Khi câu đã xong, dù đúng hay sai, thì app nói rõ vừa nghe thanh nào, ví dụ 买 là thanh 3, 卖 là thanh 4, và nghe lại được cả hai.
+- [ ] Khi dùng trình đọc màn hình thì ô có pinyin đọc bằng chữ cái và số thanh, ô chỉ có chữ Hán đọc là "Lựa chọn 1" kèm nghĩa; không dùng giọng tiếng Trung tới khi câu đã xong.
 - [ ] Khi câu có hai lựa chọn mà chọn sai thì thấy đáp án ngay (KB-4).
 - [ ] Khi câu hỏi về biến điệu thì giải thích nói rõ viết thế nào và đọc thế nào, ví dụ viết nǐ hǎo, đọc ní hǎo.
 
@@ -264,10 +289,11 @@ Màn: `LessonScreen_match-pairs`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi chạm một ô rồi chạm ô ở cột kia mà đúng cặp thì hai ô được đánh dấu xong và không chạm lại được.
-- [ ] Khi ghép sai thì hai ô báo sai trong chốc lát rồi trở về bình thường, không có bảng phản hồi.
+- [ ] Khi ghép sai thì hai ô báo sai trong 0,8 giây rồi trở về bình thường, không có bảng phản hồi.
 - [ ] Khi chạm ô khác cùng cột thì đổi lựa chọn sang ô đó.
 - [ ] Khi chưa ghép hết thì nút "Tiếp tục" mờ; ghép hết thì bấm được.
-- [ ] Khi ghép hết mà không sai lần nào thì câu này tính là đúng; sai từ một lần thì tính là sai.
+- [ ] Khi ghép hết mà ghép sai không quá một lần thì câu này tính là đúng; ghép sai từ hai lần thì tính là sai.
+- [ ] Khi dùng trình đọc màn hình thì mỗi ô đọc nội dung, cột và trạng thái (chưa ghép, đang chọn, đã ghép); chạm hai lần vào một ô rồi một ô ở cột kia là ghép, và kết quả được đọc lên.
 
 ### KB-18. Đúng hay sai
 
@@ -291,6 +317,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi đề là nghe thì có loa thay cho câu tiếng Việt.
 - [ ] Khi sai lần đầu rồi làm lại thì các mảnh về chỗ và đổi thứ tự.
 - [ ] Khi sai lần hai thì thấy câu đúng đầy đủ kèm pinyin và nghĩa.
+- [ ] Khi dùng trình đọc màn hình thì mảnh đã xếp đọc kèm vị trí, ví dụ "mảnh 2 trên 4", và có ba thao tác: chuyển sang trái, chuyển sang phải, bỏ ra. Không thao tác nào cần kéo.
 
 ### KB-20. Điền chỗ trống
 
@@ -300,7 +327,7 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi chọn một từ thì từ đó hiện ngay trong chỗ trống; chọn từ khác thì thay vào.
 - [ ] Khi dạng câu là đặt một từ vào đúng vị trí thì các vị trí có thể đặt hiện rõ và chạm được.
-- [ ] Khi trả lời xong thì đọc được cả câu hoàn chỉnh kèm nghĩa.
+- [ ] Khi câu đã xong thì đọc được cả câu hoàn chỉnh kèm nghĩa.
 
 ### KB-21. Bỏ từ thừa
 
@@ -309,7 +336,7 @@ Màn: `LessonScreen_remove-extra`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi chạm một từ thì từ đó bị gạch; chạm lần nữa thì bỏ gạch; chạm từ khác thì gạch chuyển sang từ đó.
-- [ ] Khi trả lời xong thì thấy câu đúng sau khi bỏ từ thừa và vì sao từ đó thừa.
+- [ ] Khi câu đã xong thì thấy câu đúng sau khi bỏ từ thừa và vì sao từ đó thừa.
 
 ### KB-22. Gõ pinyin
 
@@ -319,10 +346,12 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi vào câu thì bàn phím pinyin của app có sẵn trên màn, bàn phím của máy không hiện. Máy đang bật kiểu gõ Telex cũng không ảnh hưởng.
 - [ ] Khi gõ pinyin không dấu, ví dụ "hao" cho 好, thì tính là đúng, và phản hồi cho thấy cách viết có dấu "hǎo".
-- [ ] Khi gõ có dấu mà sai thanh thì tính là sai.
+- [ ] Khi chỉ gõ dấu ở một phần, ví dụ "zàijian" cho 再见, thì tính là đúng nếu mọi dấu đã gõ đều đúng thanh.
+- [ ] Khi có một dấu đã gõ sai thanh thì tính là sai.
 - [ ] Khi bấm một phím thanh thì dấu đặt đúng nguyên âm của âm tiết đang gõ; bấm thanh khác thì đổi dấu; bấm thanh nhẹ thì bỏ dấu.
-- [ ] Khi gõ chữ hoa, chữ thường hay thừa khoảng trắng thì không bị tính sai.
-- [ ] Khi đề là nghe thì chỉ thấy loa, không thấy chữ Hán tới lúc trả lời xong.
+- [ ] Khi gõ chữ hoa hay chữ thường, có hay không có dấu cách giữa các âm tiết, thì kết quả như nhau: "zai jian" và "zaijian" đều đúng.
+- [ ] Khi đề là nghe thì chỉ thấy loa, không thấy chữ Hán tới khi câu đã xong.
+- [ ] Khi dùng trình đọc màn hình thì đề đọc bằng nghĩa tiếng Việt, không đọc chữ Hán; đề là nghe thì đọc "Nghe rồi gõ pinyin". Cách đọc đúng chỉ được đọc lên khi câu đã xong.
 
 ### KB-23. Viết chữ theo bốn mức gợi ý
 
@@ -335,13 +364,14 @@ Tiêu chí chấp nhận:
 - [ ] Khi ở mức 1 thì chỉ thấy chữ mờ (`LessonScreen_write-character-hint-1`).
 - [ ] Khi ở mức 0 thì ô trống, chỉ thấy pinyin và nghĩa (`LessonScreen_write-character-hint-0`).
 - [ ] Khi viết đúng một nét thì nét đó hiện theo mẫu và số nét tăng, ví dụ "Nét 2/3". Nhận nét ngay, không phải chờ mạng.
-- [ ] Khi bấm "Gợi ý" ở mức 0 tới 2 thì tăng thêm một mức cho chữ đó, và lịch ôn coi chữ này là chưa nhớ.
+- [ ] Khi bấm "Gợi ý" ở mức 0 tới 2 thì tăng thêm một mức cho chữ đó, và kết quả gửi đi ghi là có dùng gợi ý.
 - [ ] Khi bấm "Viết lại" thì xóa các nét và viết từ nét 1; kết quả đã tính không đổi.
 - [ ] Khi viết đủ nét thì nút "Tiếp tục" mới bấm được.
 
 Trường hợp đặc biệt:
 
-- [ ] Khi không tải được nét của chữ thì có nút thử lại và nút "Bỏ qua câu này", câu đó không tính vào điểm.
+- [ ] Khi không tải được nét của chữ thì theo KB-1: thử lại, rồi có nút "Bỏ qua câu này", câu đó không tính vào điểm.
+- [ ] Khi máy đang bật trình đọc màn hình thì câu này có nút "Bỏ qua câu này" ngay từ đầu, câu đó không tính vào điểm.
 
 ### KB-24. Viết sai nét
 
@@ -354,6 +384,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi nét không giống nét nào thì app nói chưa nhận ra nét và chỉ điểm bắt đầu.
 - [ ] Khi nét bị từ chối thì nét đó biến mất, các nét đúng trước đó giữ nguyên.
 - [ ] Khi sai hai lần ở cùng một nét thì nét mẫu hiện ra, và câu này tính là sai.
+- [ ] Khi nét mẫu đã hiện mà lần viết tiếp vẫn không được nhận thì app tự điền nét đó theo mẫu và cho viết nét kế tiếp. Không ai bị kẹt ở một nét.
 - [ ] Khi viết xong mà không nét nào sai tới hai lần thì câu này tính là đúng.
 
 ### KB-25. Đọc theo và nói câu có từ ẩn
@@ -366,6 +397,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi gặp câu có từ bị ẩn thì chỗ đó có dấu che, nghĩa cả câu vẫn hiện, và không có nút nghe mẫu trước khi nói vì sẽ lộ từ (`LessonScreen_speak-hidden`).
 - [ ] Khi nói xong câu có từ ẩn thì từ đó hiện ra cùng kết quả.
 - [ ] Khi vào câu nói thì nút "Bỏ qua" có ngay từ đầu.
+- [ ] Khi không tải được tiếng mẫu thì vẫn nói và được chấm; chỗ nghe mẫu có nút thử lại.
 
 ### KB-26. Đóng vai hội thoại
 
@@ -382,7 +414,10 @@ Tiêu chí chấp nhận:
 
 Trường hợp đặc biệt:
 
+- [ ] Khi tiếng của nhân vật kia bị ngắt (cuộc gọi, app khác phát tiếng, app vào nền) thì tiếng dừng; quay lại thì thấy đủ chữ của câu đó, nghe lại được, và nút nói bấm được ngay, không phải nghe hết.
+- [ ] Khi không tải được tiếng của nhân vật kia thì thấy đủ chữ, có nút thử lại, và nút nói bấm được ngay.
 - [ ] Khi bỏ qua một lượt thì hội thoại vẫn đi tiếp; cả đoạn chỉ tính là một câu nói bị bỏ.
+- [ ] Khi hết lượt chấm giữa đoạn thì các lượt nói còn lại ghi để tự so như KB-33. Điểm của đoạn lấy theo các lượt đã chấm, và đoạn này không tính là bỏ qua.
 - [ ] Khi thoát giữa hội thoại thì lần sau bắt đầu lại từ lượt đầu của đoạn đó.
 
 ### Nhóm C. Ghi âm và chấm phát âm
@@ -426,10 +461,11 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm dừng thì app gửi đi chấm ngay và hiện "Đang chấm" (`LessonScreen_scoring`).
 - [ ] Khi bấm "Hủy" thì bản ghi bị xóa, về trạng thái chưa ghi và không trừ lượt.
 - [ ] Khi ghi tới 15 giây thì app tự dừng và gửi chấm.
-- [ ] Khi chờ quá 15 giây mà chưa có điểm thì chuyển sang màn chưa chấm được (KB-32).
+- [ ] Khi chờ quá 15 giây mà chưa có điểm và máy vẫn có mạng thì chuyển sang `LessonScreen_scoring-error` (KB-32), không hiện thông báo mất mạng.
 
 Trường hợp đặc biệt:
 
+- [ ] Khi người học rời câu hay thoát bài lúc đang chờ chấm thì lần đó không trừ lượt, dù dịch vụ đã chấm hay chưa; bản ghi bị xóa.
 - [ ] Khi đang ghi mà có cuộc gọi, chuyển sang app khác hay tắt màn hình thì app dừng ghi, xóa bản dở, và quay lại thì câu ở trạng thái chưa ghi. Không trừ lượt.
 
 ### KB-30. Xem kết quả chấm
@@ -469,6 +505,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi xung quanh quá ồn thì app nói vậy, ghi rõ không trừ lượt và cho ghi lại (`LessonScreen_too-noisy`).
 - [ ] Khi đọc sang từ khác thì app hiện lại từ cần đọc, cho nghe lại giọng mình và giọng mẫu, và ghi rõ lần này trừ một lượt (`LessonScreen_wrong-text`).
 - [ ] Khi máy chủ lỗi thì có nút "Gửi lại" dùng đúng bản ghi vừa rồi, không phải đọc lại, không trừ lượt; cũng bỏ qua được (`LessonScreen_scoring-error`).
+- [ ] Khi lỗi kết nối lúc gửi chấm thì thông báo mất mạng chung của app hiện lên. Thông báo đóng thì câu ở `LessonScreen_scoring-error`, bản ghi còn nguyên và "Gửi lại" vẫn tính là cùng một lần đọc.
 - [ ] Khi gửi lại mà lần trước thật ra đã chấm xong thì nhận đúng kết quả đó và không mất thêm lượt.
 
 ### KB-33. Hết lượt chấm trong ngày
@@ -494,7 +531,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bỏ qua lần thứ hai trong cùng bài thì app hỏi có tắt câu nói tới hết bài không.
 - [ ] Khi chọn "Tắt tới hết bài" thì không gặp câu nói nào nữa trong bài; các câu đó tính là đã bỏ qua. Bài sau vẫn có câu nói.
 - [ ] Khi chọn "Giữ câu nói" thì các câu nói sau vẫn hiện, và app không hỏi lại trong bài này.
-- [ ] Khi bỏ qua câu nói thì câu đó vào nhóm Nói của sổ lỗi sai.
+- [ ] Khi bỏ qua câu nói thì kết quả gửi đi ghi câu đó là bỏ qua.
 
 ### KB-35. Bản ghi không để lại trên máy
 
@@ -512,8 +549,10 @@ Màn: `LessonResultScreen_passed`.
 
 Tiêu chí chấp nhận:
 
+- [ ] Khi xong câu tính điểm cuối cùng thì bài chốt và kết quả được gửi ngay, trước vòng ôn câu sai. Bài có phần kiểu đề thì chốt lúc nộp bài.
+- [ ] Khi còn câu nói nằm sau câu tính điểm cuối thì vẫn làm tiếp các câu đó; kết quả của chúng gửi bổ sung. Thoát lúc này thì câu chưa làm ghi là bỏ qua.
 - [ ] Khi trả lời đúng ngay lần đầu từ 80% số câu tính điểm thì bài đạt. Ví dụ đúng 12 trên 13 câu thì ghi 92%.
-- [ ] Khi tính điểm thì gộp câu của phần học và phần kiểu đề; không tính thẻ giới thiệu, câu nói và câu bị bỏ vì không tải được.
+- [ ] Khi tính điểm thì gộp câu của phần học và phần kiểu đề; không tính thẻ giới thiệu, câu nói và câu bị bỏ.
 - [ ] Khi xem kết quả thì điểm nói nằm ở thẻ riêng, ghi rõ không tính vào điểm bài.
 - [ ] Khi bài có từ mới thì liệt kê từng từ với chữ, pinyin, nghĩa.
 - [ ] Khi bấm nút chính thì vào bài tiếp theo, nút ghi tên bài đó; "Về lộ trình" thì về trang học.
@@ -521,6 +560,10 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi mọi câu nói đều tự so vì hết lượt thì thẻ điểm nói ghi chưa có điểm vì hết lượt chấm, không ghi là đã bỏ.
+- [ ] Khi bài không có câu nói nào thì không có thẻ điểm nói.
+- [ ] Khi bài vốn chỉ có thẻ và câu nói thì học tới hết là đạt; màn kết quả không ghi phần trăm.
+- [ ] Khi bài có câu tính điểm nhưng mọi câu đó đều bị bỏ vì không tải được thì app không nói đạt hay chưa đạt và không gửi kết quả; màn nói chưa tính được điểm và có nút "Tải lại bài". Tải được thì làm các câu còn thiếu.
+- [ ] Khi mọi câu tính điểm đều được bỏ qua bằng nút dành cho trình đọc màn hình (KB-23) thì học tới hết là đạt, như bài chỉ có thẻ.
 - [ ] Khi bài tiếp theo cần gói trả phí hay không còn bài nào thì nút chính là "Về lộ trình".
 - [ ] Khi học lại bài đã đạt mà điểm thấp hơn thì bài vẫn là đã đạt, điểm cao nhất được giữ.
 
@@ -543,8 +586,13 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi đã bỏ ít nhất một câu nói thì kết quả ghi số câu đã bỏ và nói các câu này nằm ở nhóm Nói của sổ lỗi sai.
 - [ ] Khi vẫn có câu nói được chấm thì điểm nói của các câu đó hiện cùng số câu đã bỏ.
-- [ ] Khi bấm "Nói 3 câu này" thì làm lần lượt các câu đó rồi quay lại kết quả, điểm nói cập nhật, điểm bài không đổi.
+- [ ] Khi bấm "Nói 3 câu này" thì làm lần lượt các câu đó rồi quay lại kết quả; điểm nói cập nhật, điểm bài không đổi. Kết quả mới gửi bổ sung như một lần trả lời mới, không sửa kết quả đã gửi.
+- [ ] Khi thoát giữa lúc nói lại thì các câu đã nói được giữ, các câu còn lại vẫn là bỏ qua.
 - [ ] Khi đã bỏ câu nói thì bài vẫn đạt và bài sau vẫn mở.
+
+Trường hợp đặc biệt:
+
+- [ ] Khi đã hết lượt chấm thì nút "Nói 3 câu này" vẫn bấm được và có dòng nói lần này chỉ để tự so; mỗi câu làm theo KB-33, số câu đã bỏ giảm, điểm nói không đổi.
 
 ### KB-39. Chưa gửi được kết quả
 
@@ -552,7 +600,8 @@ Màn: `LessonResultScreen_submit-error`.
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi máy chủ lỗi lúc gửi thì người học vẫn thấy điểm, lời báo kết quả đã giữ trên máy và nút "Gửi lại".
+- [ ] Khi máy chủ lỗi lúc gửi thì người học vẫn thấy điểm, lời báo kết quả đã giữ trên máy và nút "Gửi lại". Lỗi kết nối thì thông báo mất mạng chung hiện trước, đóng rồi thì thấy màn này.
+- [ ] Khi đang ở vòng ôn câu sai hay câu nói cuối mà gửi không được thì app không ngắt người học, chỉ báo ở màn kết quả.
 - [ ] Khi chưa gửi được thì app không nói bài sau đã mở và không nói chuỗi ngày đã tăng.
 - [ ] Khi gửi lại được thì màn trở thành kết quả bình thường.
 - [ ] Khi về lộ trình hay đóng app lúc chưa gửi được thì app tự gửi lại khi có mạng hoặc ở lần mở sau.
@@ -570,6 +619,10 @@ Tiêu chí chấp nhận:
 - [ ] Khi học tới hết bài nhưng chưa đạt thì chuỗi ngày vẫn được giữ.
 - [ ] Khi không có từ đến hạn thì dòng mời ôn không hiện.
 
+Trường hợp đặc biệt:
+
+- [ ] Khi đây là lần đạt bài đầu tiên thì màn này không hiện dù chuỗi vừa tăng; thay vào đó là các lời mời ở KB-41 và KB-42.
+
 ### KB-41. Được mời đăng nhập để giữ tiến độ
 
 Màn: `LessonResultScreen_signup-prompt`.
@@ -579,7 +632,8 @@ Tiêu chí chấp nhận:
 - [ ] Khi khách đạt bài đầu tiên thì sau màn kết quả có lời mời đăng nhập Google, nói rõ tiến độ đang gắn với máy này.
 - [ ] Khi bấm "Để sau" thì học tiếp bình thường, và lời mời này không tự hiện lại; đăng nhập được trong mục Tôi.
 - [ ] Khi bấm đăng nhập rồi xong thì đi tiếp; hủy hay lỗi thì quay lại lời mời, vẫn để sau được.
-- [ ] Khi đã đăng nhập từ trước thì không thấy màn này.
+- [ ] Khi đã đăng nhập từ trước thì không thấy màn này, đi thẳng tới lời mời nhắc học (KB-42).
+- [ ] Khi người học thoát trước khi tới màn kết quả của lần đạt đầu tiên thì lời mời này và lời mời nhắc học hiện sau màn kết quả đạt kế tiếp.
 
 ### KB-42. Được mời bật nhắc học
 
@@ -587,7 +641,7 @@ Màn: `LessonResultScreen_reminder-prompt`, `LessonResultScreen_reminder-denied`
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi đạt bài đầu tiên thì sau lời mời đăng nhập có lời mời nhắc học, chọn sẵn 20:00, chọn được giờ khác, và thấy trước thông báo trông thế nào (`LessonResultScreen_reminder-prompt`).
+- [ ] Khi đạt bài đầu tiên thì sau lời mời đăng nhập (người đã đăng nhập thì ngay sau màn kết quả) có lời mời nhắc học, chọn sẵn 20:00, chọn được giờ khác, và thấy trước thông báo với tên app "Tứ Thanh" (`LessonResultScreen_reminder-prompt`). Chữ của thông báo theo spec `profile`, spec này không đặt riêng.
 - [ ] Khi bấm bật nhắc thì máy mới hỏi quyền gửi thông báo; máy không cần hỏi thì bật luôn.
 - [ ] Khi nói về giờ nhắc thì ghi "khoảng 20:00", vì thông báo có thể trễ ít phút.
 - [ ] Khi bấm "Để sau" thì không bật, không hỏi quyền, và app không tự mời lại; bật được trong Cài đặt.
@@ -599,10 +653,12 @@ Tiêu chí chấp nhận:
 Tiêu chí chấp nhận:
 
 - [ ] Khi dùng máy màn hình nhỏ (360 x 640) thì mọi dạng bài làm được tới hết: nội dung dài cuộn được, nút chính không bị che.
-- [ ] Khi đặt cỡ chữ Hán và cỡ chữ của máy lớn nhất thì chữ không bị cắt và pinyin vẫn nằm đúng trên chữ của nó.
+- [ ] Khi đặt cỡ chữ của máy ở 200% và cỡ chữ Hán ở mức lớn nhất trong Cài đặt, trên máy 360 x 640, thì không chữ nào bị cắt hay đè nhau và pinyin vẫn nằm đúng trên chữ của nó.
 - [ ] Khi bật chế độ tối thì mọi màn dùng màu tối; bốn màn có bản thiết kế tối thì khớp thiết kế.
 - [ ] Khi phân biệt đúng sai, thanh điệu hay thành phần câu thì luôn có dấu hay chữ đi kèm màu.
-- [ ] Khi dùng trình đọc màn hình thì đọc được đề bài, các lựa chọn, trạng thái đang ghi và kết quả, chữ Hán đọc bằng giọng tiếng Trung nếu máy có.
+- [ ] Khi dùng trình đọc màn hình thì đọc được đề bài, các lựa chọn, trạng thái đang ghi và kết quả, chữ Hán đọc bằng giọng tiếng Trung nếu máy có. Ngoại lệ là các câu hỏi cách đọc (KB-15, KB-16, KB-22), để không lộ đáp án.
+- [ ] Khi bảng phản hồi hiện lên thì trình đọc màn hình tự đọc đúng hay sai rồi tới lời giải thích, không cần người học tìm tới bảng.
+- [ ] Khi xoay ngang máy thì mọi màn cuộn được tới hết, nút chính vẫn bấm được.
 
 ## 4. Giao diện
 
@@ -655,7 +711,7 @@ Tiêu chí chấp nhận:
 | `signup-prompt` | Mời đăng nhập | KB-41 |
 | `reminder-prompt`, `reminder-denied` | Mời nhắc học | KB-42 |
 
-Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng bằng thành phần có sẵn: âm thanh hay hình của một câu không tải được; ô ghép cặp đúng và sai; viết xong một chữ, nét mẫu sau hai lần sai (theo `WritingScreen_hint`, `WritingScreen_done`); từ đã lưu; báo lỗi đã gửi hay chưa gửi được; máy không có micro; thẻ điểm nói khi mọi câu đều tự so.
+Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng bằng thành phần có sẵn: âm thanh hay hình của một câu không tải được; ô ghép cặp đúng và sai; viết xong một chữ, nét mẫu sau hai lần sai (theo `WritingScreen_hint`, `WritingScreen_done`); từ đã lưu; báo lỗi đã gửi hay chưa gửi được; máy không có micro; thẻ điểm nói khi mọi câu đều tự so; bài cần cập nhật app, chưa tính được điểm vì không tải được câu hỏi (cả hai theo `LessonScreen_error`, lời khác); kết quả của bài chỉ có thẻ và câu nói (theo `LessonResultScreen_passed`, bỏ phần trăm).
 
 ## 5. Quảng cáo
 
@@ -671,24 +727,24 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 
 | Dữ liệu | Mục đích | Giữ trong bao lâu |
 | --- | --- | --- |
-| Chỗ đang làm dở: mã và phiên bản bài, câu đang làm, các câu đã trả lời, đáp án phần kiểu đề chưa nộp, đã tắt câu nói hay chưa | Học tiếp đúng chỗ | Tới khi xong bài hoặc làm lại từ đầu |
+| Chỗ đang làm dở: mã và phiên bản bài, số phút của bài, câu đang làm, phần đã chọn hay nét đã viết ở câu đó, các câu đã trả lời, đáp án phần kiểu đề chưa nộp, đã tắt câu nói hay chưa | Học tiếp đúng chỗ; lộ trình tính số phút còn lại | Tới khi bài chốt hoặc làm lại từ đầu |
 | Kết quả chưa gửi được | Gửi lại | Tới khi máy chủ nhận hoặc từ chối hẳn |
 | Bản ghi âm tạm, trong bộ nhớ riêng của app | Nghe lại, gửi lại khi máy chủ lỗi | Tới khi rời câu, thoát bài hay ghi lại; file sót thì xóa ở lần mở app sau |
 | Cài đặt: hiện pinyin, giờ nhắc, mốc đã mời đăng nhập và đã mời nhắc | Giữ lựa chọn của người học | Tới khi xóa dữ liệu app |
 | Mốc "hôm nay đã học" | Chỉ để không nhắc khi đã học (ADR-1005) | Tới ngày sau |
 
-**Dữ liệu gửi đi:** bản ghi giọng nói gửi tới máy chủ của app rồi tới dịch vụ chấm, chấm xong thì xóa ở cả hai nơi. Kết quả từng câu gửi tới máy chủ khi xong bài. Báo lỗi chỉ gồm mã bài, phiên bản, mã câu, loại lỗi.
+**Dữ liệu gửi đi:** bản ghi giọng nói gửi tới máy chủ của app rồi tới dịch vụ chấm, chấm xong thì xóa ở cả hai nơi. Kết quả từng câu gửi tới máy chủ một lần khi bài chốt; câu nói làm sau lúc chốt thì gửi bổ sung. Kết quả của vòng ôn câu sai không gửi. Báo lỗi chỉ gồm mã bài, phiên bản, mã câu, loại lỗi.
 
-**Sự kiện phân tích:** đây là đề xuất, lấy từ mục 9 của bản đề xuất app; chỉ có hiệu lực khi spec được xác nhận. Không kèm dữ liệu cá nhân, chữ người dùng gõ, âm thanh hay điểm từng âm.
+**Sự kiện phân tích:** đây là đề xuất, lấy từ mục 9 của bản đề xuất app, thêm `passed` ở `lesson_completed` và `lesson_id` ở ba sự kiện cuối; chỉ có hiệu lực khi spec được xác nhận. Sự kiện bắt đầu thi vượt nằm ở spec `path`. Không kèm dữ liệu cá nhân, chữ người dùng gõ, âm thanh hay điểm từng âm.
 
 | Tên sự kiện | Khi nào ghi | Tham số | Dùng để trả lời câu hỏi gì |
 | --- | --- | --- | --- |
 | `lesson_started` (đề xuất) | Vào câu đầu của bài; học tiếp bài dở thì không ghi lại | `lesson_id` | Bao nhiêu người bắt đầu từng bài |
-| `lesson_completed` (đề xuất) | Tới màn kết quả, đạt hay chưa đạt | `lesson_id`, `score`, `speaking_skipped` | Bài nào quá khó, bao nhiêu người bỏ câu nói |
-| `lesson_exited` (đề xuất) | Xác nhận thoát giữa bài | `lesson_id`, `exercise_index` | Người học bỏ ở câu nào |
-| `speech_scored` (đề xuất) | Có kết quả chấm hoặc lỗi | `status`, `wait_ms` | Chấm có nhanh và ổn định không |
-| `speech_quota_reached` (đề xuất) | Lần đầu hết lượt trong ngày | `is_premium` | 5 lượt miễn phí có đủ không |
-| `word_saved` (đề xuất) | Lưu một từ trong bài | `hsk_level` | Nút Lưu có được dùng không |
+| `lesson_completed` (đề xuất) | Một lần mỗi lượt học: khi tới màn kết quả, hoặc khi thoát sau lúc bài đã chốt | `lesson_id`, `passed`, `score` (bỏ trống khi bài không có câu tính điểm), `speaking_skipped` | Bài nào quá khó, bao nhiêu người bỏ câu nói |
+| `lesson_exited` (đề xuất) | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` | Người học bỏ ở câu nào |
+| `speech_scored` (đề xuất) | Có kết quả chấm hoặc lỗi | `lesson_id`, `status`, `wait_ms` | Chấm có nhanh và ổn định không |
+| `speech_quota_reached` (đề xuất) | Lần đầu hết lượt trong ngày | `lesson_id`, `is_premium` | 5 lượt miễn phí có đủ không, hết ở bài nào |
+| `word_saved` (đề xuất) | Lưu một từ trong bài | `lesson_id`, `hsk_level` | Nút Lưu có được dùng không |
 
 `paywall_viewed`, `sign_in_completed` do feature gói trả phí và đăng nhập ghi, với `source` là bài học.
 
@@ -709,6 +765,8 @@ Play Console: khai "Voice or sound recordings" trong Data safety, mục đích l
 | Âm thanh của bài | Khoảng 1 MB mỗi bài (ước lượng, chưa đo) | Lúc mở bài, tải trước cho cả bài | Vào bài sau 10 giây, câu thiếu có nút thử lại rồi bỏ qua |
 | Hình của thẻ từ và câu chọn hình | Khoảng 0,5 MB mỗi bài (ước lượng, chưa đo) | Lúc mở bài | Thẻ từ bỏ hình; câu chọn hình thì thử lại rồi bỏ qua |
 | Nét chữ, mỗi chữ một file (ADR-1007) | Vài KB mỗi chữ | Lúc mở bài có câu viết chữ | Thử lại rồi bỏ qua câu đó |
+
+Không có file riêng cho tiếng chậm: app phát chậm chính file thường. Lỗi kết nối lúc tải file thì theo KB-1.
 
 File giấy phép của dữ liệu nét nằm cạnh dữ liệu trên R2 và trong màn giấy phép của app.
 
@@ -732,17 +790,25 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | Việc | Quyết định | Lý do |
 | --- | --- | --- |
 | Thứ tự trong bài | Phần học, phần kiểu đề, vòng ôn câu sai, kết quả | Màn ôn câu sai ghi "làm lại là xong bài", nên nó đứng cuối |
+| Lúc bài chốt | Ngay sau câu tính điểm cuối hay khi nộp phần kiểu đề, trước vòng ôn câu sai | Vòng ôn và các câu nói cuối không đổi điểm bài, nên thoát ở đó không được làm mất bài đã học |
 | Vòng ôn câu sai | Chỉ câu của phần học, mỗi câu một lần, không tính câu nói | Câu kiểu đề đã xem lại sau khi nộp; câu nói tốn lượt chấm |
-| Ghép cặp tính điểm | Sai từ một lần là câu sai | Cần một kết quả đúng hay sai cho cả câu |
-| Viết chữ tính điểm | Sai khi một nét sai hai lần. Xin gợi ý chỉ ảnh hưởng lịch ôn, không trừ điểm bài | Điểm bài không nên phạt người xin gợi ý; lịch ôn vẫn biết là chưa nhớ |
-| Gõ pinyin có dấu sai thanh | Tính là sai; không dấu thì đúng | Gõ dấu là chủ động trả lời về thanh |
+| Ghép cặp tính điểm | Ghép sai từ hai lần là câu sai | Cần một kết quả đúng hay sai cho cả câu; một lần chạm nhầm trong nhiều cặp chưa phải là không biết |
+| Viết chữ tính điểm | Sai khi một nét sai hai lần. Xin gợi ý không trừ điểm bài, chỉ ghi vào kết quả gửi đi | Điểm bài không nên phạt người xin gợi ý; máy chủ vẫn biết để tính lịch ôn |
+| Kẹt ở một nét | Nét mẫu đã hiện mà vẫn không nhận thì app điền nét đó | Không để việc nhận nét chặn cả bài |
+| Bật trình đọc màn hình ở câu viết chữ | Có nút bỏ qua, không tính điểm | Viết theo nét cần nhìn màn hình |
+| Gõ pinyin | Không dấu hay dấu một phần thì đúng, có một dấu sai thanh thì sai; bỏ qua dấu cách và chữ hoa | Gõ dấu là chủ động trả lời về thanh; thiếu dấu không phải là trả lời sai |
+| Nghe chậm | App phát chậm trên máy, 0,7 lần | Không phải làm và tải thêm một file cho mỗi tiếng |
+| Xoay màn hình | Không khóa hướng | Người dùng máy tính bảng hay giá đỡ vẫn học được; phần đang làm được giữ |
 | Làm tròn điểm | So với ngưỡng bằng số thật, hiện số làm tròn xuống | Không bao giờ hiện 80% mà lại chưa đạt |
 | Điểm nói | Mỗi câu lấy lần chấm cao nhất, điểm nói là trung bình các câu có chấm | Khuyến khích đọc lại |
 | Đọc lại câu nói | Không giới hạn số lần ngoài lượt chấm trong ngày; quy tắc sai hai lần không áp cho câu nói | Hội thoại và màn kết quả đều có nút đọc lại |
 | Lượt hội thoại không chấm | Vẫn ghi âm, không gửi đi, tự đi tiếp | Giữ nhịp hội thoại mà không tốn lượt |
 | Thời gian ghi tối đa | 15 giây, rồi tự dừng và gửi | Số đề xuất ở ADR-1002, đủ cho câu HSK 1-2 |
 | Chờ chấm tối đa | 15 giây | Đích là dưới 2 giây; quá 15 giây thì cho gửi lại |
-| Gửi kết quả | Lưu trên máy sau từng câu, gửi một lần khi xong bài | "Làm lại từ đầu" phải xóa được các câu của lần dở |
+| Rời câu khi đang chờ chấm | Không trừ lượt; máy chủ chịu chi phí nếu dịch vụ đã chấm | Bản đề xuất đã duyệt (mục 4) ghi thoát giữa chừng thì số lượt không đổi |
+| Gửi kết quả | Lưu trên máy sau từng câu, gửi một lần khi bài chốt. Câu nói làm sau đó gửi bổ sung bằng mã mới | "Làm lại từ đầu" phải xóa được các câu của lần dở; kết quả đã gửi thì không sửa |
+| Học tiếp bài dở | Nút "Học tiếp" vào thẳng câu dở; lối khác mới hỏi | Nút đã nói rõ ý định, hỏi nữa là thừa một chạm |
+| Bài không có câu tính điểm | Bài vốn chỉ có thẻ và câu nói: học hết là đạt. Câu tính điểm mất vì lỗi tải: không kết luận | Lỗi tải không được thành một bài đạt |
 | Sau bài đầu đạt | Kết quả, mời đăng nhập, mời nhắc học. Bỏ màn chuỗi ngày ở lần này | Chuỗi 1 ngày chưa có gì để xem; không để bốn màn nối nhau |
 | Lời mời đăng nhập | Tự hiện một lần | Giống lời mời nhắc học, tránh làm phiền |
 | Chuỗi ngày khi chưa đạt | Học tới hết bài là giữ được chuỗi | Đề xuất ghi "xong một bài", người học đã bỏ công. Máy chủ tính |
@@ -753,12 +819,13 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 
 | Chỗ lệch | Spec theo |
 | --- | --- |
-| App không được tự so điểm câu nói (ADR-1002), nhưng thiết kế đánh dấu đạt hay không cho từng chữ, âm đầu, vần, mà hợp đồng chỉ có `passed` cho cả câu | Cần máy chủ trả thêm, xem câu hỏi 1 |
-| Màn câu nói hiện số lượt còn lại trước lần ghi đầu, nhưng hợp đồng chỉ trả `remaining` sau khi chấm | Cần máy chủ trả thêm, xem câu hỏi 1 |
+| App không được tự so điểm câu nói (ADR-1002), nhưng thiết kế đánh dấu đạt hay không cho từng chữ, âm đầu, vần, mà hợp đồng chỉ có `passed` cho cả câu | Đề xuất thêm ở mục 8 của hợp đồng, xem câu hỏi 1 |
+| Màn câu nói hiện số lượt còn lại trước lần ghi đầu, nhưng hợp đồng chỉ trả `remaining` sau khi chấm | Đề xuất thêm ở mục 8 của hợp đồng, xem câu hỏi 1 |
+| ADR-1001, mục 7, xếp "quá thời gian" chung với không kết nối được và báo để hiện thông báo mất mạng. Phần thông báo này hiện ngay khi được báo, không tự kiểm máy có mạng hay không | Chờ chấm quá 15 giây mà máy có mạng thì chỉ hiện `LessonScreen_scoring-error`, tức là không báo mất mạng. Cần dev chốt, xem câu hỏi 2 |
 | Hán Việt trong hợp đồng chỉ có cùng nghĩa hay không; nội dung mẫu có ba mức lệch, gần, trùng | Dùng hai mức: lệch thì cảnh báo; gần và trùng thì hiện âm, kèm `note` nếu có |
 | Lời giải thích vì sao sai chỉ có ở dạng có `options`; màn sai lần đầu áp cho cả xếp câu, bỏ từ thừa, gõ pinyin | Không có lời riêng thì chỉ mời thử lại |
 | Đề xuất mục 4 nói lượt chỉ trừ khi có kết quả chấm; hợp đồng và thiết kế trừ lượt khi đọc sang từ khác | Trừ, vì dịch vụ đã chấm, và ghi rõ trên màn |
-| Đề xuất mục 4 nói thoát giữa chừng thì số lượt không đổi; bản ghi đã gửi thì máy chủ vẫn có thể chấm | Thoát trước khi gửi thì không trừ; sau khi gửi thì xem câu hỏi 2 |
+| Đề xuất mục 4 nói thoát giữa chừng thì số lượt không đổi; bản ghi đã gửi thì máy chủ vẫn có thể chấm | Theo đề xuất: không trừ lượt. Máy chủ chịu chi phí của lần chấm đó |
 | ADR-1002 bắt nói có bên thứ ba chấm; chữ trên `mic-rationale` chỉ ghi "dịch vụ chấm phát âm" | Đổi thành: "File ghi âm được gửi tới máy chủ của app và một dịch vụ chấm bên ngoài, chấm xong là xóa." |
 | ADR-1005 ghi "khoảng 20:00"; thiết kế ghi "Bật nhắc lúc 20:00" và "Lời nhắc lúc 20:00 tự bật" | Thêm chữ "khoảng" |
 | Sổ lỗi sai chỉ bỏ câu khi đúng ở hai ngày khác nhau; màn `review-mistakes` dễ hiểu là làm lại ngay thì câu không vào ôn tập | Câu sai lần đầu luôn vào sổ lỗi sai, làm lại trong bài không gỡ ra |
@@ -766,12 +833,13 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 
 ### Thứ tự làm đề xuất
 
-Mỗi lát chạy được trên bản staging với dữ liệu giả. Lát 1 là lát chạy được sớm nhất: một bài thật từ lộ trình tới kết quả. Khi tách ticket, lát lớn chia tiếp thành phần xử lý và phần giao diện.
+Lát 0 là phần nền, chưa có màn nào. Từ lát 1, mỗi lát chạy được trên bản staging với dữ liệu giả; lát 1 là một bài trọn vẹn từ lộ trình tới kết quả rồi bài sau mở. Khi tách ticket, lát lớn chia tiếp thành phần xử lý và phần giao diện.
 
 | Lát | Nội dung | Kịch bản |
 | --- | --- | --- |
-| 1 | Mở bài 3 từ lộ trình tối thiểu, làm vài câu (thẻ từ, thẻ câu, chọn nghĩa, đúng sai), xem điểm | KB-1, KB-2, KB-3, KB-4, KB-11, KB-12 (trừ thẻ ngữ pháp), KB-13, KB-18, KB-36, KB-37 |
-| 2 | Lưu chỗ dở, gửi kết quả, gửi lại | KB-5, KB-39 |
+| 0 | Nền: `:core:api` và `:core:api-fake` (ADR-1001); `:core:exercise` kèm khung đăng ký dạng bài, mỗi dạng tự khai trong file riêng để các lát sau ít sửa chung một chỗ; phát tiếng ở `:core:audio`, có nghe chậm; phông chữ Hán (ADR-1007); file mẫu trên R2 staging | Chưa trọn kịch bản nào |
+| 1 | Lộ trình tối thiểu (spec `path`, lát 1), mở bài, làm thẻ từ, thẻ câu, chọn nghĩa, đúng sai, xem điểm. Kết quả gửi một lần khi bài chốt, máy chủ giả trả trạng thái mở khóa. Bài giả có ít nhất 5 câu tính điểm. Thoát giữa bài thì về lộ trình, chưa lưu chỗ dở | KB-1, KB-2, KB-3, KB-4, KB-11, KB-12 (trừ thẻ ngữ pháp), KB-13, KB-18, KB-36, KB-37, trừ các tiêu chí ở bảng dưới |
+| 2 | Lưu chỗ dở, hàng chờ kết quả, gửi lại | KB-5, KB-39, và phần còn lại của KB-2, KB-36 theo bảng dưới |
 | 3 | Các dạng chọn và xếp còn lại, thẻ ngữ pháp | KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21 |
 | 4 | Bàn phím pinyin | KB-22 |
 | 5 | Tra từ, báo lỗi, vòng ôn câu sai | KB-6, KB-7, KB-10 |
@@ -782,23 +850,41 @@ Mỗi lát chạy được trên bản staging với dữ liệu giả. Lát 1 l
 | 10 | Viết chữ, làm cùng feature luyện viết | KB-23, KB-24 |
 | 11 | Chuỗi ngày, lời mời đăng nhập, lời mời nhắc học | KB-40, KB-41, KB-42 |
 
-KB-43 áp cho mọi lát có giao diện. Lát 3 tới 7, 10 và 11 chỉ cần lát 1 và 2, nên làm song song được; lát 8 và 9 cần lát 7. Lát 1 cần module `:core:api` và `:core:api-fake` (ADR-1001). Lát 11 cần feature đăng nhập và phần gửi nhắc học.
+Tiêu chí của lát 1 để lại cho lát sau:
+
+| Kịch bản | Tiêu chí | Lát |
+| --- | --- | --- |
+| KB-2 | Câu hỏi cách đọc không có nút "Pinyin", không có loa tới khi câu đã xong | 3 (chọn pinyin, phân biệt thanh), 4 (gõ pinyin) |
+| KB-2 | Hệ thống đóng app rồi mở lại vẫn ở câu đó | 2 |
+| KB-2 | Giữ nét đã viết khi xoay máy | 10 |
+| KB-2 | Đang ghi âm mà xoay máy hay hệ thống đóng app | 7 |
+| KB-36 | Chốt khi nộp phần kiểu đề, gộp điểm phần kiểu đề | 6 |
+| KB-36 | Chốt trước vòng ôn câu sai | 5 (lát 1 chốt rồi tới thẳng kết quả) |
+| KB-36 | Thẻ điểm nói, câu nói sau câu tính điểm cuối, bài chỉ có thẻ và câu nói | 7 |
+| KB-36 | Thẻ điểm nói khi mọi câu đều tự so | 8 |
+| KB-36 | Mọi câu tính điểm được bỏ qua nhờ nút của trình đọc màn hình | 10 |
+| KB-36 | Học lại bài đã đạt giữ điểm cao nhất | 2 |
+| KB-37 | Câu phần kiểu đề gộp một dòng | 6 |
+
+KB-43 áp cho mọi lát có giao diện. Mọi lát cần lát 0. Lát 3 tới 7, 10 và 11 cần thêm lát 1 và 2, rồi làm song song được; lát 8 và 9 cần lát 7. Lát 11 cần feature đăng nhập và phần gửi nhắc học.
 
 Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006, ADR-1007 đang `proposed`, cần dev duyệt trước khi duyệt plan.
 
+### Điều kiện phát hành
+
+Không chặn việc viết code với dữ liệu giả, nhưng thiếu một điều thì không mở `feature_lesson_enabled` cho người dùng thật:
+
+- Có người biết tiếng Trung và Hán Việt duyệt xong nội dung bài, âm Hán Việt, giải thích đáp án sai và lời khuyên phát âm của ít nhất một chặng HSK 1 (5 bài). Nội dung mẫu do AI soạn không đưa vào bản phát hành.
+- Đã chọn hãng chấm phát âm, và hãng cam kết bằng văn bản là xóa bản ghi ngay sau khi chấm (ADR-1002, mục 5). Lời giải thích ở KB-27 hứa điều này với người học.
+- Các việc của người ở ADR-1002, mục 7 và 8, và ở ADR-1007 (xem lại giấy phép dữ liệu nét) đã xong.
+
 ### Câu hỏi cho dev
 
-1. **Máy chủ trả thêm được các thông tin này không?** Thiết kế cần nhưng [hợp đồng dữ liệu](../../research/lesson-contract.md) chưa có: số lượt chấm còn lại và giờ có lượt mới ngay khi mở bài; `passed` cho từng chữ, âm đầu, vần; lấy lại đúng phiên bản cũ của bài đang học dở.
-   - Đề xuất của AI: có cả ba. App làm trước với dữ liệu giả có đủ các trường này.
+1. **Máy chủ có nhận phần thêm cho bài học ở [hợp đồng dữ liệu](../../research/lesson-contract.md), mục 8.2, không?** Gồm lượt chấm còn lại khi mở bài, `passed` của từng chữ, âm đầu, vần, lấy lại phiên bản cũ của bài đang dở, và hoàn lượt khi người học rời câu.
+   - Đề xuất của AI: có. App làm trước với dữ liệu giả có đủ các trường này.
    - Trả lời:
-2. **Người học thoát câu khi bản ghi đã gửi đi mà chưa có điểm thì có trừ lượt không?**
-   - Đề xuất của AI: có trừ nếu dịch vụ đã chấm, vì đã tốn tiền; lần mở câu nói sau app lấy lại số lượt đúng từ máy chủ.
-   - Trả lời:
-3. **Ai duyệt nội dung bài, âm Hán Việt, giải thích đáp án sai và lời khuyên phát âm?** Hiện chưa có người. Nội dung mẫu do AI soạn, không được đưa vào bản phát hành.
-   - Đề xuất của AI: vẫn làm app với nội dung mẫu trên staging; tìm người duyệt cho một chặng HSK 1 (5 bài) trước khi phát hành.
-   - Trả lời:
-4. **Khi nào chọn xong dịch vụ chấm và có cam kết xóa bản ghi bằng văn bản?** Lời giải thích trước lần ghi đầu hứa chấm xong là xóa, nên chưa có cam kết thì không mở câu nói cho người dùng thật.
-   - Đề xuất của AI: làm với bộ chấm giả tới hết lát 9; chốt dịch vụ trước bản phát hành đầu tiên.
+2. **Chờ chấm quá 15 giây mà máy vẫn có mạng thì chỉ hiện `LessonScreen_scoring-error`, được không?** ADR-1001, mục 7, đang chờ duyệt, xếp mọi trường hợp quá thời gian vào nhóm hiện thông báo mất mạng. Thông báo đó hiện ngay khi được báo, kể cả khi máy có mạng, nên phải chọn một trong hai.
+   - Đề xuất của AI: được. Máy chủ chấm chậm không phải là mất mạng, và thông báo mất mạng che cả nút "Gửi lại" lẫn "Bỏ qua". Khi duyệt ADR-1001 thì ghi thêm ngoại lệ: chờ chấm phát âm quá giờ mà máy vẫn có mạng thì không báo `NetworkFailureReporter`.
    - Trả lời:
 
 ## 10. Lịch sử
@@ -806,3 +892,4 @@ Phụ thuộc quyết định: ADR-1001, ADR-1002, ADR-1003, ADR-1005, ADR-1006,
 | Ngày | Người | Nội dung |
 | --- | --- | --- |
 | 2027-01-01 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
+| 2027-01-01 | AI | Sửa sau rà soát độc lập: thêm lát 0, chốt bài trước vòng ôn câu sai, luật lỗi kết nối, định nghĩa câu đã xong, trình đọc màn hình, trường hợp ngắt giữa chừng; chuyển hai câu hỏi sang điều kiện phát hành |

@@ -212,3 +212,45 @@ Khi hết lượt trong ngày:
 2. Khách chưa đăng nhập có được lưu tiến độ trên máy chủ không? Đề xuất: có.
 3. Dùng nguồn từ vựng và ngữ pháp HSK 3.0 nào? Đề xuất: tài liệu gốc trên chinesetest.cn.
 4. Ai duyệt nội dung, Hán Việt và lời khuyên phát âm? Hiện chưa có người, là rủi ro lớn nhất của dự án. AI soạn nháp, người duyệt từng mục, không ghép âm Hán Việt bằng máy theo từng chữ. Mốc đầu là một chặng HSK 1 (5 bài).
+5. Có nhận phần thêm ở mục 8 không? Đề xuất: có. Câu trả lời ghi ở câu hỏi 1 của [spec path](../features/path/spec.md) và [spec lesson](../features/lesson/spec.md).
+
+## 8. Đề xuất thêm cho lộ trình, bài học và thi vượt
+
+**Chưa được dev chấp nhận.** Thiết kế và hai spec cần các thông tin này mà mục 2 tới 6 chưa có. App làm trước với dữ liệu giả có đủ các trường. Tên trường là đề xuất.
+
+### 8.1. Lộ trình
+
+Gộp trong một lần lấy lộ trình, để trang chỉ có một trạng thái tải.
+
+| Trường | Nằm ở | Ý nghĩa |
+| --- | --- | --- |
+| `streakDays` | Lộ trình | Chuỗi ngày hiện tại |
+| `minutesToday`, `dailyGoalMinutes` | Lộ trình | Số phút đã học hôm nay và mục tiêu ngày. Chỉ tính bài đã gửi kết quả; bài bỏ dở chưa tính |
+| `dueWordCount` | Lộ trình | Số từ đến hạn ôn |
+| `lastStudiedCourseId` | Lộ trình | Khóa vừa học gần nhất; người mới thì là khóa của bài được xếp ở phần mở đầu |
+| `currentUnitId`, `currentLessonId` | Từng khóa | Chặng đang học và bài cần học tiếp của khóa đó; `null` khi khóa đã xong hết |
+| `state` | Từng bài | `locked`, `available` (mở, chưa học), `failed` (đã học, chưa đạt), `passed`, `skipped` (chặng đã vượt bằng thi, bài chưa học) |
+| `state` | Từng chặng | `locked`, `current`, `completed`, `skipped` (đã vượt bằng thi) |
+| `bestScore`, `passScore` | Từng bài | Điểm cao nhất, số thật không làm tròn, và ngưỡng đạt; `bestScore` là `null` khi chưa học hay bài không có câu tính điểm |
+| `estimatedMinutes` | Từng bài | Số phút ước chừng của cả bài. App tính số phút còn lại từ chỗ dở trên máy |
+| `mainHanzi`, `mainPinyin` | Từng bài | Chữ chính và pinyin hiện trên lộ trình |
+
+### 8.2. Bài học và chấm phát âm
+
+| Phần thêm | Ý nghĩa |
+| --- | --- |
+| `speechQuota` ở bài học: `remaining`, `limit`, `premiumLimit`, `resetAt` | Lượt chấm còn lại ngay khi mở bài, số lượt mỗi ngày của người này và của gói trả phí, giờ có lượt mới |
+| `passed` ở từng phần tử của `syllables`, ở `initial` và `final` | Đạt hay chưa của từng chữ, âm đầu, vần. App không tự so điểm (ADR-1002) |
+| Lấy bài theo `version` cụ thể | Học tiếp bài đang dở bằng bản cũ. Không còn bản đó thì trả mã lỗi riêng, app báo bài đã cập nhật |
+| Hoàn lượt khi người học rời câu | App gọi hủy theo `attemptId`; máy chủ không trừ, hay hoàn lại lượt, dù hãng đã chấm. App xác nhận đã nhận kết quả; 10 phút không có xác nhận thì máy chủ cũng hoàn. Backend chịu chi phí của các lần này, tính vào trần tổng chi |
+| Gửi bổ sung cho bài đã chốt | Cùng `sessionId`, mỗi kết quả một `attemptId` mới. Câu nói từng ghi `skipped` mà nay có kết quả mới thì máy chủ lấy kết quả mới; điểm bài không đổi |
+| So đáp án `type_pinyin` | App bỏ dấu cách, đổi về chữ thường. Âm tiết gõ không dấu thì nhận, gõ có dấu thì phải đúng thanh. `answers` chỉ cần bản đủ dấu |
+
+### 8.3. Thi vượt chặng
+
+| Phần thêm | Ý nghĩa |
+| --- | --- |
+| `maxWrong`, `questionCount`, `estimatedMinutes` | Số câu được sai, số câu đề phải có, thời gian ước chừng. App so `questionCount` với số câu dùng được trước khi cho thi |
+| `sourceLessonId` ở từng câu | Câu thuộc bài nào, để gợi ý bài nên học lại |
+| Đổi bộ câu mỗi lần thi | Mỗi lần lấy đề, máy chủ chọn bộ câu khác từ kho câu của chặng, để thi lại không thành học thuộc đáp án. Kho câu cần nhiều hơn số câu của một đề |
+| `attemptSetId` | Mã của bộ câu, gửi lại cùng kết quả, để máy chủ biết người học đã thi bộ nào |
