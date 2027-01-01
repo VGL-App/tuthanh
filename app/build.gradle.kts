@@ -1,4 +1,7 @@
 import java.util.Properties
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
 plugins {
     alias(libs.plugins.template.android.application)
@@ -194,6 +197,29 @@ tasks.withType<Test>().configureEach {
     inputs.files(remoteConfigKeysMarkdown, remoteConfigKeysTemplate).withPropertyName("remoteConfigKeysDocs")
     // ProductionPropertiesTest reads this file: without it as an input, a cached result hides a change here.
     inputs.file("build.gradle.kts").withPropertyName("appBuildFile")
+}
+
+// ProductionModulesTest checks that :core:api-fake never reaches production (ADR-1001, section 2). Production is not
+// built on CI, so the runtime classpath of each variant is resolved here, direct and transitive modules.
+fun runtimeModules(variant: String): Provider<String> = configurations.named("${variant}RuntimeClasspath")
+    .flatMap { it.incoming.resolutionResult.rootComponent }
+    .map { root ->
+        val seen = mutableSetOf<String>()
+        fun visit(component: ResolvedComponentResult) {
+            val id = component.id as? ProjectComponentIdentifier ?: return
+            if (!seen.add(id.projectPath)) return
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { visit(it.selected) }
+        }
+        visit(root)
+        seen.sorted().joinToString(",")
+    }
+tasks.withType<Test>().configureEach {
+    listOf("stagingDebug", "stagingRelease", "productionDebug", "productionRelease").forEach { variant ->
+        val name = "runtimeModules.$variant"
+        val modules = runtimeModules(variant)
+        inputs.property(name, modules)
+        doFirst { systemProperty(name, modules.get()) }
+    }
 }
 
 // Screenshot tests of the app shell, such as the network dialog over a screen (ADR-0020).
