@@ -1,0 +1,213 @@
+# Cấu trúc dữ liệu giữa app và backend (nháp 2)
+
+Ngày: 31/12/2026, sửa 01/01/2027 sau rà soát độc lập. Hành vi của app theo các quyết định ở [proposal.md](proposal.md), mục 12. Tên trường là đề xuất, dev backend góp ý được.
+
+Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md), [HelloChinese](com.hellochinese.md), [HeyChina](com.eup.heychina.md), [Chinesia](com.zysd.chinesia.md), [ChineseSkill](com.chineseskill.md).
+
+## 1. Nguyên tắc
+
+1. **Bài học là dữ liệu.** App có sẵn bộ vẽ cho từng dạng bài; máy chủ quyết định bài gồm những câu nào.
+2. **Từ nằm một chỗ.** Câu hỏi trỏ tới từ bằng mã (`w_...`). Nhờ vậy tra từ, ôn tập và viết chữ dùng chung dữ liệu.
+3. **Bài đã phát hành thì không sửa tại chỗ.** Sửa nội dung là tăng `version`. App đang làm dở bản cũ vẫn làm tiếp được.
+4. **Dạng bài mới không làm hỏng app cũ.** App gửi danh sách dạng bài nó hiểu (mục 6); gặp dạng lạ thì bỏ qua câu đó.
+5. **App chấm câu trả lời ngay trên máy**, trừ phát âm. Máy chủ nhận kết quả để tính tiến độ và lịch ôn.
+6. **Audio và ảnh nằm ở R2.** API chỉ trả đường dẫn tương đối; app tải qua `:core:assets`. Tải trước và gửi lại kết quả là để chịu mạng chập chờn, không phải chế độ ngoại tuyến (ADR-0024).
+
+## 2. Bài học
+
+```json
+{
+  "schemaVersion": 1,
+  "lessonId": "hsk1-u01-l01",
+  "version": 3,
+  "title": "Xin chào",
+  "passScore": 80,
+  "words": [
+    {
+      "id": "w_nihao",
+      "hanzi": "你好",
+      "syllables": [
+        { "hanzi": "你", "pinyin": "nǐ", "initial": "n", "final": "i", "tone": 3 },
+        { "hanzi": "好", "pinyin": "hǎo", "initial": "h", "final": "ao", "tone": 3 }
+      ],
+      "meaning": "xin chào",
+      "sinoVietnamese": { "reading": "nhĩ hảo", "note": "Tiếng Việt không dùng từ này để chào.", "sameMeaning": false },
+      "audio": "audio/w_nihao.a1b2c3.mp3",
+      "hskLevel": 1
+    }
+  ],
+  "sections": [
+    { "id": "learn", "feedback": "immediate", "exerciseIds": ["e01"] }
+  ],
+  "exercises": [
+    {
+      "id": "e01",
+      "type": "choose_meaning",
+      "wordIds": ["w_nihao"],
+      "skill": "listening",
+      "prompt": { "audio": "audio/w_nihao.a1b2c3.mp3", "hanzi": "你好" },
+      "payload": {
+        "options": [
+          { "id": "a", "text": "xin chào" },
+          { "id": "b", "text": "tạm biệt", "whyWrong": "Tạm biệt là 再见." },
+          { "id": "c", "text": "cảm ơn", "whyWrong": "Cảm ơn là 谢谢." }
+        ],
+        "answer": ["a"]
+      },
+      "explanation": "你 là bạn, 好 là tốt."
+    }
+  ]
+}
+```
+
+- `whyWrong` cho phép app nói vì sao sai ngay lập tức. ChineseSkill có tính năng này nhưng do AI tạo lúc bấm nên có khi phải chờ.
+- `explanation` hiện cả khi trả lời đúng. Giải thích phải giữ nguyên chữ Hán: bản tiếng Việt của Chinesia dịch luôn chữ Hán nên không còn khớp với lựa chọn trên màn hình.
+- `sections[].feedback`: `immediate` (báo đúng sai từng câu) hoặc `on_submit` (nộp cả bộ như đề thi HSK).
+- Làm lại khi sai chỉ áp cho phần `immediate`: sai lần đầu thì làm lại với thứ tự đáp án khác, sai lần hai thì hiện đáp án. Câu chỉ có hai lựa chọn (`true_false`, `tone_contrast` hai ô) thì sai là hiện đáp án ngay.
+- `words[]` cũng là dữ liệu của bảng nghĩa nhỏ trong bài. Chạm từ ở đề bài thì mở bảng, trừ từ đang được hỏi (`wordIds` của câu): từ đó chỉ tra được sau khi đã trả lời, như từ trong ô đáp án. Tra từ khác trước khi trả lời thì ghi `hintUsed`. Phần `on_submit` tắt tra từ tới khi nộp bài. Vì vậy `words[]` phải có đủ các từ xuất hiện trong bài, không chỉ từ mới.
+- `prompt.audio` dùng được cho mọi dạng bài, ví dụ nghe rồi xếp câu hay điền chỗ trống.
+- `sinoVietnamese.sameMeaning = false` để cảnh báo từ Hán Việt khác nghĩa.
+- `pinyin` là âm gốc của chữ. Biến điệu (nǐ hǎo đọc thành ní hǎo) do phần chấm phát âm xử lý, xem `expectedTone` ở mục 4.
+- Đường dẫn file có mã băm; nội dung đổi thì đường dẫn đổi.
+
+## 3. Các dạng bài của bản 1
+
+| `type` | Người học làm gì | Trường chính trong `payload` |
+| --- | --- | --- |
+| `intro` | Xem thẻ từ, câu hay ngữ pháp | `blocks`: chữ, ảnh, audio; khối video kèm phụ đề để sau bản 1 |
+| `choose_meaning` | Nghe hoặc nhìn, chọn nghĩa; chiều ngược lại thì lựa chọn là chữ Hán | `options`, `answer` |
+| `choose_image` | Chọn hình | `options` có `image`, `answer` |
+| `choose_pinyin` | Nhìn chữ, chọn pinyin | `options`, `answer` |
+| `tone_contrast` | Phân biệt hai thanh, hai âm gần giống | `options` (chữ hoặc audio), `answer`, `contrast`, `heardTones` để nói rõ vừa nghe thanh nào; dùng cả cho biến điệu |
+| `match_pairs` | Ghép cặp | `pairs` |
+| `true_false` | Đúng hay sai; có thể kèm đoạn đọc hay hội thoại ngắn | `statement`, `context` (không bắt buộc), `answer` |
+| `build_sentence` | Xếp mảnh thành câu | `tokens`, `distractors`, `answers` |
+| `fill_blank` | Điền chỗ trống hoặc đặt từ vào vị trí | `segments`, `options`, `answer` |
+| `read_aloud` | Đọc theo | `text`, `wordIds` |
+| `speak_hidden` | Nói câu có từ bị ẩn | `text`, `hiddenRanges` |
+| `write_character` | Viết chữ theo nét | `character`, `hintLevel`: 0 (tự viết) tới 3 (tô theo mẫu) |
+| `remove_extra` | Bỏ từ thừa trong câu | `tokens`, `answer` |
+| `dialogue` | Đóng vai hội thoại | `turns`, `role`, `turns[].scored` (mặc định `false`; lượt chào hỏi ngắn không chấm nên không trừ lượt) |
+| `type_pinyin` | Gõ pinyin bằng bàn phím pinyin trong app | `answers` |
+| `flashcard` | Lật thẻ rồi tự chấm Quên hay Nhớ; chỉ dùng trong ôn tập | `front`, `back`: các phần hiện ở mỗi mặt |
+
+- `build_sentence.answers` là danh sách, vì một câu tiếng Trung có thể có nhiều trật tự đúng.
+- `type_pinyin.answers` là danh sách các cách viết được nhận, ví dụ `["zàijiàn", "zaijian"]`. Pinyin không dấu được tính đúng. App có bàn phím riêng để bộ gõ Telex không làm hỏng chữ.
+- `flashcard` không nằm trong bài học, chỉ có trong phiên ôn tập. Nút Nhớ ghi `outcome` là `correct`, nút Quên ghi `wrong`.
+
+Để sau bản 1: `odd_one_out` (tìm âm khác thanh trong 4 ô, có ở ChineseSkill), `build_syllable` (ghép âm đầu với vần, có ở HeyChina).
+
+## 4. Chấm phát âm
+
+App gửi file ghi âm kèm `attemptId`, `lessonId`, `version`, `exerciseId`. Máy chủ trả:
+
+```json
+{
+  "attemptId": "0f8c1c52-6f0e-4a53-9a59-2f3f2a0f7d11",
+  "status": "scored",
+  "score": 74,
+  "passed": true,
+  "remaining": 3,
+  "resetAt": "2027-01-01T17:00:00Z",
+  "syllables": [
+    {
+      "hanzi": "你",
+      "score": 88,
+      "initial": { "expected": "n", "heard": "n", "score": 92 },
+      "final": { "expected": "i", "heard": "i", "score": 90 },
+      "tone": { "expectedTone": 2, "heardTone": 2, "score": 82 },
+      "pitchCurve": {
+        "learner": [-1.2, -0.8, 0.3, 1.9, 3.1],
+        "reference": [-1.0, -0.9, 0.5, 2.2, 3.8]
+      },
+      "tipCode": null
+    },
+    {
+      "hanzi": "好",
+      "score": 58,
+      "initial": { "expected": "h", "heard": "h", "score": 90 },
+      "final": { "expected": "ao", "heard": "ao", "score": 85 },
+      "tone": { "expectedTone": 3, "heardTone": 4, "score": 30 },
+      "pitchCurve": {
+        "learner": [4.6, 3.2, 0.4, -2.7, -5.1],
+        "reference": [-1.8, -3.9, -5.2, -4.0, -1.1]
+      },
+      "tipCode": "tone3_as_tone4"
+    }
+  ]
+}
+```
+
+Khi hết lượt trong ngày:
+
+```json
+{
+  "attemptId": "3c0e6a0e-5d53-4f0e-9a51-6a7f0f4b2c18",
+  "status": "quota_exceeded",
+  "remaining": 0,
+  "resetAt": "2027-01-01T17:00:00Z"
+}
+```
+
+- `status`: `scored`, `no_speech`, `too_noisy`, `wrong_text`, `quota_exceeded`. Chỉ `scored` có điểm. `wrong_text` có trừ lượt, vì dịch vụ đã chấm. Im lặng không được có điểm. Ở SuperChinese, hai lần không phát gì vẫn được 75 và 50, nhưng phòng có thể ồn nên chưa chắc là im lặng thật; Chinesia báo đọc sai khi im lặng 15 giây.
+- **Lượt chấm.** Mỗi ngày miễn phí 5, trả phí 20, là tham số từ xa; backend giữ số đếm. `no_speech`, `too_noisy` và lỗi máy chủ không trừ lượt. `remaining` là số lượt còn lại sau lần này, `resetAt` là lúc có lượt lại (giờ UTC). Mọi câu trả lời đều có hai trường này. Gửi lại cùng `attemptId` không trừ thêm lượt.
+- **Nhịp dùng lượt.** Bài mẫu 14 câu dùng 3 lượt chấm, nên 5 lượt miễn phí đủ khoảng một bài rưỡi mỗi ngày. Người soạn giữ tối đa 3 câu có chấm mỗi bài; số lượt miễn phí xem lại theo số liệu thật.
+- **Hết lượt** thì bài vẫn học tiếp: người học nghe lại giọng mình cạnh giọng mẫu rồi tự so. App ghi `outcome` là `self_checked` (mục 5).
+- `heardTone` cùng lời sửa bằng tiếng Việt là phần tạo khác biệt. ChineseSkill đã trả điểm riêng cho thanh, âm đầu, vần, nhưng không nói người học đọc thành thanh nào. HeyChina đã có biểu đồ thanh với đường mẫu và chỗ cho đường người học; khảo sát chưa chấm được lần nào nên chưa biết app đó có nói tên thanh không.
+- `pitchCurve` có hai dãy cùng độ dài, `learner` và `reference`, đơn vị nửa cung so với giọng trung bình của từng người. Là `null` khi không tính được.
+- `heardTone` và `heard` của âm đầu, vần là `null` khi dịch vụ không xác định được; app khi đó chỉ hiện "chưa rõ".
+- `tipCode` trỏ tới lời khuyên tiếng Việt soạn sẵn, không để máy sinh tùy ý; `null` khi không có lời khuyên.
+- **Cờ thanh tắt** (mặc định): app che cả `heardTone`, `pitchCurve` và mọi `tipCode` nói tên thanh nghe được, tức các mã dạng `toneX_as_toneY`. Điểm thanh (`tone.score`) cũng che. Điểm cả câu, điểm từng chữ, âm đầu, vần và các `tipCode` khác vẫn hiện. Chữ có điểm thấp mà âm đầu và vần đều tốt thì app chỉ nói "Chữ này cần đọc lại".
+- File ghi âm được xóa ngay sau khi chấm, cả ở backend lẫn bên dịch vụ. Trên máy, app giữ bản ghi trong bộ nhớ đệm riêng để nghe lại và gửi lại khi máy chủ lỗi, xóa khi rời câu đó hoặc thoát bài; lần mở app sau xóa nốt file còn sót. App nói rõ cả hai điều này trước lần ghi đầu.
+- Ngưỡng đạt của câu nói là tham số từ xa, tách khỏi ngưỡng 80% của bài. App theo trường `passed`, không tự so điểm.
+- Nguồn của từng trường, theo [nghiên cứu dịch vụ](pronunciation-service.md): điểm và `heardTone` từ dịch vụ chấm, backend chỉ điền `heardTone` khi độ tin đủ cao; `pitchCurve` do backend tự tính. Với SpeechSuper, `heardTone` chỉ có ở bài đọc từ đơn; bài đọc cả câu để `null`.
+
+## 5. Gửi kết quả
+
+```json
+{
+  "sessionId": "5b0b7c0e-31c5-4f0b-8f0e-6a2f6f1f8a20",
+  "lessonId": "hsk1-u01-l01",
+  "lessonVersion": 3,
+  "results": [
+    {
+      "attemptId": "7f7c1f3a-0b7a-4a0c-8a2e-2f1d7c9b1e44",
+      "exerciseId": "e01",
+      "tryNumber": 1,
+      "outcome": "correct",
+      "answer": ["a"],
+      "durationMs": 4200,
+      "answeredAt": "2026-12-31T08:15:30Z"
+    }
+  ]
+}
+```
+
+- `outcome`: `correct`, `wrong`, `skipped`, `self_checked`. `self_checked` là câu nói người học tự so giọng vì hết lượt chấm: không có điểm nói, không tính là `skipped`. Thêm `hintUsed` (có hay không) và `selfOverride` (người học tự sửa điểm khi ôn). Câu nói bị bỏ qua là `skipped`, tính riêng với điểm bài.
+- `attemptId` do app tạo. Gửi lại cùng mã thì máy chủ không ghi thêm lần nữa.
+- Máy chủ trả trạng thái mở khóa mới, chuỗi ngày và số từ đến hạn ôn.
+
+## 6. Các API app cần cho bản 1
+
+| Việc | Ghi chú |
+| --- | --- |
+| Lấy lộ trình | Khóa, chặng, bài; mỗi bài có `state`, `access` và `lockReason` |
+| Lấy bài học | App gửi các dạng bài nó hiểu; trả JSON ở mục 2 |
+| Bài kiểm tra đầu vào, thi vượt | Cùng định dạng bài học, trả thêm chỗ bắt đầu |
+| Gửi kết quả | Mục 5 |
+| Chấm phát âm | Mục 4; backend đếm lượt mỗi ngày và giữ trần tổng chi |
+| Lấy phiên ôn tập | Cùng định dạng bài học, có thêm `flashcard`, kèm lý do ôn; lịch tính riêng theo từ và kỹ năng (nghĩa, đọc, viết) |
+| Lưu từ, bỏ lưu, lấy từ đã lưu | Nút Lưu ở bảng nghĩa nhỏ trong bài |
+| Báo lỗi một câu | Mã bài, phiên bản, mã câu, loại lỗi |
+| Đăng nhập Google, chuyển tiến độ khách | Bản 1 chỉ có khách hoặc Google. Khách có mã riêng từ lần mở đầu |
+| Xác minh giao dịch, lấy quyền sử dụng | App gửi purchase token của Google Play; bản 1 chỉ có gói tháng |
+| Xóa tài khoản | Có trong app |
+
+`access`: `free` hoặc `premium`. `lockReason`: `previous_lesson`, `score_too_low`, `premium`, để app luôn nói rõ vì sao bài bị khóa.
+
+## 7. Câu hỏi cho dev backend
+
+1. Duyệt hướng ở [pronunciation-service.md](pronunciation-service.md): thử SpeechSuper, đối chiếu TonePerfect, tự tính đường cao độ?
+2. Khách chưa đăng nhập có được lưu tiến độ trên máy chủ không? Đề xuất: có.
+3. Dùng nguồn từ vựng và ngữ pháp HSK 3.0 nào? Đề xuất: tài liệu gốc trên chinesetest.cn.
+4. Ai duyệt nội dung, Hán Việt và lời khuyên phát âm? Hiện chưa có người, là rủi ro lớn nhất của dự án. AI soạn nháp, người duyệt từng mục, không ghép âm Hán Việt bằng máy theo từng chữ. Mốc đầu là một chặng HSK 1 (5 bài).
