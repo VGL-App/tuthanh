@@ -1,15 +1,17 @@
 ---
 id: ADR-1001
 title: App có backend, gọi qua `:core:api` bằng Retrofit và OkHttp; file tĩnh vẫn ở R2 chỉ thêm mới
-status: proposed             # proposed | accepted | superseded
+status: accepted             # proposed | accepted | superseded
 origin: app                  # template: ADR của dự án mẫu (mã dưới 1000) | app: ADR riêng của app (mã từ 1001)
 date: 2027-01-01
-deciders: [Nhật]
+deciders: [AI theo ADR-1008]
 supersedes: ADR-0006         # chỉ trong app này; file ADR-0006 của dự án mẫu giữ nguyên
 superseded_by:
 ---
 
 # ADR-1001: APP CÓ BACKEND, GỌI QUA `:CORE:API`; FILE TĨNH VẪN Ở R2 CHỈ THÊM MỚI
+
+**Chấp nhận:** 2027-01-01, AI ghi theo lời giao chung của dev (anh Nhật). AI xin duyệt bảy ADR, hai spec và phần backend trả thêm; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Lời này giao AI tự quyết, không phải lời duyệt riêng cho nội dung ADR này ([ADR-1008](1008-ai-tu-duyet-o-app-nay.md)).
 
 ## Bối cảnh
 

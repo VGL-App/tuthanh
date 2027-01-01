@@ -1,15 +1,17 @@
 ---
 id: ADR-1006
 title: Bản 1 giữ module `:core:ads` trong build nhưng không khởi động SDK quảng cáo và UMP, không có AppsFlyer
-status: proposed             # proposed | accepted | superseded
+status: accepted             # proposed | accepted | superseded
 origin: app                  # template: ADR của dự án mẫu (mã dưới 1000) | app: ADR riêng của app (mã từ 1001)
 date: 2027-01-01
-deciders: [Nhật]
+deciders: [AI theo ADR-1008]
 supersedes: ADR-0045, ADR-0027   # chỉ một phần, chỉ trong app này và ở bản 1; phạm vi ở mục 8
 superseded_by:
 ---
 
 # ADR-1006: BẢN 1 KHÔNG QUẢNG CÁO
+
+**Chấp nhận:** 2027-01-01, AI ghi theo lời giao chung của dev (anh Nhật). AI xin duyệt bảy ADR, hai spec và phần backend trả thêm; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Lời này giao AI tự quyết, không phải lời duyệt riêng cho nội dung ADR này ([ADR-1008](1008-ai-tu-duyet-o-app-nay.md)).
 
 ## Bối cảnh
 

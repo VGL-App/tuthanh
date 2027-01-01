@@ -1,15 +1,17 @@
 ---
 id: ADR-1005
 title: Nhắc học bằng thông báo trên máy, chỉ mời sau bài đầu, đặt lịch bằng WorkManager không cần báo thức chính xác
-status: proposed             # proposed | accepted | superseded
+status: accepted             # proposed | accepted | superseded
 origin: app                  # template: ADR của dự án mẫu (mã dưới 1000) | app: ADR riêng của app (mã từ 1001)
 date: 2027-01-01
-deciders: [Nhật]
+deciders: [AI theo ADR-1008]
 supersedes:
 superseded_by:
 ---
 
 # ADR-1005: NHẮC HỌC
+
+**Chấp nhận:** 2027-01-01, AI ghi theo lời giao chung của dev (anh Nhật). AI xin duyệt bảy ADR, hai spec và phần backend trả thêm; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Lời này giao AI tự quyết, không phải lời duyệt riêng cho nội dung ADR này ([ADR-1008](1008-ai-tu-duyet-o-app-nay.md)).
 
 ## Bối cảnh
 
