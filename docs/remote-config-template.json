@@ -1,9 +1,19 @@
 {
   "conditions": [],
   "parameters": {
+    "feature_lesson_enabled": {
+      "defaultValue": { "value": "false" },
+      "description": "Lets learners open and take a lesson from the learning path.",
+      "valueType": "BOOLEAN"
+    },
     "feature_loading_enabled": {
       "defaultValue": { "value": "false" },
       "description": "Shows the loading screen that prepares the app before the start screen.",
+      "valueType": "BOOLEAN"
+    },
+    "feature_path_enabled": {
+      "defaultValue": { "value": "false" },
+      "description": "Shows the Learn tab with the learning path and the unit skip test.",
       "valueType": "BOOLEAN"
     },
     "feature_sample_enabled": {
