@@ -22,10 +22,21 @@ ADR-0006 nói không có backend, dữ liệu người dùng nằm trên máy. T
 | Quy tắc của ADR-0006 | Trong app này |
 | --- | --- |
 | Không xây dựng backend | Bỏ |
-| Dữ liệu người dùng lưu trên máy | Bỏ. Tiến độ, lịch ôn, từ đã lưu, quyền dùng gói nằm ở máy chủ. Máy chỉ giữ cài đặt, chỗ đang làm dở và kết quả chưa gửi được |
+| Dữ liệu người dùng lưu trên máy | Bỏ. Tiến độ, lịch ôn, từ đã lưu, quyền dùng gói nằm ở máy chủ. Máy chỉ giữ các thứ ở bảng dưới |
 | File trên R2 truy cập qua `:core:assets` | Giữ, theo ADR-0015 |
 | File đã phát hành không sửa, không xóa; đường dẫn có phiên bản hay mã băm | Giữ |
 | CI chỉ ghi được vào phần staging của R2; đẩy lên production là việc của người | Giữ |
+
+Dữ liệu trên máy, đủ danh sách. Thêm loại khác thì nêu trong plan:
+
+| Dữ liệu | Ghi chú |
+| --- | --- |
+| Cài đặt, gồm giờ nhắc học và mốc "đã mời nhắc" | Thuộc về máy |
+| Chỗ đang làm dở; kết quả chưa gửi được | Gắn mã người học đã tạo ra nó |
+| Mã khách, mã phiên, mã làm mới, khóa của lời gọi tạo khách, tên và email để hiện | Chỉ `:core:api` giữ (ADR-1003) |
+| Bản ghi âm tạm | ADR-1002 |
+| Mốc "hôm nay đã học" | Chỉ dùng cho nhắc học (ADR-1005), không dùng tính chuỗi ngày |
+| File tải từ R2 | ADR-0015 |
 
 **2. Module.**
 
@@ -41,9 +52,11 @@ ADR-0006 nói không có backend, dữ liệu người dùng nằm trên máy. T
 
 **4. Địa chỉ máy chủ** theo biến thể build, chỉ https. Staging khai báo trong `app/build.gradle.kts`. Production là tham số `-PapiBaseUrl` do người phát hành đưa vào; thiếu thì build production dừng, như `-PassetsBaseUrl`.
 
-**5. Khách.** Máy chủ cấp mã khách và mã phiên ở lần gọi API đầu. App không tự sinh mã người dùng và không dùng mã thiết bị. Chi tiết tài khoản ở ADR-1003.
+**5. Khách.** Máy chủ cấp mã khách và mã phiên ở lần gọi API đầu. App không tự sinh mã người dùng và không dùng mã thiết bị. Chi tiết tài khoản, phiên và khóa chống trùng của lời gọi tạo khách ở ADR-1003.
 
 **6. Nội dung.** App gửi danh sách dạng bài nó hiểu. Gặp `type` lạ, hay một câu đọc không được, thì bỏ qua đúng câu đó, ghi log loại câu và mã câu, bài vẫn chạy. Không còn câu nào thì báo lỗi kèm nút thử lại. Trường JSON lạ thì bỏ qua.
+
+`AssetPath` ném lỗi khi đường dẫn sai dạng, ví dụ mã băm dưới 8 ký tự hex. Vì vậy `:core:api` kiểm đường dẫn ngay khi đọc JSON: đường dẫn sai dạng trong một câu, hay trong từ mà câu đó hỏi, thì câu đó tính là không đọc được; ở từ chỉ để tra nghĩa thì bỏ file đó.
 
 **7. Lỗi và thử lại.**
 
@@ -51,9 +64,19 @@ ADR-0006 nói không có backend, dữ liệu người dùng nằm trên máy. T
 | --- | --- |
 | Không kết nối được, quá thời gian | Báo `NetworkFailureReporter` để hiện popup chung (ADR-0024); repository trả lỗi mạng |
 | 5xx, 429 | Lời gọi đọc và lời gọi có mã chống trùng tự thử lại tối đa 2 lần, chờ tăng dần, theo `Retry-After` khi có; vẫn lỗi thì vào `UiState` kèm nút thử lại |
-| 401 | Làm mới mã phiên đúng một lần, nhiều lời gọi dùng chung một lần làm mới; vẫn 401 thì báo phiên hết hạn |
+| 401 | Làm mới mã phiên đúng một lần, nhiều lời gọi dùng chung một lần làm mới; vẫn 401 thì báo mất phiên, xử lý theo ADR-1003, mục 2 |
 | 4xx khác | Không tự thử lại |
-| Ghi kết quả bài | Mỗi lượt có `attemptId` do app tạo. Chưa gửi được thì giữ trên máy, gửi lại khi có mạng hay khi mở app. Chỉ xóa khi máy chủ xác nhận |
+| Ghi kết quả bài | Mỗi lượt có `attemptId` do app tạo. Chưa gửi được thì giữ trên máy, gửi lại khi có mạng hay khi mở app |
+
+**8. Hàng chờ kết quả không được kẹt.** Máy chủ trả trạng thái của từng `attemptId`:
+
+| Trạng thái | App làm |
+| --- | --- |
+| `recorded` (đã ghi), `duplicate` (đã có) | Xóa khỏi hàng chờ |
+| `rejected` (từ chối hẳn), kèm mã lỗi | Ghi log mã lỗi và mã câu, rồi xóa khỏi hàng chờ |
+| Không có trạng thái; lỗi mạng, quá thời gian, 401, 429, 5xx | Lỗi tạm thời: giữ lại, gửi sau |
+
+Cả lời gọi bị 400, 404 hay 422 thì app gửi lại từng kết quả một; kết quả nào vẫn bị như vậy thì coi là `rejected`. Chỉ tính khi thân trả lời có mã lỗi của backend: 404 từ proxy hay do sai địa chỉ là lỗi tạm thời. Chỉ lỗi tạm thời mới hoãn việc gộp và đăng xuất (ADR-1003).
 
 Giữ kết quả để gửi lại là để chịu mạng chập chờn, không phải chế độ ngoại tuyến. Bài mới, mở khóa và chuỗi ngày chỉ theo câu trả lời của máy chủ.
 
@@ -75,7 +98,8 @@ Nguồn: [Retrofit](https://repo1.maven.org/maven2/com/squareup/retrofit2/retrof
 - **Tích cực:** app làm xong được trước backend; đổi API chỉ sửa một module; phiên bản app cũ sống được với nội dung mới.
 - **Phải chấp nhận:**
   - Máy chủ hỏng thì không học được.
+  - Kết quả bị máy chủ từ chối hẳn thì mất; chỉ còn dấu vết trong log.
   - Thêm thư viện là plan rủi ro cao, vì sửa `gradle/libs.versions.toml`. Chưa build thử các phiên bản trên.
   - `scripts/release.sh` của dự án mẫu chưa biết `apiBaseUrl`: cần đề xuất về dự án mẫu trước bản production đầu tiên.
   - Trang `docs/foundation.md` vẫn liệt kê tên ADR-0006, vì app không sửa ADR của dự án mẫu. Các quy tắc về R2 ở đó vẫn đúng.
-- **Việc AI phải tuân thủ:** chỉ gọi API máy chủ trong `:core:api`; feature chỉ dùng interface repository và model của `:core:api`, không thấy DTO hay lớp HTTP; bản giả nằm ở `:core:api-fake`, bản production không phụ thuộc module này; không viết địa chỉ máy chủ trong feature hay module core, không tạo giá trị production; gặp dạng bài lạ hay câu đọc không được thì bỏ qua câu đó và ghi log, không dừng app, có test cho trường hợp này; mã khách do máy chủ cấp, không dùng mã thiết bị; không tự tính mở khóa, chuỗi ngày hay lịch ôn trên máy; mọi lời gọi ghi được thử lại phải có mã chống trùng; kết quả bài chỉ xóa khỏi máy khi máy chủ xác nhận; lỗi kết nối báo qua `NetworkFailureReporter`, lỗi máy chủ đưa vào `UiState` kèm thử lại; không ghi log mã phiên, thân lời gọi hay thân câu trả lời; file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2.
+- **Việc AI phải tuân thủ:** chỉ gọi API máy chủ trong `:core:api`; feature chỉ dùng interface repository và model của `:core:api`, không thấy DTO hay lớp HTTP; bản giả nằm ở `:core:api-fake`, bản production không phụ thuộc module này; không viết địa chỉ máy chủ trong feature hay module core, không tạo giá trị production; gặp dạng bài lạ hay câu đọc không được thì bỏ qua câu đó và ghi log, không dừng app, có test cho trường hợp này; `:core:api` kiểm dạng đường dẫn file khi đọc JSON, sai dạng thì xử lý như câu không đọc được, không để `AssetPath` ném lỗi, có test; mã khách do máy chủ cấp, không dùng mã thiết bị; không tự tính mở khóa, chuỗi ngày hay lịch ôn trên máy; chỉ lưu trên máy các loại dữ liệu trong bảng ở mục 1 của ADR-1001, mốc "hôm nay đã học" chỉ dùng cho nhắc học; mọi lời gọi ghi được thử lại phải có mã chống trùng; kết quả bài chỉ xóa khỏi hàng chờ khi máy chủ trả đã ghi, đã có hay từ chối hẳn cho `attemptId` đó, hoặc khi người học đồng ý bỏ (ADR-1003); từ chối hẳn thì ghi log mã lỗi rồi xóa, lỗi tạm thời thì giữ, có test cho từng nhánh; lỗi kết nối báo qua `NetworkFailureReporter`, lỗi máy chủ đưa vào `UiState` kèm thử lại; không ghi log mã phiên, thân lời gọi hay thân câu trả lời; file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2.

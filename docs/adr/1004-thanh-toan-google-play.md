@@ -1,6 +1,6 @@
 ---
 id: ADR-1004
-title: Bán gói tháng qua Google Play Billing; backend xác minh, acknowledge và quyết quyền dùng
+title: Bán gói tháng qua Google Play Billing, đăng nhập Google rồi mới mua; backend xác minh, acknowledge và quyết quyền dùng
 status: proposed             # proposed | accepted | superseded
 origin: app                  # template: ADR của dự án mẫu (mã dưới 1000) | app: ADR riêng của app (mã từ 1001)
 date: 2027-01-01
@@ -13,7 +13,7 @@ superseded_by:
 
 ## Bối cảnh
 
-Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và nhiều lượt chấm hơn ([proposal.md](../research/proposal.md), mục 5 và 12). Backend do dev làm.
+Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và nhiều lượt chấm hơn ([proposal.md](../research/proposal.md), mục 5 và 12). Mua gói cần đăng nhập Google (proposal.md, mục 7). Backend do dev làm.
 
 Điều Google quy định, tra ngày 2027-01-01:
 
@@ -30,14 +30,26 @@ Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và 
 
 **3. Luồng mua.**
 
-1. App lấy giá từ `ProductDetails`, không viết cứng 149.000 đ.
-2. App mở màn mua, kèm `obfuscatedAccountId` do backend cấp. Mã này không chứa email hay tên.
-3. Nhận `PURCHASED`: app gửi purchase token cho backend. Backend xác minh, ghi quyền, rồi acknowledge.
-4. App hỏi lại quyền từ backend, có quyền thì báo mua xong và quay lại bài đang mở.
+1. App lấy giá từ `ProductDetails`, không viết cứng 149.000 đ. Khách vẫn xem được màn gói.
+2. Khách chạm mua thì đăng nhập Google và gộp tiến độ trước (ADR-1003), rồi mua tiếp. Hủy đăng nhập thì về màn gói, chưa mua gì. Tài khoản vừa vào đã có gói thì không mở màn mua.
+3. App mở màn mua, kèm `obfuscatedAccountId` do backend cấp cho tài khoản đó. Mã này không chứa email hay tên.
+4. Nhận `PURCHASED`: app gửi purchase token cho backend. Backend xác minh, ghi quyền, rồi acknowledge.
+5. App hỏi lại quyền từ backend, có quyền thì báo mua xong và quay lại bài đang mở.
 
-**4. Không để lỡ 3 ngày.** Mỗi lần app vào foreground, app gọi `queryPurchasesAsync()` và gửi lại mọi token `PURCHASED` chưa acknowledge. Backend nhận cùng token nhiều lần thì chỉ xử lý một lần. RTDN là đường thứ hai khi người dùng không mở lại app. App không tự acknowledge.
+**4. Gói thuộc về ai.** Backend gắn gói theo `obfuscatedAccountId` ghi lúc mua, không theo phiên đang gửi token.
 
-**5. Các trạng thái.**
+| Chủ của gói | Backend làm | App làm |
+| --- | --- | --- |
+| Đúng tài khoản của phiên | Xác minh, acknowledge, cấp quyền | Mở quyền theo backend |
+| Tài khoản khác còn tồn tại | Vẫn xác minh và acknowledge cho chủ của gói; không cấp quyền cho phiên đang gửi | Khi người dùng bấm Khôi phục: nói đăng nhập đúng tài khoản đã mua, kèm lối liên hệ hỗ trợ. Không tự chuyển gói |
+| Tài khoản đã xóa | Liên kết đã gỡ. Gắn cho tài khoản Google đang đăng nhập khi người đó bấm Khôi phục | Khách thì mời đăng nhập trước |
+| Không có mã, ví dụ mua lại từ trang gói của Google Play | Theo chủ của giao dịch trước nếu Google trả kèm; không có thì như tài khoản đã xóa | Như trên |
+
+Cách Google trả thông tin cho dòng cuối cần đối chiếu lại tài liệu khi viết spec.
+
+**5. Không để lỡ 3 ngày.** Mỗi lần app vào foreground, app gọi `queryPurchasesAsync()` và gửi lại mọi token `PURCHASED` chưa acknowledge, kể cả khi đang là khách hay tài khoản khác. Backend nhận cùng token nhiều lần thì chỉ xử lý một lần. RTDN là đường thứ hai khi người dùng không mở lại app. App không tự acknowledge.
+
+**6. Các trạng thái.**
 
 | Trạng thái | App làm |
 | --- | --- |
@@ -47,9 +59,7 @@ Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và 
 | Tạm giữ, hết hạn | Theo backend: hết quyền, mời sửa thanh toán hay mua lại |
 | Đã hủy, còn hạn | Giữ quyền tới ngày ghi rõ |
 
-**6. Khách mua được gói.** Không bắt đăng nhập trước khi mua, nhưng mời đăng nhập sau khi mua.
-
-**7. Khôi phục.** App gửi token đang có trên tài khoản Play cho backend. Chủ cũ của gói là khách, hay tài khoản đã xóa, thì gói chuyển sang người đang dùng. Chủ cũ là một tài khoản Google khác thì app báo gói đã gắn với tài khoản khác, không tự chuyển.
+**7. Khôi phục.** Cần đăng nhập Google. App gửi mọi token đang có trên tài khoản Play cho backend, kết quả theo bảng ở mục 4.
 
 **8. Hủy gói.** Màn quản lý gói có link tới trang gói của Google Play.
 
@@ -61,7 +71,9 @@ Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và 
 | App tự acknowledge, báo backend sau | Không lỡ hạn khi backend hỏng | Người dùng mất tiền mà không có quyền khi backend không ghi được |
 | App tự mở khóa từ Play | Không cần backend | Dễ giả; lệch với `access` của bài |
 | Dịch vụ ngoài như RevenueCat | Ít code | Thêm SDK, phí, và một bên giữ dữ liệu; dev đã nhận làm backend |
-| Bắt đăng nhập trước khi mua | Không phải chuyển gói của khách | Thêm một bước ngay lúc mua |
+| Đăng nhập Google rồi mới mua (đã chọn) | Gói gắn với tài khoản, dùng được ở máy khác; không có gói của khách phải chuyển | Thêm một bước ngay lúc mua |
+| Khách mua được, mời đăng nhập sau | Ít bước lúc mua | Khách mất phiên là gói mất chủ; phải có luật chuyển gói |
+| Gắn gói theo phiên đang gửi token | Đơn giản cho backend | Hai người dùng chung máy thì gói rơi sang người khác |
 
 ## Hệ quả
 
@@ -69,5 +81,6 @@ Bản 1 chỉ bán gói tháng 149.000 đ, tự gia hạn, mở thêm HSK 2 và 
 - **Phải chấp nhận:**
   - Backend phải có cảnh báo khi còn giao dịch chưa acknowledge sau 24 giờ.
   - Staging có `applicationId` riêng và không phát qua Play, nên staging dùng bộ thanh toán giả. Mua thử thật cần một track thử nghiệm của bản production trên Play, do người làm.
-  - Thêm quyền `com.android.vending.BILLING` do thư viện kéo vào.
-- **Việc AI phải tuân thủ:** chỉ gọi Play Billing trong `:core:billing`; app không bao giờ tự mở quyền từ kết quả của Play, quyền chỉ theo backend; app không acknowledge giao dịch; giao dịch `PENDING` không mở quyền và không gửi để acknowledge; gửi lại token chưa acknowledge mỗi lần app vào foreground, có test; không mời mua lần nữa khi có giao dịch đang chờ hay chưa xác minh; giá luôn lấy từ Google Play, không viết cứng trong code hay chuỗi; màn gói luôn nói giá, chu kỳ, tự gia hạn và cách hủy; không ghi log purchase token hay mã đơn hàng; không thêm gói hay sản phẩm ngoài spec đã duyệt.
+  - Thêm quyền `com.android.vending.BILLING` do thư viện kéo vào. Thêm thư viện và quyền là plan rủi ro cao.
+  - Dev phải có một lối liên hệ hỗ trợ trước khi bán gói.
+- **Việc AI phải tuân thủ:** chỉ gọi Play Billing trong `:core:billing`; khách xem được màn gói nhưng phải đăng nhập Google rồi mới mở màn mua hay khôi phục, hủy đăng nhập thì không mua, có test; màn mua luôn kèm `obfuscatedAccountId` do backend cấp; app không bao giờ tự mở quyền từ kết quả của Play, quyền chỉ theo backend; app không acknowledge giao dịch; giao dịch `PENDING` không mở quyền và không gửi để acknowledge; gửi lại token chưa acknowledge mỗi lần app vào foreground dù đang là ai, gửi được không có nghĩa là phiên đó có quyền, có test; gói gắn với tài khoản khác thì báo đăng nhập đúng tài khoản đã mua kèm lối liên hệ hỗ trợ, không tự chuyển, có test; gói của tài khoản đã xóa chỉ gắn lại khi người dùng đã đăng nhập bấm Khôi phục; không mời mua lần nữa khi có giao dịch đang chờ hay chưa xác minh; giá luôn lấy từ Google Play, không viết cứng trong code hay chuỗi; màn gói luôn nói giá, chu kỳ, tự gia hạn và cách hủy; không ghi log purchase token hay mã đơn hàng; không thêm gói hay sản phẩm ngoài spec đã duyệt.

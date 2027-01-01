@@ -342,10 +342,13 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - bản giả nằm ở `:core:api-fake`, bản production không phụ thuộc module này
 - không viết địa chỉ máy chủ trong feature hay module core, không tạo giá trị production
 - gặp dạng bài lạ hay câu đọc không được thì bỏ qua câu đó và ghi log, không dừng app, có test cho trường hợp này
+- `:core:api` kiểm dạng đường dẫn file khi đọc JSON, sai dạng thì xử lý như câu không đọc được, không để `AssetPath` ném lỗi, có test
 - mã khách do máy chủ cấp, không dùng mã thiết bị
 - không tự tính mở khóa, chuỗi ngày hay lịch ôn trên máy
+- chỉ lưu trên máy các loại dữ liệu trong bảng ở mục 1 của ADR-1001, mốc "hôm nay đã học" chỉ dùng cho nhắc học
 - mọi lời gọi ghi được thử lại phải có mã chống trùng
-- kết quả bài chỉ xóa khỏi máy khi máy chủ xác nhận
+- kết quả bài chỉ xóa khỏi hàng chờ khi máy chủ trả đã ghi, đã có hay từ chối hẳn cho `attemptId` đó, hoặc khi người học đồng ý bỏ (ADR-1003)
+- từ chối hẳn thì ghi log mã lỗi rồi xóa, lỗi tạm thời thì giữ, có test cho từng nhánh
 - lỗi kết nối báo qua `NetworkFailureReporter`, lỗi máy chủ đưa vào `UiState` kèm thử lại
 - không ghi log mã phiên, thân lời gọi hay thân câu trả lời
 - file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2
@@ -356,6 +359,8 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - chỉ xin `RECORD_AUDIO` sau khi người học chạm nút ghi và đồng ý ở màn giải thích
 - khai báo micro là phần cứng không bắt buộc
 - từ chối quyền hay không có micro thì bài vẫn học tới hết, có test cho trường hợp này
+- hết lượt chấm thì vẫn ghi âm để tự so, bản ghi không gửi đi, ghi `self_checked` chứ không ghi `skipped`, có test
+- không ghi âm khi app ở nền, app vào nền hay mất quyền giữa chừng thì dừng ghi và xóa file dở, có test
 - file ghi âm chỉ nằm trong thư mục cache riêng của app
 - xóa file khi rời câu, thoát bài, ghi lại, và xóa file sót khi mở app, mỗi trường hợp có test
 - không ghi log đường dẫn file, nội dung âm thanh, chữ nghe được hay điểm từng âm
@@ -367,20 +372,32 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 
 - không chặn bài học HSK 1 bằng đăng nhập
 - đăng nhập Google chỉ qua Credential Manager và chỉ khi người dùng bấm nút
-- không lưu và không ghi log ID token, mã phiên, email hay tên
-- gửi hết kết quả còn chờ trước khi gộp, gộp lỗi thì giữ nguyên trạng thái khách, có test cho cả hai
-- đăng xuất phải xóa dữ liệu của người đó trên máy và gọi `clearCredentialState()`
-- màn xóa tài khoản luôn nói gói trên Google Play phải hủy riêng
-- không đặt mã người dùng cho Firebase Analytics, Crashlytics hay AppsFlyer
+- không lưu ID token
+- mã phiên, mã làm mới, khóa của lời gọi tạo khách, tên và email chỉ lưu ở `:core:api`, trong DataStore riêng ở `noBackupFilesDir`
+- không ghi log ID token, mã phiên, mã làm mới, khóa tạo khách, email hay tên
+- manifest của `:app` tự khai báo luật sao lưu loại mọi dữ liệu, có test trên manifest gộp
+- khóa chống trùng của lời gọi tạo khách là ngẫu nhiên, lưu trước khi gọi, có test gọi lại sau khi mất mạng
+- mất hẳn phiên thì báo người dùng và giữ hàng chờ, không lặng lẽ tạo khách mới, có test
+- gửi hàng chờ trước khi gộp, chỉ lỗi tạm thời mới hoãn gộp, gộp lỗi thì giữ nguyên trạng thái khách, có test cho từng nhánh
+- đăng xuất mà còn kết quả chưa gửi được thì báo và hỏi lại, kết quả bị từ chối hẳn không chặn đăng xuất, có test cho cả hai
+- đăng xuất phải xóa phiên và dữ liệu của người đó trên máy và gọi `clearCredentialState()`
+- xóa tài khoản chỉ dọn máy sau khi backend báo xong, dọn đủ hàng chờ, phiên, dữ liệu, bản ghi âm, lịch nhắc và trạng thái đăng nhập, có test
+- màn xóa tài khoản luôn nói gói trên Google Play phải hủy riêng và phần còn lại của gói không dùng được nữa
+- mã client OAuth của production không viết vào repo, build staging không có mã vẫn phải qua
+- giả định "app không có tài khoản" của ADR-0027 không áp dụng ở app này, nhưng vẫn không đặt mã người dùng cho Firebase Analytics hay Crashlytics
 - không thêm cách đăng nhập khác ngoài spec đã duyệt
 
-### [ADR-1004](adr/1004-thanh-toan-google-play.md): Bán gói tháng qua Google Play Billing; backend xác minh, acknowledge và quyết quyền dùng
+### [ADR-1004](adr/1004-thanh-toan-google-play.md): Bán gói tháng qua Google Play Billing, đăng nhập Google rồi mới mua; backend xác minh, acknowledge và quyết quyền dùng
 
 - chỉ gọi Play Billing trong `:core:billing`
+- khách xem được màn gói nhưng phải đăng nhập Google rồi mới mở màn mua hay khôi phục, hủy đăng nhập thì không mua, có test
+- màn mua luôn kèm `obfuscatedAccountId` do backend cấp
 - app không bao giờ tự mở quyền từ kết quả của Play, quyền chỉ theo backend
 - app không acknowledge giao dịch
 - giao dịch `PENDING` không mở quyền và không gửi để acknowledge
-- gửi lại token chưa acknowledge mỗi lần app vào foreground, có test
+- gửi lại token chưa acknowledge mỗi lần app vào foreground dù đang là ai, gửi được không có nghĩa là phiên đó có quyền, có test
+- gói gắn với tài khoản khác thì báo đăng nhập đúng tài khoản đã mua kèm lối liên hệ hỗ trợ, không tự chuyển, có test
+- gói của tài khoản đã xóa chỉ gắn lại khi người dùng đã đăng nhập bấm Khôi phục
 - không mời mua lần nữa khi có giao dịch đang chờ hay chưa xác minh
 - giá luôn lấy từ Google Play, không viết cứng trong code hay chuỗi
 - màn gói luôn nói giá, chu kỳ, tự gia hạn và cách hủy
@@ -393,19 +410,24 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - chỉ gọi hộp thoại `POST_NOTIFICATIONS` sau khi người học bấm đồng ý ở lời mời của app hay bật trong Cài đặt
 - từ chối thì không tự mời lại
 - không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`
-- tối đa một thông báo nhắc mỗi ngày, hôm đó đã học thì không nhắc, có test với đồng hồ giả
-- chữ thông báo không trách móc, không dọa mất chuỗi ngày
+- tối đa một thông báo nhắc mỗi ngày, hôm đó đã học trên máy này thì không nhắc, có test với đồng hồ giả
+- mốc "hôm nay đã học" không dùng vào việc khác
+- chữ thông báo đúng nguyên văn đã duyệt trong spec, không trách móc, không dọa mất chuỗi ngày
 - không thêm thông báo đẩy hay loại thông báo khác ngoài spec đã duyệt
 
-### [ADR-1006](adr/1006-ban-1-khong-quang-cao.md): Bản 1 giữ module `:core:ads` trong build nhưng không khởi động SDK quảng cáo, UMP và AppsFlyer
+### [ADR-1006](adr/1006-ban-1-khong-quang-cao.md): Bản 1 giữ module `:core:ads` trong build nhưng không khởi động SDK quảng cáo và UMP, không có AppsFlyer
 
-- không gọi `ads.start`, `ads.gatherConsent` hay hiện hộp thoại UMP ở bản 1, có test kiểm vỏ app không gọi
+- ở bản 1, quy tắc khởi động SDK và hỏi đồng ý của ADR-0045 và phần khởi động AppsFlyer của ADR-0027 không áp dụng, mọi quy tắc khác của hai ADR còn nguyên
+- vỏ app không gọi `ads.start`, `ads.gatherConsent` và không hiện hộp thoại UMP, có test kiểm `app/src/main`
+- ngoại lệ duy nhất là ad gallery ở staging, chỉ khi người mở nó, giữ nguyên code của dự án mẫu
+- không đặt `PrivacyOptionsButton` ở màn nào của app
 - không thêm vị trí quảng cáo
 - `AdFreeStatus` của app luôn bật
 - không sửa `:core:ads` và `build-logic/`
-- manifest gộp không có bốn quyền mã quảng cáo và không có provider của SDK quảng cáo, `MergedManifestTest` kiểm điều này
+- manifest gộp không có bốn quyền mã quảng cáo và chỉ có các provider trong danh sách ở mục 3 của ADR-1006, `MergedManifestTest` kiểm cả hai
 - không thêm thư viện `com.appsflyer` khi chưa có ADR mới
 - tín hiệu quảng cáo của Firebase Analytics mặc định tắt
+- không tự mở phát hành ở EU/EEA, Anh, Thụy Sĩ khi chưa có phần xin đồng ý
 - màn hình mới không chừa chỗ cho quảng cáo
 - sau mỗi đợt đồng bộ từ dự án mẫu, kiểm lại các điều trên
 
@@ -416,5 +438,6 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - sửa nét thì tạo phiên bản mới, ghi chú trong file và công bố theo cùng giấy phép
 - luôn giữ `ARPHICPL.TXT` nguyên văn và giấy phép OFL trong màn giấy phép
 - chữ Hán dùng kiểu chữ Hán của `:core:designsystem`, khai báo ngôn ngữ `zh-Hans`, không viết tên phông trong feature
-- không để hệ thống tự làm đậm chữ Hán
+- phông chữ Hán có đúng hai độ đậm 700 và 900, mọi kiểu chữ Hán trỏ tới độ đậm có trong phông, không để hệ thống tự làm đậm, có test kiểm mọi kiểu
+- pinyin và tiếng Việt dùng phông Latin của app, không dùng phông chữ Hán
 - thêm độ đậm hay phông khác phải nêu dung lượng trong plan

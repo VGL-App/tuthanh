@@ -32,7 +32,7 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
       ],
       "meaning": "xin chào",
       "sinoVietnamese": { "reading": "nhĩ hảo", "note": "Tiếng Việt không dùng từ này để chào.", "sameMeaning": false },
-      "audio": "audio/w_nihao.a1b2c3.mp3",
+      "audio": "audio/w_nihao.a1b2c3d4.mp3",
       "hskLevel": 1
     }
   ],
@@ -45,7 +45,7 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
       "type": "choose_meaning",
       "wordIds": ["w_nihao"],
       "skill": "listening",
-      "prompt": { "audio": "audio/w_nihao.a1b2c3.mp3", "hanzi": "你好" },
+      "prompt": { "audio": "audio/w_nihao.a1b2c3d4.mp3", "hanzi": "你好" },
       "payload": {
         "options": [
           { "id": "a", "text": "xin chào" },
@@ -68,7 +68,7 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
 - `prompt.audio` dùng được cho mọi dạng bài, ví dụ nghe rồi xếp câu hay điền chỗ trống.
 - `sinoVietnamese.sameMeaning = false` để cảnh báo từ Hán Việt khác nghĩa.
 - `pinyin` là âm gốc của chữ. Biến điệu (nǐ hǎo đọc thành ní hǎo) do phần chấm phát âm xử lý, xem `expectedTone` ở mục 4.
-- Đường dẫn file có mã băm; nội dung đổi thì đường dẫn đổi.
+- Đường dẫn file có mã băm ít nhất 8 ký tự hex viết thường (0-9, a-f); nội dung đổi thì đường dẫn đổi. Sai dạng này thì app bỏ qua câu dùng file đó.
 
 ## 3. Các dạng bài của bản 1
 
@@ -185,7 +185,8 @@ Khi hết lượt trong ngày:
 
 - `outcome`: `correct`, `wrong`, `skipped`, `self_checked`. `self_checked` là câu nói người học tự so giọng vì hết lượt chấm: không có điểm nói, không tính là `skipped`. Thêm `hintUsed` (có hay không) và `selfOverride` (người học tự sửa điểm khi ôn). Câu nói bị bỏ qua là `skipped`, tính riêng với điểm bài.
 - `attemptId` do app tạo. Gửi lại cùng mã thì máy chủ không ghi thêm lần nữa.
-- Máy chủ trả trạng thái mở khóa mới, chuỗi ngày và số từ đến hạn ôn.
+- Máy chủ trả trạng thái của từng `attemptId`: `recorded` (đã ghi), `duplicate` (đã có) hoặc `rejected` (từ chối hẳn, kèm mã lỗi). App xóa kết quả khỏi hàng chờ theo trạng thái này.
+- Máy chủ trả thêm trạng thái mở khóa mới, chuỗi ngày và số từ đến hạn ôn.
 
 ## 6. Các API app cần cho bản 1
 

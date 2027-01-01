@@ -19,7 +19,7 @@ Bản 1 có nhắc học mỗi ngày. Đề xuất đã chốt: lời mời ch�
 
 **1. Mời.** Học xong bài đầu, app hiện lời mời của mình, có chọn giờ. Người học bấm đồng ý thì mới gọi hộp thoại hệ thống (Android 13 trở lên). Từ chối thì không mời lại; vẫn bật được trong Cài đặt. Quyền đã bị tắt hẳn thì Cài đặt có nút mở phần thông báo của hệ thống.
 
-**2. Nội dung.** Một thông báo mỗi ngày, một kênh riêng. Hôm đó đã học thì không nhắc. Không dùng chữ trách móc hay dọa mất chuỗi ngày. Chạm vào thì mở app.
+**2. Nội dung.** Một thông báo mỗi ngày, một kênh riêng. Hôm đó đã học trên máy này thì không nhắc, theo mốc "hôm nay đã học" lưu ở máy. Chữ lấy từ danh sách đã duyệt trong spec, không trách móc hay dọa mất chuỗi ngày. Chạm vào thì mở app. Xóa tài khoản thì hủy lịch nhắc (ADR-1003).
 
 **3. Đặt lịch.** Dùng WorkManager, mỗi lần đặt một việc cho lần nhắc kế tiếp, chạy xong thì đặt lần sau. Giờ nhắc theo giờ của máy và có thể trễ; app ghi "khoảng 20:00", không hứa đúng phút. Mỗi lần mở app, hay đổi giờ nhắc, thì tính lại lịch, nhờ vậy đổi múi giờ cũng đúng. Không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`.
 
@@ -41,5 +41,5 @@ WorkManager đã có trong app qua thư viện khác, ở bản cũ. Plan khai b
 ## Hệ quả
 
 - **Tích cực:** chỉ thêm một quyền phải hỏi, hỏi đúng lúc người học đã thấy ích lợi.
-- **Phải chấp nhận:** một số hãng máy chặn việc chạy nền nên có ngày không nhắc; chưa thử trên máy thật.
-- **Việc AI phải tuân thủ:** chỉ mời bật nhắc sau khi học xong bài đầu, không mời lúc mở app; chỉ gọi hộp thoại `POST_NOTIFICATIONS` sau khi người học bấm đồng ý ở lời mời của app hay bật trong Cài đặt; từ chối thì không tự mời lại; không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`; tối đa một thông báo nhắc mỗi ngày, hôm đó đã học thì không nhắc, có test với đồng hồ giả; chữ thông báo không trách móc, không dọa mất chuỗi ngày; không thêm thông báo đẩy hay loại thông báo khác ngoài spec đã duyệt.
+- **Phải chấp nhận:** một số hãng máy chặn việc chạy nền nên có ngày không nhắc; học trên máy khác thì máy này vẫn nhắc, vì nhắc học không hỏi máy chủ; chưa thử trên máy thật; khai báo WorkManager và thêm quyền là plan rủi ro cao.
+- **Việc AI phải tuân thủ:** chỉ mời bật nhắc sau khi học xong bài đầu, không mời lúc mở app; chỉ gọi hộp thoại `POST_NOTIFICATIONS` sau khi người học bấm đồng ý ở lời mời của app hay bật trong Cài đặt; từ chối thì không tự mời lại; không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`; tối đa một thông báo nhắc mỗi ngày, hôm đó đã học trên máy này thì không nhắc, có test với đồng hồ giả; mốc "hôm nay đã học" không dùng vào việc khác; chữ thông báo đúng nguyên văn đã duyệt trong spec, không trách móc, không dọa mất chuỗi ngày; không thêm thông báo đẩy hay loại thông báo khác ngoài spec đã duyệt.
