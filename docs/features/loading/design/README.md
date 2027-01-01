@@ -21,6 +21,8 @@ Phiên tự chạy chỉ đọc thư mục này, không mở được Figma.
 
 ## 1. Các màn hình và trạng thái
 
+Thiết kế này là bản của dự án mẫu (màu xanh lục, phông Inter). Từ ngày 2027-01-01 app dùng thương hiệu Bốn thanh (màu, phông Onest, dấu logo, khẩu hiệu), nên mã màu ở mục 3 và ảnh trong `screens/` không còn là giá trị của app, và ảnh so sánh trong `review/` lệch nhiều hơn; độ lệch đó do thương hiệu, không phải lỗi bố cục. Tên vai trò màu và kiểu chữ ở mục 3 vẫn đúng; riêng nền màn hình là `background`, không phải `surface`: ở dự án mẫu hai vai trò này cùng một màu, ở Bốn thanh chúng khác nhau và `surface` chỉ dành cho thẻ, sheet, hộp thoại. Vẽ lại thiết kế theo Bốn thanh là việc riêng.
+
 | Màn hình (composable) | Trạng thái | Ảnh trong `screens/`, số liệu trong `context/` | Kịch bản |
 | --- | --- | --- | --- |
 | `LoadingScreen` | Đang tải, 68% | `LoadingScreen_progress_light` | KB-1 |
@@ -33,7 +35,7 @@ Phiên tự chạy chỉ đọc thư mục này, không mở được Figma.
 | Màn hình, trạng thái | Vị trí | Chữ | Chữ tiếng Anh (`values/`) | Kiểu chữ |
 | --- | --- | --- | --- | --- |
 | Mọi trạng thái | Tên app | Tên của app đang chạy (`app_name`). Thiết kế và screenshot test dùng chữ mẫu "Todo App" | như cột Chữ | `headlineLarge` |
-| Mọi trạng thái | Khẩu hiệu | Mọi việc vào đúng nhịp. | Everything in rhythm. | `bodyMedium` |
+| Mọi trạng thái | Khẩu hiệu | Học tiếng Trung, rõ từng thanh | Learn Chinese, tone by tone | `bodyMedium` |
 | Đang tải | Nhãn tiến trình | Đang tải dữ liệu | Loading data | `labelLarge` |
 | Mọi trạng thái | Phần trăm | 68% (theo tiến độ, `%1$d%%`) | như cột Chữ | `bodyMedium` |
 | Đang tải | Dòng hướng dẫn | Đang chuẩn bị không gian của bạn… | Preparing your space… | `bodySmall` |
@@ -55,7 +57,7 @@ Thiết kế dùng màu, phông và cỡ chữ chưa có trong hệ thống thi�
 
 | Mã màu sáng | Mã màu tối | Vai trò | Dùng cho |
 | --- | --- | --- | --- |
-| #F7FAF8 | #101F1D | `background`, `surface` | Nền màn hình |
+| #F7FAF8 | #101F1D | `background` | Nền màn hình |
 | #17352F | #EFF8F4 | `onSurface` | Tên app, tiêu đề lỗi |
 | #6D8079 | #96ADA5 | `onSurfaceVariant` | Khẩu hiệu, nhãn đang tải, dòng hướng dẫn, lời hướng dẫn khi lỗi, chân trang, biểu tượng khóa |
 | #147D68 | #84DCC1 | `primary` | Nền logo, phần đã chạy của thanh tiến trình, phần trăm khi đang tải, nền nút |

@@ -755,7 +755,8 @@ class AdGalleryScreenTest {
         val card = bounds(PreviewAdTags.STEP_CARD)
         val media = composeRule.onNodeWithTag(CARD_MEDIA_TAG, useUnmergedTree = true).getBoundsInRoot()
         assertEquals("frame $frame as high as the card $card", card.height.value, frame.height.value, 0.5f)
-        assertEquals("card height at font scale 2.0", 270f, card.height.value, 0.5f)
+        // 270 dp with the type scale of the template; the lines of titleSmall, bodySmall and labelLarge are taller here.
+        assertEquals("card height at font scale 2.0", 285f, card.height.value, 0.5f)
         assertTrue("media of the card is ${media.height} high", media.height.value >= 120f - 0.5f)
         val onStep1 = bounds(AdGalleryTestTags.FLOW_NEXT)
         click(AdGalleryTestTags.FLOW_NEXT)
@@ -810,7 +811,8 @@ class AdGalleryScreenTest {
         assertFalse("no card frame on the full page", exists(AdGalleryTestTags.FLOW_CARD_FRAME))
         val cta = unmergedTextBounds(previewAdAssets.callToAction!!)
         assertInside("CTA text", cta, page)
-        assertEquals("CTA text height: $cta", 20f, cta.height.value, 0.5f)
+        // One whole line of labelLarge.
+        assertEquals("CTA text height: $cta", 24f, cta.height.value, 0.5f)
     }
 
     private fun assertFullPageShowsCta() {

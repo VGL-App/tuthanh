@@ -1,16 +1,21 @@
 package com.vglstudio.tuthanh.feature.sample
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +28,7 @@ import com.vglstudio.tuthanh.core.ads.BottomAdBarDefaults
 import com.vglstudio.tuthanh.core.ads.BottomAdBarLayout
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -80,6 +86,40 @@ class SampleScreenTest {
             AppTheme { SampleScreen(uiState = SampleUiState.Disabled, onIncrement = {}) }
         }
         composeRule.onNodeWithText(string(R.string.sample_disabled)).assertIsDisplayed()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun whenLight_thenScreenIsPaintedWithBackground() = assertScreenIsPaintedWithBackground(darkTheme = false)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun whenDark_thenScreenIsPaintedWithBackground() = assertScreenIsPaintedWithBackground(darkTheme = true)
+
+    /** The design paints screens with `background`; `surface` is for cards, sheets and dialogs. */
+    private fun assertScreenIsPaintedWithBackground(darkTheme: Boolean) {
+        var background = Color.Unspecified
+        var surface = Color.Unspecified
+        composeRule.setContent {
+            AppTheme(darkTheme = darkTheme) {
+                background = MaterialTheme.colorScheme.background
+                surface = MaterialTheme.colorScheme.surface
+                SampleScreen(uiState = SampleUiState.Ready(count = 3), onIncrement = {}, bottomBar = fakeBar())
+            }
+        }
+        composeRule.waitForIdle()
+        assertNotEquals("the two roles must differ for this test to tell them apart", background, surface)
+
+        val view = (composeRule as AndroidComposeTestRule<*, *>).activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val screen = composeRule.onNodeWithTag(SampleTestTags.SCREEN).fetchSemanticsNode().boundsInWindow
+        // Inside the padding of the content, so nothing is drawn over the screen colour there.
+        val inset = with(composeRule.density) { 8.dp.toPx() }
+        val painted = Color(bitmap.getPixel((screen.left + inset).toInt(), (screen.top + inset).toInt()))
+        assertEquals(background, painted)
     }
 
     /**

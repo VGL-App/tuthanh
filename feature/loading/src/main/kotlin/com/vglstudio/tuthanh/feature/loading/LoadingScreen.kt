@@ -92,7 +92,10 @@ internal fun LoadingScreen(
         LoadingUiState.Finished -> 1f
     }
     val failed = uiState is LoadingUiState.Failed
-    Surface(modifier = modifier.fillMaxSize().testTag(LoadingTestTags.SCREEN)) {
+    Surface(
+        modifier = modifier.fillMaxSize().testTag(LoadingTestTags.SCREEN),
+        color = MaterialTheme.colorScheme.background,
+    ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val screenHeight = maxHeight
             // Does not depend on the state, so the logo stays in place when the error block appears.

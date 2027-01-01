@@ -12,10 +12,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vglstudio.tuthanh.core.designsystem.catalog.AppColorCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.BrandCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.CATALOG_CONTENT_TAG
 import com.vglstudio.tuthanh.core.designsystem.catalog.CatalogPage
 import com.vglstudio.tuthanh.core.designsystem.catalog.ColorCatalog
+import com.vglstudio.tuthanh.core.designsystem.catalog.PinyinAndHanziCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.SpacingAndComponentCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.TypographyCatalog
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
@@ -70,7 +72,13 @@ class CatalogPageLayoutTest {
     fun colorCatalog_fitsFrame() = assertFitsFrame { ColorCatalog() }
 
     @Test
+    fun appColorCatalog_fitsFrame() = assertFitsFrame { AppColorCatalog() }
+
+    @Test
     fun typographyCatalog_fitsFrame() = assertFitsFrame { TypographyCatalog() }
+
+    @Test
+    fun pinyinAndHanziCatalog_fitsFrame() = assertFitsFrame { PinyinAndHanziCatalog() }
 
     @Test
     fun spacingAndComponentCatalog_fitsFrame() = assertFitsFrame { SpacingAndComponentCatalog() }

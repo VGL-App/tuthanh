@@ -19,6 +19,8 @@ Quy trình: docs/ops/design-workflow.md. Quyết định: ADR-0020, ADR-0024.
 
 ## 1. Các màn hình và trạng thái
 
+Thiết kế này là bản của dự án mẫu (màu xanh lục, phông Inter). Từ ngày 2027-01-01 app dùng thương hiệu Bốn thanh (màu, phông Onest), nên ảnh so sánh trong `review/` lệch nhiều hơn; độ lệch đó do thương hiệu, không phải lỗi bố cục. Chữ của nút theo `labelLarge` đậm 700. Vẽ lại thiết kế theo Bốn thanh là việc riêng.
+
 | Màn hình (composable) | Trạng thái | Ảnh trong `screens/`, số liệu trong `context/` | Kịch bản |
 | --- | --- | --- | --- |
 | `NetworkLostScreen` (popup đè lên màn hình mẫu) | Mất mạng | `NetworkLostScreen_default_light` | KB-1, KB-2 |

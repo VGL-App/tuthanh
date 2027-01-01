@@ -20,6 +20,8 @@ docs/design-system/tokens.json.
 
 ## 1. Các màn hình và trạng thái
 
+Thiết kế này là bản của dự án mẫu (màu xanh lục, phông Inter). Từ ngày 2027-01-01 app dùng thương hiệu Bốn thanh (màu, phông Onest), nên mã màu trong `context/` và ảnh trong `screens/` không còn là giá trị của app, và ảnh so sánh trong `review/` lệch nhiều hơn; độ lệch đó do thương hiệu, không phải lỗi bố cục. Nền màn hình là `background`. Vẽ lại thiết kế theo Bốn thanh là việc riêng.
+
 | Màn hình (composable) | Trạng thái | Ảnh trong `screens/`, số liệu trong `context/` | Kịch bản | Ticket |
 | --- | --- | --- | --- | --- |
 | `SampleScreen` | Sẵn sàng, native small ở đáy | `SampleScreen_ready_light` | KB-1 | T-010 |

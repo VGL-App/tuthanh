@@ -58,7 +58,11 @@ fun SampleScreen(
     },
 ) {
     val scrollState = rememberScrollState()
-    Surface(modifier = modifier.fillMaxSize().testTag(SampleTestTags.SCREEN)) {
+    // A screen takes `background`; `surface`, the default of Surface, is for cards, sheets and dialogs.
+    Surface(
+        modifier = modifier.fillMaxSize().testTag(SampleTestTags.SCREEN),
+        color = MaterialTheme.colorScheme.background,
+    ) {
         val content: @Composable (PaddingValues) -> Unit = { padding ->
             Column(
                 modifier = Modifier

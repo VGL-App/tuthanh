@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Lines of brand_mark.xml in :core:designsystem, inside the 66 dp safe zone of an adaptive icon. Each line has the
+    tone1OnFocus to tone4OnFocus color of the light theme, as on the design, so the lines read as four separate tones.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.86"
+        android:scaleY="0.86"
+        android:translateX="29.92"
+        android:translateY="31.64">
+        <path
+            android:pathData="M4 6H23"
+            android:strokeColor="#FF8BE4FF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.5" />
+        <path
+            android:pathData="M33 19L52 6"
+            android:strokeColor="#FFFFD27A"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.5" />
+        <path
+            android:pathData="M4 33C8 51 17 51 23 31"
+            android:strokeColor="#FFD9CEFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.5" />
+        <path
+            android:pathData="M33 33L52 46"
+            android:strokeColor="#FFFFC6E6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.5" />
+    </group>
+</vector>

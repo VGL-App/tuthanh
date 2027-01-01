@@ -5,11 +5,17 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import com.vglstudio.tuthanh.core.designsystem.theme.AppColors
+import com.vglstudio.tuthanh.core.designsystem.theme.AppTextStyleSet
+import com.vglstudio.tuthanh.core.designsystem.theme.AppTextStyles
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTypography
+import com.vglstudio.tuthanh.core.designsystem.theme.DarkAppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.DarkColors
+import com.vglstudio.tuthanh.core.designsystem.theme.LightAppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.LightColors
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import java.io.File
+import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -51,28 +57,58 @@ class DesignTokensTest {
             colorRoles(LightColors).map { it.first }.sorted(),
         )
     }
+
+    @Test
+    fun appColorRoles_listEveryFieldOfAppColors() {
+        assertEquals(
+            "tokens.json must list every color of AppColors: add the new one to appColorRoles.",
+            fieldNames(AppColors::class.java),
+            appColorRoles(LightAppColors).map { it.first }.sorted(),
+        )
+    }
+
+    @Test
+    fun appTextStyles_listEveryFieldOfAppTextStyleSet() {
+        assertEquals(
+            "tokens.json must list every style of AppTextStyleSet: add the new one to pinyinStyles or hanziStyles.",
+            fieldNames(AppTextStyleSet::class.java),
+            (pinyinStyles(AppTextStyles) + hanziStyles(AppTextStyles)).map { it.first }.sorted(),
+        )
+    }
+
+    private fun fieldNames(type: Class<*>): List<String> = type.declaredFields
+        .filter { !Modifier.isStatic(it.modifiers) }
+        .map { it.name }
+        .sorted()
 }
 
 internal fun tokensJson(): String = buildString {
     appendLine("{")
-    appendLine("  \"fontFamily\": \"Inter\",")
+    appendLine("  \"fontFamily\": \"Onest\",")
     appendLine("  \"color\": {")
-    appendLine("    \"light\": ${colors(LightColors)},")
-    appendLine("    \"dark\": ${colors(DarkColors)}")
+    appendLine("    \"light\": ${colors(LightColors, LightAppColors)},")
+    appendLine("    \"dark\": ${colors(DarkColors, DarkAppColors)}")
     appendLine("  },")
-    val styles = typographyStyles(AppTypography)
-    appendLine("  \"typography\": {")
-    styles.forEachIndexed { index, (name, style) ->
-        val comma = if (index < styles.lastIndex) "," else ""
-        appendLine("    \"$name\": ${textStyle(style)}$comma")
-    }
-    appendLine("  },")
+    appendStyles("typography", typographyStyles(AppTypography))
+    appendStyles("typographyPinyin", pinyinStyles(AppTextStyles))
+    appendStyles("typographyHanzi", hanziStyles(AppTextStyles))
     val spacing = Spacing.scale.joinToString(", ") { (name, dp) -> "\"$name\": ${dp.value.toInt()}" }
     appendLine("  \"spacingDp\": {$spacing}")
     appendLine("}")
 }
 
-private fun colors(scheme: ColorScheme): String = colorRoles(scheme)
+private fun StringBuilder.appendStyles(section: String, styles: List<Pair<String, TextStyle>>) {
+    appendLine("  \"$section\": {")
+    styles.forEachIndexed { index, (name, style) ->
+        val comma = if (index < styles.lastIndex) "," else ""
+        appendLine("    \"$name\": ${textStyle(style)}$comma")
+    }
+    appendLine("  },")
+}
+
+// Material 3 roles first, then the app colors without a role, in one table: scripts/figma-export.py names a color of a
+// design from it.
+private fun colors(scheme: ColorScheme, app: AppColors): String = (colorRoles(scheme) + appColorRoles(app))
     .joinToString(prefix = "{", postfix = "}", separator = ", ") { (name, color) -> "\"$name\": \"${hex(color)}\"" }
 
 internal fun colorRoles(scheme: ColorScheme): List<Pair<String, Color>> = listOf(
@@ -113,9 +149,57 @@ internal fun colorRoles(scheme: ColorScheme): List<Pair<String, Color>> = listOf
     "surfaceContainerHighest" to scheme.surfaceContainerHighest,
 )
 
+internal fun appColorRoles(app: AppColors): List<Pair<String, Color>> = listOf(
+    "success" to app.success,
+    "onSuccess" to app.onSuccess,
+    "successContainer" to app.successContainer,
+    "onSuccessContainer" to app.onSuccessContainer,
+    "focus" to app.focus,
+    "onFocus" to app.onFocus,
+    "onFocusVariant" to app.onFocusVariant,
+    "focusAction" to app.focusAction,
+    "onFocusAction" to app.onFocusAction,
+    "tone1" to app.tone1,
+    "tone2" to app.tone2,
+    "tone3" to app.tone3,
+    "tone4" to app.tone4,
+    "tone5" to app.tone5,
+    "tone1Line" to app.tone1Line,
+    "tone2Line" to app.tone2Line,
+    "tone3Line" to app.tone3Line,
+    "tone4Line" to app.tone4Line,
+    "tone5Line" to app.tone5Line,
+    "tone1Container" to app.tone1Container,
+    "tone2Container" to app.tone2Container,
+    "tone3Container" to app.tone3Container,
+    "tone4Container" to app.tone4Container,
+    "tone5Container" to app.tone5Container,
+    "onToneContainer" to app.onToneContainer,
+    "tone1OnFocus" to app.tone1OnFocus,
+    "tone2OnFocus" to app.tone2OnFocus,
+    "tone3OnFocus" to app.tone3OnFocus,
+    "tone4OnFocus" to app.tone4OnFocus,
+    "tone5OnFocus" to app.tone5OnFocus,
+)
+
 private fun hex(color: Color): String = "#%06X".format(color.toArgb() and 0xFFFFFF)
 
-private fun typographyStyles(type: Typography): List<Pair<String, TextStyle>> = listOf(
+internal fun pinyinStyles(styles: AppTextStyleSet): List<Pair<String, TextStyle>> = listOf(
+    "pinyinLarge" to styles.pinyinLarge,
+    "pinyinMedium" to styles.pinyinMedium,
+    "pinyinSmall" to styles.pinyinSmall,
+)
+
+internal fun hanziStyles(styles: AppTextStyleSet): List<Pair<String, TextStyle>> = listOf(
+    "hanziDisplay" to styles.hanziDisplay,
+    "hanziDisplayCompact" to styles.hanziDisplayCompact,
+    "hanziLarge" to styles.hanziLarge,
+    "hanziMedium" to styles.hanziMedium,
+    "hanziSmall" to styles.hanziSmall,
+    "hanziInline" to styles.hanziInline,
+)
+
+internal fun typographyStyles(type: Typography): List<Pair<String, TextStyle>> = listOf(
     "displayLarge" to type.displayLarge,
     "displayMedium" to type.displayMedium,
     "displaySmall" to type.displaySmall,
