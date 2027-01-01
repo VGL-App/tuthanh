@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.theme.AppColors
@@ -16,6 +18,10 @@ import com.vglstudio.tuthanh.core.designsystem.theme.DarkColors
 import com.vglstudio.tuthanh.core.designsystem.theme.LightAppColors
 import com.vglstudio.tuthanh.core.designsystem.theme.LightColors
 import com.vglstudio.tuthanh.core.designsystem.theme.OnestFamily
+import com.vglstudio.tuthanh.core.designsystem.theme.Radius
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
+import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
+import com.vglstudio.tuthanh.core.designsystem.theme.StrokeWidth
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,9 +30,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The theme has exactly the colours and text styles of the "Bốn thanh" design (ADR-0008). `brand-tokens.json` in the
- * test resources is a copy of the token file of the design; when the design changes, copy the new file first, then
- * change the theme. The other values of the file (spacing, radius, stroke, size) are not checked here.
+ * The theme has exactly the colours, text styles, spacing, radii, strokes and sizes of the "Bốn thanh" design
+ * (ADR-0008). `brand-tokens.json` in the test resources is a copy of the token file of the design; when the design
+ * changes, copy the new file first, then change the theme.
  */
 @RunWith(AndroidJUnit4::class)
 class BrandTokensTest {
@@ -58,6 +64,18 @@ class BrandTokensTest {
             assertEquals(name, OnestFamily, style.fontFamily)
         }
     }
+
+    @Test
+    fun spacing_matchesTheDesign() = assertDimens("spacingDp", 9, Spacing.scale)
+
+    @Test
+    fun radius_matchesTheDesign() = assertDimens("radiusDp", 5, Radius.all)
+
+    @Test
+    fun stroke_matchesTheDesign() = assertDimens("strokeDp", 3, StrokeWidth.all)
+
+    @Test
+    fun size_matchesTheDesign() = assertDimens("sizeDp", 38, Sizes.all, skipped = DEVICE_FRAME_SIZES)
 
     @Test
     fun appTheme_givesTheAppColorsOfTheLightTheme() = assertEquals(LightAppColors, colorsIn(darkTheme = false))
@@ -117,6 +135,20 @@ class BrandTokensTest {
         }
     }
 
+    private fun assertDimens(
+        section: String,
+        count: Int,
+        values: List<Pair<String, Dp>>,
+        skipped: Set<String> = emptySet(),
+    ) {
+        val tokens = design.getJSONObject(section)
+        assertTrue("$section has every skipped name", skipped.all { tokens.has(it) })
+        val expected = (tokens.keys().asSequence().toSet() - skipped).associateWith { tokens.getInt(it).dp }
+        assertEquals("$section names", expected.keys.sorted(), values.map { it.first }.sorted())
+        assertEquals("$section count", count, values.size)
+        assertEquals("$section values", expected, values.toMap())
+    }
+
     private fun assertStyles(section: String, styles: List<Pair<String, TextStyle>>) {
         val expected = design.getJSONObject(section)
         assertEquals(section, expected.keys().asSequence().toSet(), styles.map { it.first }.toSet())
@@ -151,5 +183,21 @@ class BrandTokensTest {
         composeRule.setContent { AppTheme(darkTheme = darkTheme) { captured = AppTheme.colors } }
         composeRule.waitForIdle()
         return checkNotNull(captured)
+    }
+
+    private companion object {
+        /** Sizes of the phone drawn around each screen of the design, not of the app. */
+        val DEVICE_FRAME_SIZES = setOf(
+            "frameWidth",
+            "frameHeight",
+            "frameWidthCompact",
+            "frameHeightCompact",
+            "statusBar",
+            "gestureBar",
+            "gestureWidth",
+            "gestureInset",
+            "batteryWidth",
+            "batteryHeight",
+        )
     }
 }

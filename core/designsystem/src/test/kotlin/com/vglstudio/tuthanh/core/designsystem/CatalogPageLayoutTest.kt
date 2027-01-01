@@ -3,7 +3,6 @@ package com.vglstudio.tuthanh.core.designsystem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -14,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.catalog.AppColorCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.BrandCatalog
-import com.vglstudio.tuthanh.core.designsystem.catalog.CATALOG_CONTENT_TAG
 import com.vglstudio.tuthanh.core.designsystem.catalog.CatalogPage
 import com.vglstudio.tuthanh.core.designsystem.catalog.ColorCatalog
 import com.vglstudio.tuthanh.core.designsystem.catalog.PinyinAndHanziCatalog
@@ -69,34 +67,22 @@ class CatalogPageLayoutTest {
     }
 
     @Test
-    fun colorCatalog_fitsFrame() = assertFitsFrame { ColorCatalog() }
+    fun colorCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { ColorCatalog() }
 
     @Test
-    fun appColorCatalog_fitsFrame() = assertFitsFrame { AppColorCatalog() }
+    fun appColorCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { AppColorCatalog() }
 
     @Test
-    fun typographyCatalog_fitsFrame() = assertFitsFrame { TypographyCatalog() }
+    fun typographyCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { TypographyCatalog() }
 
     @Test
-    fun pinyinAndHanziCatalog_fitsFrame() = assertFitsFrame { PinyinAndHanziCatalog() }
+    fun pinyinAndHanziCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { PinyinAndHanziCatalog() }
 
     @Test
-    fun spacingAndComponentCatalog_fitsFrame() = assertFitsFrame { SpacingAndComponentCatalog() }
+    fun spacingAndComponentCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { SpacingAndComponentCatalog() }
 
     @Test
-    fun brandCatalog_fitsFrame() = assertFitsFrame { BrandCatalog() }
-
-    /** The page content keeps its natural height, so its bottom edge shows whether every row fits the frame. */
-    private fun assertFitsFrame(page: @Composable () -> Unit) {
-        composeRule.setContent { AppTheme { page() } }
-
-        val frame = composeRule.onRoot().getUnclippedBoundsInRoot()
-        val content = composeRule.onNodeWithTag(CATALOG_CONTENT_TAG).getUnclippedBoundsInRoot()
-        assertTrue(
-            "catalog content bottom ${content.bottom} should be inside the frame bottom ${frame.bottom}",
-            content.bottom <= frame.bottom,
-        )
-    }
+    fun brandCatalog_fitsFrame() = composeRule.assertCatalogPageFitsFrame { BrandCatalog() }
 
     private fun rowTag(index: Int) = "tall_row_$index"
 
