@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
 
 private val BarHeight = 8.dp
 
@@ -22,6 +24,7 @@ fun ProgressBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    height: Dp = Sizes.progress,
 ) {
     LinearProgressIndicator(
         progress = progress,

@@ -17,6 +17,7 @@ import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import java.io.File
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -74,6 +75,13 @@ class DesignTokensTest {
             fieldNames(AppTextStyleSet::class.java),
             (pinyinStyles(AppTextStyles) + hanziStyles(AppTextStyles)).map { it.first }.sorted(),
         )
+    }
+
+    /** `#RRGGBBAA`, as in the token file of the design; the other colors of the file are opaque. */
+    @Test
+    fun scrim_keepsItsOpacity() {
+        val json = tokensJson()
+        listOf("#12152B99", "#05070FB3").forEach { assertTrue("$it is not in tokens.json", it in json) }
     }
 
     private fun fieldNames(type: Class<*>): List<String> = type.declaredFields
