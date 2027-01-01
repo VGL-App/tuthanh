@@ -1,16 +1,16 @@
 ---
 ticket: T-001
 title: Khung module và cờ tính năng
-status: draft
+status: approved
 version: 1
 risk_score:
 risk_level: high
 token_estimate: 5M
 blocking_points: [core, build]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -546,7 +546,7 @@ E dưới 2 nhưng plan thêm module, nên vẫn chạy thử.
 | `docs/remote-config-*` | Thêm hai cờ | Không đổi: 11 khóa `is_log_af_*` giữ nguyên | Không | Nếu vẫn xung đột thì sinh lại bằng lệnh ở bước 6, không gộp tay |
 | `app/src/test/` | `ProductionModulesTest.kt`, file mới | Các file khác | Không | Không trùng file |
 
-- **Đề xuất thứ tự chạy:** ba ticket code song song được, merge thứ tự nào cũng được. Nên merge T-001 trước, vì T-003 và T-006 đang chờ nó.
+- **Đề xuất thứ tự chạy:** T-001 code song song được với T-002 và T-007, merge trước hay sau hai task đó đều được. Câu này chỉ nói về T-001; thứ tự giữa T-002 và T-007 theo mục 6 của plan T-007. Nên merge T-001 trước, vì T-003 và T-006 đang chờ nó.
 - **Cho ticket sau:**
   - Phụ thuộc test Robolectric của `:core:api-fake` và `:core:audio` đã khai sẵn ở bước 3. Ticket cần thêm thư viện khác thì chỉ sửa `build.gradle.kts` của module nó sở hữu.
   - `ProductionModulesTest` là lớp chặn duy nhất giữ `:core:api-fake` ngoài production: `checkModuleDependencies` vẫn qua khi module này lọt vào (mục 4.1). Ticket sau không được bỏ hay nới test này, kể cả khối `runtimeModules` cấp dữ liệu cho nó.
@@ -565,8 +565,8 @@ Hai câu đã được trả lời ở lần rà soát:
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 0 chặn, 1 nên sửa (đã sửa); các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa.
 
 ## 10. Nhật ký thực hiện

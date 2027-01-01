@@ -1,16 +1,16 @@
 ---
 ticket: T-002
 title: Vỏ app không quảng cáo
-status: draft
+status: approved
 version: 1
 risk_score:
 risk_level: high
 token_estimate: 15M
 blocking_points: [ads, sdk, data, consent, core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -135,11 +135,12 @@ shot main
 
 **Quay lui.** Revert PR của task là đủ: không có dữ liệu trên máy phải chuyển đổi, không có khóa Remote Config nào đổi. Revert thì hộp thoại đồng ý, SDK quảng cáo và AppsFlyer trở lại, trái ADR-1006, nên chỉ dùng khi app hỏng và chưa sửa được ngay.
 
-Khi gỡ một provider làm app dừng (theo `docs/auto-run.md`, mục 4):
+Khi gỡ một provider làm app dừng:
 
 - Lộ trước merge: dừng task, không merge.
 - Lộ sau merge, nhánh chính đỏ (`main-broken`): revert cả PR theo `docs/auto-run.md`, mục 3, Khi nhánh chính đỏ vì task của phiên, rồi làm tiếp T-007, vì T-007 không phụ thuộc task này.
-- Cả hai trường hợp: chỉ trả provider đó lại sau khi ADR-1006 đã sửa.
+- Lộ ở `device-session` cuối phiên hay trên máy thật, nhánh chính vẫn xanh: theo `docs/auto-run.md`, mục 4, ý 1: không phát staging, soạn phản hồi mức `chan`; phiên không tự revert, người quyết định.
+- Mọi trường hợp: revert cả PR thì được. Không trả riêng provider đó trong PR sửa hay lần làm lại khi ADR-1006 chưa sửa.
 
 ### 3.2. Danh sách file
 
@@ -193,7 +194,7 @@ Không có. Phần chưa chắc về kỹ thuật (gộp manifest, dựng `MainA
 | Vỏ app gọi `ads.start`, `ads.gatherConsent`, `appsFlyer.prepare` | Không gọi (bước 1) | Không có test JVM nào; `AppLaunchTest` chỉ kiểm tới được màn chính | Giữ `AppLaunchTest`; test mới ở mục 4 |
 | `SampleScreen` có nút mở lại hộp thoại đồng ý | Không có nút (bước 1) | Không có: test của `:feature:sample` không có `AdsController` nên nút không vẽ gì | Giữ mọi test và ảnh chuẩn |
 
-Đã chạy thử (mục 4.1): áp code mà chưa sửa test thì đúng năm test ở bảng trên đỏ, không test nào khác của `:app`, `:core:analytics`, `:feature:sample` đỏ; sửa xong thì cả `scripts/check.sh` qua. Khi làm task mà có test khác đỏ thì đó là ngoài plan: dừng, không nới test.
+Đã chạy thử (mục 4.1): áp code mà chưa sửa test thì đúng năm test ở bảng trên đỏ, không test nào khác của `:app`, `:core:analytics`, `:feature:sample` đỏ; sửa xong thì cả `scripts/check.sh` qua. Khi làm task mà có test khác đỏ thì sửa code theo `docs/auto-run.md`, bước 5, không nới test; chỉ dừng khi muốn xanh phải đổi câu khẳng định của test đó.
 
 Giữ nguyên: `noAdRevenueApi`, `hasNoAppsFlyerStorePermissions`, `hasNoAppsFlyerStartupComponent`, `keepsBackupOff`, `keepsVibratePermission`, `containsActivityOfEveryNetwork`, `ProductionPropertiesTest`, `AppsFlyerStagingKeyTest`, `RemoteConfigKeysTest`, `AppsFlyerTrackerTest`. KDoc của `MergedManifestTest` và `AppsFlyerSdkUseTest` sửa cho khớp ADR-1006.
 
@@ -275,14 +276,14 @@ Bằng chứng đỏ trước khi viết code: trên code hiện tại, manifest
 | T-007 (designsystem) | `feature/sample`: plan này sửa `SampleScreen.kt`; T-007 có thể ghi lại ảnh chuẩn của màn mẫu và loading vì đổi `PrimaryButton`, `ProgressBar` | Plan này không ghi lại ảnh nào. T-007 chỉ đổi ảnh, không sửa `SampleScreen.kt`. Nếu T-007 phải sửa `SampleScreen.kt` thì phần sửa ở `ReadyContent`, xa dòng bị xóa |
 | T-020 (khung tab) | `AppNavHost`, `AppLaunchTest`, `app/src/deviceScenarios/` | T-020 làm sau. Khi màn đầu không còn là `sample_screen`, T-020 sửa kịch bản T-002 theo `testTag` mới |
 
-- Đề xuất thứ tự chạy: trước T-020. T-001 và T-007 merge trước hay sau đều được; PR nào merge sau thì cập nhật nhánh và chạy lại `scripts/check.sh`.
+- Đề xuất thứ tự chạy: trước T-020. T-001 merge trước hay sau đều được; PR nào merge sau thì cập nhật nhánh và chạy lại `scripts/check.sh`. T-007 chạy sau task này, theo mục 6 của plan T-007.
 - Test mới quét mã nguồn theo ký hiệu đã bỏ chú thích, nên task khác nhắc tên hàm trong KDoc không làm đỏ test.
 - Đề xuất về dự án mẫu (`docs/ops/from-app.md`), không làm trong task này: chế độ "app không quảng cáo" chính thức (ADR-1006, mục 7), và chú thích trong `scripts/device-scenario.py` nói `MainActivity` luôn gọi `gatherConsent`.
 
 ## 7. Điều kiện dừng riêng
 
 - Manifest gộp có provider, quyền hay `queries` ngoài danh sách ở bước 3 thì dừng, không thêm vào danh sách của test.
-- App dừng khi mở vì thiếu một provider đã gỡ: lộ trước merge thì dừng task; lộ sau merge (`main-broken`) thì revert theo `docs/auto-run.md` rồi làm tiếp T-007 (mục 3.1, Quay lui). Không trả provider đó lại khi ADR-1006, mục 3, chưa sửa.
+- App dừng khi mở vì thiếu một provider đã gỡ: lộ trước merge thì dừng task; lộ sau merge (`main-broken`) thì revert theo `docs/auto-run.md` rồi làm tiếp T-007; lộ ở `device-session` cuối phiên hay trên máy thật khi nhánh chính vẫn xanh thì không phát staging, soạn phản hồi mức `chan`, phiên không tự revert (mục 3.1, Quay lui). Revert cả PR thì được; không trả riêng provider đó trong PR sửa hay lần làm lại khi ADR-1006, mục 3, chưa sửa.
 - Ảnh chuẩn của bất kỳ màn nào lệch, nghĩa là `verifyRoborazzi...` đỏ với ảnh đã có trong repo, thì dừng.
 - Phải sửa `:core:ads` hay `:feature:loading` để màn loading không treo thì dừng: trái ADR-1006, mục 1.
 
@@ -296,8 +297,8 @@ Phiên chính đồng ý đề xuất của cả ba câu. Không còn câu nào 
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:** Plan chạm quảng cáo, dữ liệu và hộp thoại đồng ý: báo dev trước khi duyệt, không chờ trả lời (ADR-1008, mục 5). Phiên chính đã báo dev trong phiên ngày 2027-01-02 về việc ngừng SDK quảng cáo và hộp thoại đồng ý, gỡ AppsFlyer, chặn sao lưu.
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 1 chặn (lint `MissingClass`), 2 nên sửa, đều đã sửa; các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa. Plan chạm quảng cáo, dữ liệu và hộp thoại đồng ý: báo dev trước khi duyệt, không chờ trả lời (ADR-1008, mục 5). Phiên chính đã báo dev trong phiên ngày 2027-01-02 về việc ngừng SDK quảng cáo và hộp thoại đồng ý, gỡ AppsFlyer, chặn sao lưu.
 
 ## 10. Nhật ký thực hiện

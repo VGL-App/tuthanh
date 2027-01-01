@@ -1,16 +1,16 @@
 ---
 ticket: T-007
 title: Token, nút và biểu tượng
-status: draft
+status: approved
 version: 1
 risk_score:
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -319,6 +319,10 @@ Tiền tố: `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/desig
 
 1. Tải artifact `build-and-test-reports` của lần chạy trên commit code, không lấy của commit test. Xem `<Tên>_compare.png` của từng ảnh đỏ.
 2. Chỉ lệch do cách vẽ (mép chữ, mép nét, bóng), không lệch vị trí, cỡ, chữ hay màu phẳng: chép `<module>/build/outputs/roborazzi/<Tên>_actual.png` đè lên `src/test/screenshots/<Tên>.png`, rồi chạy lại bước so ảnh ở mục 4 (phần "So ảnh cũ sau khi ghi") và dán bảng mới vào mô tả PR. Cách này không tính là lệch so với plan.
+   - Ngưỡng của "cách vẽ": mép chữ hay nét lệch không quá 1 điểm ảnh, khung và cỡ của phần tử trùng. Quá mức đó thì dừng.
+   - Sáu ảnh mới: mở chính `_actual.png` để xem, vì script so với `origin/main` không xét chúng.
+   - Script so với `origin/main` in ra vùng lệch thêm ở ảnh đã lấy từ CI: đã đối chiếu `_compare.png` là do cách vẽ thì ghi vào mô tả PR, không dừng.
+   - Với ảnh đã lấy từ CI, `pr-check` là bên quyết định: `scripts/check.sh` trên máy đỏ ở đúng các ảnh đó thì không phải dừng. Ảnh khác đỏ vẫn theo mục 7.
 3. Lệch kiểu khác, hay ảnh đỏ nằm ngoài 37 ảnh: dừng (mục 7).
 
 ### 3.5. Hành vi đã có bị đổi
@@ -503,7 +507,7 @@ Thay đổi ở `:core:designsystem` là riêng của thương hiệu app này, 
 
 ## 7. Điều kiện dừng riêng
 
-Dừng khi gặp một trong các điều sau:
+Dừng khi gặp một trong các điều sau. Ngoại lệ: ảnh đã lấy từ CI theo mục 3.4, bước 2, mà `scripts/check.sh` trên máy đỏ, hay có vùng lệch thêm do cách vẽ trong ngưỡng ở đó, thì không dừng.
 
 - Ảnh chuẩn ngoài 31 ảnh cũ ở mục 3.2 đổi quá ngưỡng so ảnh, nghĩa là `verifyRoborazzi...` đỏ với ảnh đã có (lệch nhiễu vẽ thì trả ảnh cũ).
 - Script so ảnh ở mục 4 không in `31 ảnh cũ đổi, 0 ảnh khác cỡ`: có ảnh khác cỡ, hay số ảnh đổi khác 31.
@@ -526,8 +530,8 @@ Năm câu đã được trả lời ở lần rà soát:
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 2 chặn (đệm ngang của nút, test màu chữ kiểu `Text`), 4 nên sửa, đều đã sửa; các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa.
 
 ## 10. Nhật ký thực hiện
