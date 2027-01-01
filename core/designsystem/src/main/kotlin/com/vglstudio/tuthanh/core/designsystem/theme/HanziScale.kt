@@ -9,4 +9,7 @@ const val MAX_HANZI_SCALE = 1.3f
 val LocalHanziScale = compositionLocalOf { 1f }
 
 /** This style at [scale], which is kept between 1 and [MAX_HANZI_SCALE]. */
-internal fun TextStyle.scaledHanzi(scale: Float): TextStyle = this
+internal fun TextStyle.scaledHanzi(scale: Float): TextStyle {
+    val used = scale.coerceIn(1f, MAX_HANZI_SCALE)
+    return copy(fontSize = fontSize * used, lineHeight = lineHeight * used)
+}

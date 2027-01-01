@@ -127,6 +127,19 @@ class ToneWordHeadlineTest {
     }
 
     @Test
+    fun wrappedWord_withoutTrailing_hasNoGapBelow() {
+        val word = List(5) { Zhuang }
+        composeRule.setContent {
+            AppTheme {
+                Box(Modifier.width(379.dp)) { ToneWordHeadline(word, Modifier.testTag("headline")) }
+            }
+        }
+
+        drawn(word).assertSize(height = 116f + 8f + 116f)
+        composeRule.word("headline").assertSize(width = 379f, height = 116f + 8f + 116f)
+    }
+
+    @Test
     fun measuredWidth_isTheDrawnWidth() {
         val words = listOf(
             Dongxi,
