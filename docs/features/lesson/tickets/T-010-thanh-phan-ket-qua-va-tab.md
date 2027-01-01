@@ -26,6 +26,7 @@ Làm các thành phần của màn kết quả, màn lỗi, khung chờ và than
 - Kết quả: `ResultBand`, `ScoreLine`, `ScoreGauge`, `WordRow`, `InfoCard`.
 - Trạng thái: `StateMessage` (lỗi, thông báo kèm nút), `Skeleton` (khung chờ).
 - `BottomNav` bốn tab, nhận danh sách tab từ nơi gọi.
+- Sửa `ProgressBar` của T-007 cho khớp thiết kế: bỏ khấc nhỏ ở chỗ nối giữa phần đã làm và nền, và phần đã làm đang dài hơn khoảng 4 dp. Giữ `ProgressBarRangeInfo`. Ảnh chuẩn cũ nào đổi vì việc này thì ghi lại, gồm ảnh của T-009 có thanh tiến độ.
 
 **Không bao gồm:**
 
