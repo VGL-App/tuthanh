@@ -332,3 +332,89 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - mỗi quyết định tự làm ghi vào mục "Quyết định AI đã tự làm" của báo cáo (task, loại, quyết định, lý do, cách hoàn tác), và mục Cần người kiểm tra luôn có dòng `- [ ] Quyết định AI đã tự làm: <N>`
 - rà soát độc lập xét mỗi lệch L1 tới L7, L10, L11 kèm lệnh tái hiện của L11, xét L12 ở vòng rà soát lại của điểm nên sửa kèm `git diff -w`, xét L13 ở vòng đó kèm `git diff` của phần sửa và câu của plan mà phần sửa dựa vào
 - lệch ngoài danh sách hay không đủ điều kiện của mục mình là mức chặn
+
+## Đang đề xuất, chưa duyệt chính thức (vẫn làm theo khi tài liệu quy trình dẫn tới)
+
+### [ADR-1001](adr/1001-backend-qua-core-api.md): App có backend, gọi qua `:core:api` bằng Retrofit và OkHttp; file tĩnh vẫn ở R2 chỉ thêm mới
+
+- chỉ gọi API máy chủ trong `:core:api`
+- feature chỉ dùng interface repository và model của `:core:api`, không thấy DTO hay lớp HTTP
+- bản giả nằm ở `:core:api-fake`, bản production không phụ thuộc module này
+- không viết địa chỉ máy chủ trong feature hay module core, không tạo giá trị production
+- gặp dạng bài lạ hay câu đọc không được thì bỏ qua câu đó và ghi log, không dừng app, có test cho trường hợp này
+- mã khách do máy chủ cấp, không dùng mã thiết bị
+- không tự tính mở khóa, chuỗi ngày hay lịch ôn trên máy
+- mọi lời gọi ghi được thử lại phải có mã chống trùng
+- kết quả bài chỉ xóa khỏi máy khi máy chủ xác nhận
+- lỗi kết nối báo qua `NetworkFailureReporter`, lỗi máy chủ đưa vào `UiState` kèm thử lại
+- không ghi log mã phiên, thân lời gọi hay thân câu trả lời
+- file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2
+
+### [ADR-1002](adr/1002-micro-va-ban-ghi-am.md): Xin micro ở lần ghi đầu, từ chối vẫn học được; bản ghi chỉ ở bộ nhớ riêng và xóa khi rời câu
+
+- chỉ ghi âm qua `:core:audio`, feature không gọi API ghi âm của Android
+- chỉ xin `RECORD_AUDIO` sau khi người học chạm nút ghi và đồng ý ở màn giải thích
+- khai báo micro là phần cứng không bắt buộc
+- từ chối quyền hay không có micro thì bài vẫn học tới hết, có test cho trường hợp này
+- file ghi âm chỉ nằm trong thư mục cache riêng của app
+- xóa file khi rời câu, thoát bài, ghi lại, và xóa file sót khi mở app, mỗi trường hợp có test
+- không ghi log đường dẫn file, nội dung âm thanh, chữ nghe được hay điểm từng âm
+- không gửi âm thanh tới đâu ngoài backend qua `:core:api`
+- thanh nghe được, đường cao độ, điểm thanh và lời khuyên nói tên thanh nằm sau `feature_tone_feedback_enabled`, mặc định tắt, không tự bật
+- màn kết quả phải dùng được khi `heardTone` và `pitchCurve` là `null`
+
+### [ADR-1003](adr/1003-tai-khoan-khach-va-google.md): Học ngay bằng tài khoản khách, đăng nhập Google để giữ tiến độ, xóa tài khoản được trong app
+
+- không chặn bài học HSK 1 bằng đăng nhập
+- đăng nhập Google chỉ qua Credential Manager và chỉ khi người dùng bấm nút
+- không lưu và không ghi log ID token, mã phiên, email hay tên
+- gửi hết kết quả còn chờ trước khi gộp, gộp lỗi thì giữ nguyên trạng thái khách, có test cho cả hai
+- đăng xuất phải xóa dữ liệu của người đó trên máy và gọi `clearCredentialState()`
+- màn xóa tài khoản luôn nói gói trên Google Play phải hủy riêng
+- không đặt mã người dùng cho Firebase Analytics, Crashlytics hay AppsFlyer
+- không thêm cách đăng nhập khác ngoài spec đã duyệt
+
+### [ADR-1004](adr/1004-thanh-toan-google-play.md): Bán gói tháng qua Google Play Billing; backend xác minh, acknowledge và quyết quyền dùng
+
+- chỉ gọi Play Billing trong `:core:billing`
+- app không bao giờ tự mở quyền từ kết quả của Play, quyền chỉ theo backend
+- app không acknowledge giao dịch
+- giao dịch `PENDING` không mở quyền và không gửi để acknowledge
+- gửi lại token chưa acknowledge mỗi lần app vào foreground, có test
+- không mời mua lần nữa khi có giao dịch đang chờ hay chưa xác minh
+- giá luôn lấy từ Google Play, không viết cứng trong code hay chuỗi
+- màn gói luôn nói giá, chu kỳ, tự gia hạn và cách hủy
+- không ghi log purchase token hay mã đơn hàng
+- không thêm gói hay sản phẩm ngoài spec đã duyệt
+
+### [ADR-1005](adr/1005-nhac-hoc.md): Nhắc học bằng thông báo trên máy, chỉ mời sau bài đầu, đặt lịch bằng WorkManager không cần báo thức chính xác
+
+- chỉ mời bật nhắc sau khi học xong bài đầu, không mời lúc mở app
+- chỉ gọi hộp thoại `POST_NOTIFICATIONS` sau khi người học bấm đồng ý ở lời mời của app hay bật trong Cài đặt
+- từ chối thì không tự mời lại
+- không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`
+- tối đa một thông báo nhắc mỗi ngày, hôm đó đã học thì không nhắc, có test với đồng hồ giả
+- chữ thông báo không trách móc, không dọa mất chuỗi ngày
+- không thêm thông báo đẩy hay loại thông báo khác ngoài spec đã duyệt
+
+### [ADR-1006](adr/1006-ban-1-khong-quang-cao.md): Bản 1 giữ module `:core:ads` trong build nhưng không khởi động SDK quảng cáo, UMP và AppsFlyer
+
+- không gọi `ads.start`, `ads.gatherConsent` hay hiện hộp thoại UMP ở bản 1, có test kiểm vỏ app không gọi
+- không thêm vị trí quảng cáo
+- `AdFreeStatus` của app luôn bật
+- không sửa `:core:ads` và `build-logic/`
+- manifest gộp không có bốn quyền mã quảng cáo và không có provider của SDK quảng cáo, `MergedManifestTest` kiểm điều này
+- không thêm thư viện `com.appsflyer` khi chưa có ADR mới
+- tín hiệu quảng cáo của Firebase Analytics mặc định tắt
+- màn hình mới không chừa chỗ cho quảng cáo
+- sau mỗi đợt đồng bộ từ dự án mẫu, kiểm lại các điều trên
+
+### [ADR-1007](adr/1007-net-chu-va-phong-chu-han.md): Dữ liệu nét chữ để trên R2 mỗi chữ một file; phông chữ Hán là Noto Sans SC tập con đóng gói trong app
+
+- nét chữ chỉ tải qua `:core:assets` theo mã Unicode và thư mục phiên bản
+- không sửa nội dung file nét tại chỗ, không trộn dữ liệu nét vào JSON bài, code hay phông
+- sửa nét thì tạo phiên bản mới, ghi chú trong file và công bố theo cùng giấy phép
+- luôn giữ `ARPHICPL.TXT` nguyên văn và giấy phép OFL trong màn giấy phép
+- chữ Hán dùng kiểu chữ Hán của `:core:designsystem`, khai báo ngôn ngữ `zh-Hans`, không viết tên phông trong feature
+- không để hệ thống tự làm đậm chữ Hán
+- thêm độ đậm hay phông khác phải nêu dung lượng trong plan
