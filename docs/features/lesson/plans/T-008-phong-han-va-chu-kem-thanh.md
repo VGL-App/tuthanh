@@ -1,7 +1,7 @@
 ---
 ticket: T-008
 title: Phông chữ Hán và chữ kèm thanh
-status: draft
+status: approved
 version: 2
 risk_score:
 risk_level: high
@@ -10,7 +10,7 @@ blocking_points: [core]
 run_order:
 reviewer: AI theo ADR-1008
 cross_reviewer: AI theo ADR-1008
-approved_at:
+approved_at: 2027-01-02
 lane:
 ---
 

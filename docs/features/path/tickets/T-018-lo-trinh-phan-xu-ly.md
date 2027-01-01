@@ -5,7 +5,7 @@ feature: path
 spec: features/path/spec.md
 scenarios: [KB-1, KB-3, KB-7]
 owner: Nhật
-status: planned
+status: approved
 risk: medium
 size: S
 depends_on: [T-003]

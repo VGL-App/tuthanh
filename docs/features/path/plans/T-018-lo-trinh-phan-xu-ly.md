@@ -1,16 +1,16 @@
 ---
 ticket: T-018
 title: Lộ trình, phần xử lý
-status: draft
+status: approved
 version: 1
 risk_score: 5
 risk_level: medium
 token_estimate: 5M
 blocking_points: []
 run_order:
-reviewer:
+reviewer: AI theo ADR-1008
 cross_reviewer:
-approved_at:
+approved_at: 2027-01-02
 lane:
 ---
 
