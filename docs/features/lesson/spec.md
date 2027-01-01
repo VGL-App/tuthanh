@@ -232,7 +232,7 @@ Tiêu chí chấp nhận:
 | Thứ tự | Trong các câu bị bỏ | Người học thấy |
 | --- | --- | --- |
 | 1 | Có câu không tải được file (`asset_unavailable`) | Chưa tính được điểm, nút "Tải lại bài" (KB-36) |
-| 2 | Không có loại trên, có câu thuộc dạng app chưa biết (`unsupported_type`) | Cần cập nhật app để học bài này, kèm lối mở trang app trên Google Play |
+| 2 | Không có loại trên, có câu thuộc dạng app chưa biết (`unsupported_type`) | Cần cập nhật app để học bài này, kèm lối mở trang app trên Google Play và nút "Thử lại" (ADR-1001, mục 6) |
 | 3 | Chỉ còn câu hỏng nội dung (`invalid_content`) | Màn không tải được bài, nút "Thử lại" |
 
 Bài không còn câu nào dùng được, kể cả thẻ và câu nói, cũng theo bảng này.
@@ -810,7 +810,7 @@ Dev giao AI tự quyết ngày 2027-01-01. Đổi dòng nào thì ghi vào đây
 | --- | --- | --- |
 | Thứ tự trong bài | Phần học, phần kiểu đề, vòng ôn câu sai, kết quả | Màn ôn câu sai ghi "làm lại là xong bài", nên nó đứng cuối |
 | Lúc bài chốt | Ngay khi không còn câu tính điểm nào chờ làm và có ít nhất một câu tính điểm đã xong (bài có phần kiểu đề thì là lúc nộp), trước vòng ôn câu sai. Bài chỉ có thẻ và câu nói, hay mọi câu tính điểm đều bỏ bằng nút dành cho trình đọc màn hình, thì chốt khi tới hết bài. Mọi câu tính điểm đều bị bỏ mà có câu vì lý do khác thì không chốt, không gửi, giữ chỗ dở | Vòng ôn và các câu nói cuối không đổi điểm bài, nên thoát ở đó không được làm mất bài đã học. Không có câu nào được trả lời thì không có gì để kết luận |
-| Mọi câu tính điểm bị bỏ vì nhiều lý do | Có câu không tải được file thì "Tải lại bài"; không có mà có dạng app chưa biết thì báo cập nhật app; chỉ còn câu hỏng nội dung thì màn không tải được bài kèm "Thử lại" | Đưa ra việc dễ làm nhất mà có thể giúp học được bài |
+| Mọi câu tính điểm bị bỏ vì nhiều lý do | Có câu không tải được file thì "Tải lại bài"; không có mà có dạng app chưa biết thì báo cập nhật app, kèm "Thử lại"; chỉ còn câu hỏng nội dung thì màn không tải được bài kèm "Thử lại" | Đưa ra việc dễ làm nhất mà có thể giúp học được bài |
 | Vòng ôn câu sai | Chỉ câu của phần học, mỗi câu một lần, không tính câu nói | Câu kiểu đề đã xem lại sau khi nộp; câu nói tốn lượt chấm |
 | Ghép cặp tính điểm | Ghép sai từ hai lần là câu sai | Cần một kết quả đúng hay sai cho cả câu; một lần chạm nhầm trong nhiều cặp chưa phải là không biết |
 | Viết chữ tính điểm | Sai khi một nét sai hai lần. Xin gợi ý không trừ điểm bài, chỉ ghi vào kết quả gửi đi | Điểm bài không nên phạt người xin gợi ý; máy chủ vẫn biết để tính lịch ôn |
@@ -940,3 +940,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |
 | 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: tách lát 0 thành sáu ticket, lúc bài chốt, câu nói chưa làm gửi là bỏ qua, điểm theo máy chủ, lỗi kết nối ở KB-39, gửi lỗi ở lát 1, lát 9 cần lát 8 |
 | 2027-01-02 | AI theo ADR-1008 | Rà soát độc lập lần ba: không có điểm chặn, 6 điểm nên sửa, đã sửa. Ở spec này: bài chỉ chốt khi có câu tính điểm đã xong, thứ tự lý do khi mọi câu bị bỏ (KB-11), ba kiểu đề của chọn nghĩa (KB-13), màn kết quả lúc chờ máy chủ, gói hết hạn và câu bị từ chối (KB-39), file mẫu qua `RemoteAssets` ở lát 0 |
+| 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed` vì chỉ làm khớp với ADR-1001, mục 6, không thêm yêu cầu: KB-11, màn cần cập nhật app có thêm nút "Thử lại". Hợp đồng dữ liệu, mục 5, nói rõ trường hợp mọi câu tính điểm bị máy chủ từ chối |
