@@ -2594,7 +2594,8 @@ fun LessonTopBar(
 - T-012: bảng mở thì truyền `enabled = false` cho mọi lựa chọn; đặt `Modifier.selectableGroup()` ở cha của các lựa chọn; tự làm phần trình đọc màn hình tự đọc khi bảng hiện (KB-43); dùng lại khóa `exercise_feedback_correct`.
 - T-012: `WindowInsets.navigationBars` không gồm tai thỏ. Khi xoay ngang, truyền `windowInsets` rộng hơn cho bảng nếu cần, ví dụ gộp thêm `WindowInsets.displayCutout`.
 - T-012, T-014: tiêu đề có chữ Hán ("Chưa đúng. Đáp án: 老师") thì dựng `AnnotatedString`, bọc đoạn chữ Hán bằng `AppTheme.textStyles.hanziInline.toSpanStyle().copy(fontSize = TextUnit.Unspecified)`, như `withTeacherInChinese` trong `QuestionTestSupport.kt`. Câu giải thích có chữ Hán cũng vậy.
-- T-013, T-021: truyền tên riêng cho từng loa (`contentDescription`), ví dụ "Nghe chậm"; loa lỗi tự đọc "Thử lại, Nghe chậm".
+- T-012: `SinoVietnamese.note` của `:core:api` là `String?`, còn `HanVietNote` có một bản nhận `AnnotatedString?` và một bản nhận `String` không null. Đổi sang `AnnotatedString?` trước khi truyền, đánh dấu đoạn chữ Hán. Không đổi bản `String` thành `String?`: `note = null` khi đó nhập nhằng.
+- T-013, T-021: truyền tên riêng cho từng loa (`contentDescription`), ví dụ "Nghe chậm"; loa lỗi tự đọc "Thử lại, Nghe chậm". Chữ "Nghe chậm" đã có khóa `exercise_action_listen_slow` trong `design/README.md`, không tạo khóa mới.
 - T-021: thêm trạng thái chờ tải vào `AudioButton` ở `:core:designsystem`; đã ghi vào mục File chính của ticket.
 - T-021: `stateDescription` của loa đổi khi con trỏ đọc đang ở loa có thể làm trình đọc nói đè lên tiếng; kiểm trên máy thật.
 
@@ -2609,7 +2610,7 @@ fun LessonTopBar(
 1. Loa lỗi tải: nền `surface`, viền `outline`, biểu tượng `ic_replay`, không dùng đỏ? Thiết kế không vẽ trạng thái này. Đề xuất: đồng ý, vì đỏ dễ hiểu nhầm là trả lời sai. Trả lời (AI theo ADR-1008): đồng ý.
 2. Hán Việt cùng nghĩa: nền `surfaceVariant`, không biểu tượng? Thiết kế không vẽ. Đề xuất: đồng ý, để phân biệt rõ với dạng cảnh báo. Trả lời (AI theo ADR-1008): đồng ý.
 3. Ở chữ 200%, bảng phản hồi cuộn được: có cần dấu hiệu báo còn nội dung không? Trả lời (AI theo ADR-1008): có, vẽ đường kẻ trên vùng nút khi còn cuộn được. Lý do: trong ảnh `DesignSystem_feedback_small` trước đó, phần chữ bị cắt chỉ còn một chấm nhỏ, người học dễ bỏ lỡ cả lời giải thích.
-4. Chữ của sáu khóa mới. Trả lời (AI theo ADR-1008): duyệt năm khóa đầu. Khóa thứ sáu, `exercise_answer_wrong_description`, thêm sau rà soát theo đúng chữ bản rà soát nêu, chờ duyệt cùng plan.
+4. Chữ của sáu khóa mới. Trả lời (AI theo ADR-1008): duyệt cả sáu khóa.
 
 | Khóa | Tiếng Việt | Tiếng Anh |
 | --- | --- | --- |

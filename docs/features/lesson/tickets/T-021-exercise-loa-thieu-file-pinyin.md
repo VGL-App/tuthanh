@@ -41,6 +41,7 @@ Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-009-thanh-phan-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-021.
 - Spec `lesson`, KB-1 (phần file thiếu), KB-2, KB-43.
 - `docs/features/lesson/design/context/components.md`, mục 4, phần `AudioButton`, `LessonTopBar`.
 - `docs/features/lesson/design/README.md`, mục 2.3 và 6.

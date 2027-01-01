@@ -42,6 +42,7 @@ Làm khung giao diện mà mọi dạng bài đặt nội dung vào: thanh trên
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-009-thanh-phan-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-012.
 - Spec `lesson`, KB-2, KB-3, KB-4, KB-43.
 - `docs/features/lesson/design/README.md`, mục 2.1, 2.3 (dòng `LessonScreen_wrong-first`) và 6.
 - `docs/features/lesson/design/context/`: `LessonScreen_correct_light.md`, `LessonScreen_wrong-first_light.md`, `LessonScreen_wrong-final_light.md`.

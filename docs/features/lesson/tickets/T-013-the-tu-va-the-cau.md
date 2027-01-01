@@ -40,6 +40,7 @@ Làm hai thẻ giới thiệu trong khung câu hỏi. Người học thấy từ
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-009-thanh-phan-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-013.
 - Spec `lesson`, KB-12, KB-43.
 - `docs/features/lesson/design/context/`: `LessonScreen_intro-word_light.md`, `LessonScreen_intro-sentence_light.md`; `components.md`, mục 4, phần `MeaningCard`, `GlossTable`.
 - `docs/features/lesson/design/README.md`, mục 2.1 và 6.
