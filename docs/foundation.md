@@ -333,7 +333,7 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - rà soát độc lập xét mỗi lệch L1 tới L7, L10, L11 kèm lệnh tái hiện của L11, xét L12 ở vòng rà soát lại của điểm nên sửa kèm `git diff -w`, xét L13 ở vòng đó kèm `git diff` của phần sửa và câu của plan mà phần sửa dựa vào
 - lệch ngoài danh sách hay không đủ điều kiện của mục mình là mức chặn
 
-## Đang đề xuất, chưa duyệt chính thức (vẫn làm theo khi tài liệu quy trình dẫn tới)
+## Quyết định riêng của app
 
 ### [ADR-1001](adr/1001-backend-qua-core-api.md): App có backend, gọi qua `:core:api` bằng Retrofit và OkHttp; file tĩnh vẫn ở R2 chỉ thêm mới
 
@@ -442,3 +442,16 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - phông chữ Hán có đúng hai độ đậm 700 và 900, mọi kiểu chữ Hán trỏ tới độ đậm có trong phông, không để hệ thống tự làm đậm, có test kiểm mọi kiểu
 - pinyin và tiếng Việt dùng phông Latin của app, không dùng phông chữ Hán
 - thêm độ đậm hay phông khác phải nêu dung lượng trong plan
+
+### [ADR-1008](adr/1008-ai-tu-duyet-o-app-nay.md): Ở app này AI tự duyệt ADR, spec, plan, danh sách chạy và merge PR theo lời giao chung của dev, sau rà soát độc lập
+
+- trong app này, phiên chính tự duyệt ADR, spec, plan, danh sách chạy và tự merge PR, không chờ người, thay phần đòi người đồng ý từng bản của ADR-0048 phần C, `docs/CLAUDE.md` và quyền duyệt ở `docs/risk-scoring.md` mục 3
+- trước khi duyệt plan và trước khi merge phải có agent `reviewer` ngữ cảnh mới rà soát, còn điểm chặn thì không duyệt, nội dung đổi sau rà soát thì rà lại phần đổi
+- `plan-check.py`, `run-check.py`, `check.sh` phải qua và chỉ merge bằng `merge-if-green.sh`
+- không làm test qua bằng cách sửa test
+- `main-guard` đỏ thì sửa trước
+- người duyệt ghi "AI theo ADR-1008", không ghi tên dev
+- không tự tiêu tiền, tạo tài khoản dịch vụ, ký hợp đồng, phát hành lên Google Play, chạy `scripts/release.sh`, tạo hay sửa cấu hình production, đọc hay chuyển bí mật, đổi chế độ công khai của repo, mà báo dev rồi làm tiếp phần khác
+- không gỡ nhãn `needs-human`, không đóng issue `main-broken` để được merge
+- mỗi lát chạy được phải có bản staging và tóm tắt dễ hiểu cho dev
+- dev thu hồi bằng một câu thì ADR-0048 áp lại đầy đủ từ lúc đó
