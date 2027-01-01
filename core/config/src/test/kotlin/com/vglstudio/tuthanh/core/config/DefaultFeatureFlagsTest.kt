@@ -65,6 +65,15 @@ class DefaultFeatureFlagsTest {
     }
 
     @Test
+    fun pathAndLessonFlags_useKeysOfSpec() {
+        val keys = FeatureFlag.entries.map { it.key }
+        // Section 8 of the path and lesson specs; both off by default (everyFlag_isOffByDefault).
+        listOf("feature_path_enabled", "feature_lesson_enabled").forEach { key ->
+            assertEquals("$key in $keys", 1, keys.count { it == key })
+        }
+    }
+
+    @Test
     fun everyFlagKey_followsNamingRule() {
         FeatureFlag.entries.forEach { flag ->
             assertTrue(

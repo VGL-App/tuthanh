@@ -4,7 +4,6 @@ import com.vglstudio.tuthanh.core.analytics.AdFunnel
 import com.vglstudio.tuthanh.core.analytics.AdMetrics
 import com.vglstudio.tuthanh.core.analytics.Analytics
 import com.vglstudio.tuthanh.core.analytics.AndroidCountrySource
-import com.vglstudio.tuthanh.core.analytics.AppsFlyerLibSink
 import com.vglstudio.tuthanh.core.analytics.AppsFlyerSink
 import com.vglstudio.tuthanh.core.analytics.AppsFlyerStartup
 import com.vglstudio.tuthanh.core.analytics.AppsFlyerTracker
@@ -12,6 +11,7 @@ import com.vglstudio.tuthanh.core.analytics.CountrySource
 import com.vglstudio.tuthanh.core.analytics.FanOutAdMetrics
 import com.vglstudio.tuthanh.core.analytics.FirebaseAdMetrics
 import com.vglstudio.tuthanh.core.analytics.FirebaseAnalyticsLogger
+import com.vglstudio.tuthanh.core.analytics.NoAppsFlyerSink
 import com.vglstudio.tuthanh.core.logging.AppLogger
 import dagger.Binds
 import dagger.Module
@@ -33,7 +33,7 @@ internal abstract class AnalyticsModule {
     abstract fun bindAppsFlyerStartup(impl: AppsFlyerTracker): AppsFlyerStartup
 
     @Binds
-    abstract fun bindAppsFlyerSink(impl: AppsFlyerLibSink): AppsFlyerSink
+    abstract fun bindAppsFlyerSink(impl: NoAppsFlyerSink): AppsFlyerSink
 
     @Binds
     abstract fun bindCountrySource(impl: AndroidCountrySource): CountrySource

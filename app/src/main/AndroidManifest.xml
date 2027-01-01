@@ -7,23 +7,84 @@
         and must match the Data safety declaration on Google Play.
     -->
 
-    <!--
-        The AppsFlyer SDK sets allowBackup="true" with tools:replace; the app keeps backup off (plan T-033). The
-        backup rules of AppsFlyer (dataExtractionRules, fullBackupContent) are merged in: they only narrow what is
-        copied.
-    -->
+    <!-- The app shows no ads: the ad id permissions of the libraries are removed (ADR-1006, decision 3). -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_TOPICS"
+        tools:node="remove" />
+
+    <!-- Backup is off, and both rule files exclude every kind of data (ADR-1003, decision 2). -->
     <application
         android:name=".TemplateApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.App"
-        tools:replace="android:allowBackup">
+        android:theme="@style/Theme.App">
         <!-- Set per build flavor in app/build.gradle.kts: Google's test app id in staging (ADR-0045). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
+
+        <!-- Firebase Analytics collects no ad id and no ad signal (ADR-1006, decision 4). -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_storage"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_user_data"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+
+        <!--
+            The ad SDKs start nothing with the app (ADR-1006, decision 3). MissingClass is ignored on these five
+            providers only: their classes come from libraries of other modules, which :app does not compile against.
+        -->
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <provider
+            android:name="com.ironsource.lifecycle.IronsourceLifecycleProvider"
+            android:authorities="${applicationId}.IronsourceLifecycleProvider"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <provider
+            android:name="com.ironsource.lifecycle.LevelPlayActivityLifecycleProvider"
+            android:authorities="${applicationId}.LevelPlayActivityLifecycleProvider"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <provider
+            android:name="com.mbridge.msdk.config.component.status.MBComponentLifecycleProvider"
+            android:authorities="${applicationId}.mbcomponentlifcycleprovider"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data
+                android:name="com.unity3d.services.core.configuration.AdsSdkInitializer"
+                tools:node="remove" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

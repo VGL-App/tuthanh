@@ -1,0 +1,16 @@
+ticket: T-002
+criterion: Mở app mới cài thì không có hộp thoại đồng ý quảng cáo, app qua màn loading tới màn chính
+timeout: 180
+# No "consent decline" here on purpose: that step would close a consent form and hide the failure. The two rotations
+# give a late form time to show over the start screen (it was gathered asynchronously before ADR-1006). The fake
+# Firebase config can time out once and stop loading with a retry button.
+fresh
+wait id=sample_screen | id=loading_retry 60
+tap_if id=loading_retry
+wait id=sample_screen 60
+device rotate landscape
+device rotate portrait
+expect id=sample_screen
+expect_no text="Do not consent" | text="Không đồng ý" | desc="Do not consent" | desc="Không đồng ý"
+expect_no id=loading_screen
+shot main

@@ -6,7 +6,9 @@ Mọi khóa Remote Config của bản app hiện tại (ADR-0046). File mẫu đ
 
 | Khóa | Kiểu | Mặc định | Module | Mô tả |
 | --- | --- | --- | --- | --- |
+| `feature_lesson_enabled` | boolean | `false` | `:core:config` | Lets learners open and take a lesson from the learning path. |
 | `feature_loading_enabled` | boolean | `false` | `:core:config` | Shows the loading screen that prepares the app before the start screen. |
+| `feature_path_enabled` | boolean | `false` | `:core:config` | Shows the Learn tab with the learning path and the unit skip test. |
 | `feature_sample_enabled` | boolean | `false` | `:core:config` | Shows the sample feature screen, the reference pattern for new features. |
 | `ads_interval` | long | `45` | `:core:ads` | Minimum time between two full-screen ads of the default interval group, in seconds. |
 | `ads_mediation_order` | string | `"max_admob"` | `:core:ads` | Order of the two ad platforms for banner, MREC, interstitial, rewarded and resume app open ads: admob, max, admob_max or max_admob; any other value uses max_admob. Without a MAX SDK key in the build, admob. Name set by the template, not an AdsKit key. |
