@@ -103,7 +103,10 @@ data class Course(
 
 data class PathUnit(val id: String, val title: String, val state: UnitState, val lessons: List<PathLesson>)
 
-/** [bestScore] is the exact score, not rounded; null when there is no score yet. */
+/**
+ * [bestScore] is the exact score, not rounded; null when there is no score yet. [mainTones] has the tone, 1 to 5, of
+ * each syllable of [mainHanzi]; empty when the server sent none that can be used, and then no tone is drawn.
+ */
 data class PathLesson(
     val id: String,
     val title: String,
@@ -115,6 +118,7 @@ data class PathLesson(
     val estimatedMinutes: Int,
     val mainHanzi: String,
     val mainPinyin: String,
+    val mainTones: List<Int>,
 )
 
 enum class UnitState(internal val code: String) {
@@ -471,7 +475,7 @@ class ContractReader @Inject constructor(private val logger: AppLogger) {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun readPath(text: String): ApiResult<LearningPath> =
-        read("path") { json.decodeFromString(PathDto.serializer(), text).toModel() }
+        read("path") { json.decodeFromString(PathDto.serializer(), text).toModel(logger) }
 
     /** A question of a type outside [supportedTypes], or with broken content, is left out and listed as skipped. */
     fun readLesson(text: String, supportedTypes: Set<String>): ApiResult<Lesson> = read("lesson") {
@@ -964,9 +968,12 @@ internal class ExerciseMapper(private val json: Json, private val words: Map<Str
 
 `PathDtos.kt`. Trường mà hợp đồng cho giá trị `null` một nghĩa riêng (`score`, `lessonResult`, `nextLesson`, `lockReason`, `bestScore`, `currentUnitId`, `currentLessonId`) không có giá trị mặc định: thiếu khóa là lỗi, không được đọc thành `null`. Ví dụ thiếu `lockReason` mà đọc thành `null` thì bài khóa thành bài mở.
 
+`mainTones` là ngoại lệ: nó chỉ để vẽ đường thanh ở ô mốc của bài. Thiếu khóa, `null`, rỗng, có phần tử không phải số nguyên 1 tới 5, hay sai kiểu JSON thì cả danh sách thành rỗng; bài và lộ trình vẫn đọc được. Mỗi lần đọc lộ trình ghi nhiều nhất một dòng WARN cho mọi bài không có thanh, `lessons without tones: count=12 first=<id>`, mã bài cắt còn 64 ký tự: backend quên gửi trường này thì log không có một dòng cho mỗi bài ở mỗi lần tải. Bỏ cả danh sách, không bỏ riêng số sai, vì mất một số thì các thanh sau lệch sang âm tiết khác. Trường giữ ở dạng `JsonElement` để kiểu sai không làm hỏng cả câu trả lời. App không so số phần tử với số âm tiết: nó không biết `mainPinyin` có mấy âm tiết.
+
 ```kotlin
 package com.vglstudio.tuthanh.core.api.json
 
+import com.vglstudio.tuthanh.core.api.API_LOG_TAG
 import com.vglstudio.tuthanh.core.api.Access
 import com.vglstudio.tuthanh.core.api.Course
 import com.vglstudio.tuthanh.core.api.LearningPath
@@ -974,9 +981,17 @@ import com.vglstudio.tuthanh.core.api.LessonState
 import com.vglstudio.tuthanh.core.api.PathLesson
 import com.vglstudio.tuthanh.core.api.PathUnit
 import com.vglstudio.tuthanh.core.api.UnitState
+import com.vglstudio.tuthanh.core.logging.AppLogger
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
-/** Nullable fields have no default: null has a meaning in the contract, a missing field is an error. */
+/**
+ * Nullable fields have no default: null has a meaning in the contract, a missing field is an error. Only the tones of
+ * a lesson may be missing, see [PathLessonDto.readTones].
+ */
 @Serializable
 internal data class PathDto(
     val streakDays: Int,
@@ -1012,16 +1027,29 @@ internal data class PathLessonDto(
     val estimatedMinutes: Int,
     val mainHanzi: String,
     val mainPinyin: String,
+    val mainTones: JsonElement? = null,
 )
 
-internal fun PathDto.toModel(): LearningPath = LearningPath(
-    streakDays = streakDays,
-    minutesToday = minutesToday,
-    dailyGoalMinutes = dailyGoalMinutes,
-    dueWordCount = dueWordCount,
-    lastStudiedCourseId = lastStudiedCourseId,
-    courses = courses.map { it.toModel() },
-)
+internal fun PathDto.toModel(logger: AppLogger): LearningPath {
+    val path = LearningPath(
+        streakDays = streakDays,
+        minutesToday = minutesToday,
+        dailyGoalMinutes = dailyGoalMinutes,
+        dueWordCount = dueWordCount,
+        lastStudiedCourseId = lastStudiedCourseId,
+        courses = courses.map { it.toModel() },
+    )
+    path.logMissingTones(logger)
+    return path
+}
+
+/** One line for the whole path: a server that sends no tones at all must not fill the log on every load. */
+private fun LearningPath.logMissingTones(logger: AppLogger) {
+    val lessons = courses.flatMap { it.units }.flatMap { it.lessons }.filter { it.mainTones.isEmpty() }
+    lessons.firstOrNull()?.let { first ->
+        logger.warn(API_LOG_TAG, "lessons without tones: count=${lessons.size} first=${first.id.forLog()}")
+    }
+}
 
 private fun CourseDto.toModel(): Course =
     Course(courseId, title, hskLevel, currentUnitId, currentLessonId, units.map { it.toModel() })
@@ -1040,7 +1068,18 @@ private fun PathLessonDto.toModel(): PathLesson = PathLesson(
     estimatedMinutes = estimatedMinutes,
     mainHanzi = mainHanzi,
     mainPinyin = mainPinyin,
+    mainTones = readTones(),
 )
+
+/** One bad tone drops them all, or the next ones would move to another syllable. The lesson itself stays usable. */
+private fun PathLessonDto.readTones(): List<Int> {
+    val items = (mainTones as? JsonArray).orEmpty()
+    val tones = items.mapNotNull { it.toneOrNull() }
+    return if (tones.size == items.size) tones else emptyList()
+}
+
+private fun JsonElement.toneOrNull(): Int? =
+    (this as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull?.takeIf { it in 1..5 }
 ```
 
 `ReceiptDtos.kt`:
@@ -1174,7 +1213,7 @@ object ProductionApiModule {
 
 Vì sao staging cần module tạm: Hilt chỉ báo thiếu binding khi có nơi tiêm. Trong T-003 chưa ai tiêm, nên staging build được dù không có module. Nhưng T-018 chỉ phụ thuộc T-003, không phụ thuộc T-004. ViewModel của nó nằm trong đồ thị Hilt của `:app`, nên merge trước T-004 thì staging không build được. Hai hàm tạm tránh việc đó mà không phải thêm phụ thuộc giữa các ticket.
 
-**Bước 6. Hợp đồng.** Sửa tám chỗ của `docs/research/lesson-contract.md`, chép đúng chữ dưới đây.
+**Bước 6. Hợp đồng.** Sửa chín chỗ của `docs/research/lesson-contract.md`, chép đúng chữ dưới đây.
 
 Mục 2, gạch đầu dòng cuối ("Đường dẫn file có mã băm ít nhất 8 ký tự hex..."), thay cả dòng bằng dòng dưới đây. Chữ cũ hẹp hơn `AssetPath` và ADR-1001, vốn nhận cả thư mục phiên bản mà JSON mẫu của T-004 dùng:
 
@@ -1223,7 +1262,13 @@ Mục 6, ngay sau đoạn "`access`: `free` hoặc `premium`. `lockReason`: ..."
 Giá trị lạ của `state`, `access` hay `feedback` (mục 2) làm hỏng cả câu trả lời chứa nó, nên thêm giá trị mới phải đi cùng bản app mới. `lockReason` lạ thì bài vẫn khóa, và phần còn lại của câu trả lời vẫn dùng được.
 ```
 
-Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` thêm câu "Mẫu lộ trình. `courseId`, `unitId`, `lessonId`, `title`, `hskLevel` là tên đề xuất như các trường khác. Trường có thể `null` thì vẫn phải có mặt." và khối JSON dưới đây. Cũng nội dung này vào `contract/path.json` của test.
+Mục 8.1, dòng cuối của bảng (`mainHanzi`, `mainPinyin`), thay cả dòng bằng:
+
+```markdown
+| `mainHanzi`, `mainPinyin`, `mainTones` | Từng bài | Chữ chính, pinyin và thanh hiện trên lộ trình. `mainTones` là danh sách số nguyên 1 tới 5, mỗi âm tiết của `mainHanzi` một số, theo thứ tự; là thanh gốc, chưa tính biến điệu, 5 là thanh nhẹ. Backend phải gửi. Nếu vẫn thiếu, `null`, rỗng hay có phần tử ngoài 1 tới 5 thì app không vẽ đường thanh; bài và lộ trình vẫn dùng được |
+```
+
+Mục 8.1, chỗ thứ hai: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` thêm câu "Mẫu lộ trình. `courseId`, `unitId`, `lessonId`, `title`, `hskLevel` là tên đề xuất như các trường khác. Trường có thể `null` thì vẫn phải có mặt." và khối JSON dưới đây. Cũng nội dung này vào `contract/path.json` của test.
 
 ```json
 {
@@ -1255,7 +1300,8 @@ Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` 
               "passScore": 80,
               "estimatedMinutes": 6,
               "mainHanzi": "谁",
-              "mainPinyin": "shéi"
+              "mainPinyin": "shéi",
+              "mainTones": [2]
             },
             {
               "lessonId": "hsk1-u02-l03",
@@ -1267,7 +1313,8 @@ Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` 
               "passScore": 80,
               "estimatedMinutes": 7,
               "mainHanzi": "什么",
-              "mainPinyin": "shénme"
+              "mainPinyin": "shénme",
+              "mainTones": [2, 5]
             },
             {
               "lessonId": "hsk1-u02-l04",
@@ -1279,7 +1326,8 @@ Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` 
               "passScore": 80,
               "estimatedMinutes": 7,
               "mainHanzi": "中国人",
-              "mainPinyin": "Zhōngguórén"
+              "mainPinyin": "Zhōngguórén",
+              "mainTones": [1, 2, 2]
             }
           ]
         }
@@ -1320,7 +1368,7 @@ Mục 8.1: ngay trước tiêu đề `### 8.2. Bài học và chấm phát âm` 
 | Tạo | `core/api/src/main/kotlin/com/vglstudio/tuthanh/core/api/json/ReceiptDtos.kt` | Bước 4 |
 | Tạo | `app/src/production/kotlin/com/vglstudio/tuthanh/di/ProductionApiModule.kt` | Bước 5 |
 | Tạo | `app/src/staging/kotlin/com/vglstudio/tuthanh/di/StagingApiModule.kt` | Bước 5, tạm tới T-004 |
-| Sửa | `docs/research/lesson-contract.md` | Bước 6: thêm mẫu lộ trình ở mục 8.1, dạng đường dẫn file và luật của `syllables` ở mục 2, các quy tắc câu hỏng và thiếu khóa ở mục 3 và 5, giá trị lạ ở mục 6 |
+| Sửa | `docs/research/lesson-contract.md` | Bước 6: thêm `mainTones` và mẫu lộ trình ở mục 8.1, dạng đường dẫn file và luật của `syllables` ở mục 2, các quy tắc câu hỏng và thiếu khóa ở mục 3 và 5, giá trị lạ ở mục 6 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ContractSamples.kt` | Hàm dựng JSON cho test, mục 4 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ReadLessonTest.kt` | Mục 4 |
 | Tạo | `core/api/src/test/kotlin/com/vglstudio/tuthanh/core/api/ReadPathTest.kt` | Mục 4 |
@@ -1362,6 +1410,7 @@ Mọi test là unit test JVM, không cần Robolectric. Log kiểm bằng `Recor
 | TC-1, bài học | Unit test | `ReadLessonTest.contractLesson_isRead` | Đỏ |
 | TC-1, các dạng của lát 1 | Unit test | `ReadLessonTest.contractCardsAndTrueFalse_areRead`, `cardAndTrueFalse_optionalParts`, `contractChooseMeaning_readsThreePromptModes` | Đỏ |
 | TC-1, lộ trình | Unit test | `ReadPathTest.contractPath_isRead`, `noCurrentUnitOrLesson_isRead` | Đỏ |
+| TC-1, thanh của chữ chính không dùng được thì bài vẫn còn | Unit test | `ReadPathTest.unusableTones_leaveTheLessonWithoutTones`, có đối chứng đọc được thanh; `manyLessonsWithoutTones_logOneLine` | Đỏ |
 | TC-1, kết quả | Unit test | `ReadReceiptTest.contractReceipt_isRead`, `nextLesson_nullOrLocked` | Đỏ |
 | TC-1, mọi mã app đọc | Unit test | `ReadPathTest.everyCode_isRead`, `ReadLessonTest.everyFeedbackCode_isRead` | Đỏ |
 | TC-1, mọi mã app gửi | Unit test | `ContractCodesTest.sentCodes_matchContract` | Xanh, vì khung có enum thật |
@@ -1686,11 +1735,13 @@ class ReadLessonTest {
 
 `ReadPathTest`:
 
-- `contractPath_isRead`: so cả `LearningPath` với model dựng tay (đủ `state`, `lockReason`, `bestScore` 83.3 và `null`).
+- `contractPath_isRead`: so cả `LearningPath` với model dựng tay (đủ `state`, `lockReason`, `bestScore` 83.3 và `null`, `mainTones` 2; 2, 5; 1, 2, 2), và không có dòng log nào.
 - `everyCode_isRead`: lặp mọi mã bằng chuỗi của hợp đồng, viết tay trong test: bốn `state` của chặng, năm `state` của bài, hai `access`, ba `lockReason` và `"maintenance"` ra `LockReason.OTHER`. Mỗi bảng so với `entries` của enum, nên thêm hằng mà quên test thì đỏ.
 - `noCurrentUnitOrLesson_isRead`: `currentLessonId` là `null`, rồi cả `currentUnitId` cũng `null`.
 - `missingNullableField_isInvalid`: lần lượt bỏ khóa `currentUnitId`, `currentLessonId`, `lockReason`, `bestScore`, đều `InvalidResponse`.
 - `unknownState_isInvalid`: `state` lạ của chặng, của bài, `access` lạ, đều `InvalidResponse`.
+- `unusableTones_leaveTheLessonWithoutTones`: đổi `mainTones` của bài cuối, mỗi ca một bộ đọc mới: thiếu khóa, `null`, `[]`, `[1, 0, 2]`, `[1, 6, 2]`, `[1, null, 2]`, `[1, 2.5, 2]`, `[1, "2", 2]`, `[1, [2], 2]`, `"122"`, `{}`. Mỗi ca: cả `LearningPath` bằng bản của mẫu, chỉ khác `mainTones` của bài cuối là rỗng (hai bài kia giữ thanh), và log đúng một dòng WARN, thẻ `api`, chữ `lessons without tones: count=1 first=hsk1-u02-l04`. Đối chứng: `[1, 2, 3, 4, 5]` đọc ra đủ năm số, không có log.
+- `manyLessonsWithoutTones_logOneLine`: mỗi ca một bộ đọc mới, lộ trình đọc được và log đúng một dòng WARN, thẻ `api`. Hai bài cuối của mẫu thiếu khóa `mainTones`: `lessons without tones: count=2 first=hsk1-u02-l03`. Khóa đó lặp lại hai lần trong `courses`: `count=4`, cùng `first`. Bài cuối thiếu khóa và có mã dài 200 ký tự: `count=1`, `first` là 64 ký tự đầu của mã.
 
 `ContractCodesTest.sentCodes_matchContract`: `code` của `AttemptOutcome` và `OmitReason` so với chuỗi ở mục 5 của hợp đồng.
 
@@ -1760,6 +1811,8 @@ Test này chỉ chứng minh có hàm khai binding, không thay được lần b
 | Thiếu `wordIds` là hỏng | `LessonDtos.kt` | `val wordIds: List<String>,` | `val wordIds: List<String> = emptyList(),` | `brokenQuestion_dropsOnlyThatQuestion` (true or false without word ids) |
 | Chọn nghĩa phải hỏi một từ | `ExerciseMapper.kt` | `require(dto.wordIds.isNotEmpty()) { "no word" }` | xóa dòng | `brokenQuestion_dropsOnlyThatQuestion` (empty word ids) |
 | Mã enum đúng hợp đồng | `core/api/src/main/kotlin/com/vglstudio/tuthanh/core/api/LearningPath.kt` | `"score_too_low"` | `"score_low"` | `ReadPathTest.everyCode_isRead` |
+| Một thanh sai thì bỏ cả danh sách | `PathDtos.kt` | `return if (tones.size == items.size) tones else emptyList()` | `return tones` | `ReadPathTest.unusableTones_leaveTheLessonWithoutTones` |
+| Một dòng log cho cả lộ trình | `PathDtos.kt` | `lessons.firstOrNull()?.let { first ->` | `lessons.forEach { first ->` | `ReadPathTest.manyLessonsWithoutTones_logOneLine` |
 | Đường dẫn sai trong câu | `ExerciseMapper.kt` | `block.image?.let { AssetPath(it) }` | `block.image?.let { runCatching { AssetPath(it) }.getOrNull() }` | `badPathInQuestion_dropsThatQuestion` (card image) |
 | Đường dẫn sai ở từ được hỏi | `ExerciseMapper.kt` | `requireNotNull(word.audio) { "word without audio" }` | xóa dòng | `badPathOfAskedWord_dropsQuestionsAskingIt` |
 | Đường dẫn sai ở từ tra nghĩa chỉ mất file | `LessonMapper.kt` | `audio = audioOfWord(dto),` | `audio = dto.audio?.let { AssetPath(it) },` | `badPathOfLookedUpWord_keepsQuestion` |
@@ -1774,16 +1827,20 @@ Chạy ngày 2027-01-02 trên máy dev (macOS), ở bản sao tách từ nhánh 
 
 | Việc | Lệnh | Kết quả |
 | --- | --- | --- |
-| Khung của bước 1 và test | `./gradlew :core:api:testDebugUnitTest` | 38 test, 37 đỏ vì khung trả `InvalidResponse`; chỉ `sentCodes_matchContract` xanh, đúng cột "Với khung" |
+| Khung của bước 1 và test | `./gradlew :core:api:testDebugUnitTest` | 40 test, 39 đỏ vì khung trả `InvalidResponse`; chỉ `sentCodes_matchContract` xanh, đúng cột "Với khung" |
 | Khung, binding | `./gradlew :app:testStagingDebugUnitTest --tests '*ApiBindingsSourceTest'` | Đỏ |
-| Code đủ | Hai lệnh trên | Xanh, `:core:api` 38 test |
-| 15 đột biến ở mục 4 | Như mục 4 | Mỗi đột biến đỏ đúng test ở cột cuối |
+| Code đủ | Hai lệnh trên | Xanh, `:core:api` 40 test |
+| 17 đột biến ở mục 4 | Như mục 4 | Mỗi đột biến đỏ đúng test ở cột cuối |
 | Định dạng | `./gradlew :core:api:ktlintCheck :app:ktlintCheck` | Lần đầu đỏ, đã sửa code trong plan; sau đó qua |
 | Staging | `./gradlew :app:assembleStagingDebug`, rồi `./gradlew :app:assembleStagingRelease` | Qua. Chưa ai gọi `ContractReader` nên bản release chưa chứng minh gì về R8 với lớp `@Serializable`; T-004 phải thử lại khi có nơi gọi |
 | Đồ thị Hilt của production | `./gradlew :app:hiltJavaCompileProductionDebug -x processProductionDebugGoogleServices -PadmobAppId=ca-app-pub-3940256099942544~3347511713 -PadUnits=dummy=dummy -PassetsBaseUrl=https://example.invalid/ -PappsFlyerDevKey=dummy` | Qua, đồ thị sinh ra có `ProductionApiModule` |
-| Cổng chất lượng | `scripts/check.sh` | Qua: 2562 test, 0 lỗi, ở bản chưa có luật âm tiết |
+| Cổng chất lượng | `scripts/check.sh` | Qua: 2562 test, 0 lỗi, ở bản chưa có luật âm tiết và chưa có `mainTones` |
 
 Luật âm tiết (`readSyllables`, test `toneOutsideContract_dropsTheWord`) thêm sau lần chạy trọn trên. Với luật này đã chạy lại: test mới trên code cũ (đỏ ở ca `tone` 0, 37 test khác xanh), khung, code đủ của `:core:api`, đột biến xóa dòng kiểm thanh, `:core:api:ktlintCheck`. Chưa chạy lại 14 đột biến kia, các lệnh của `:app` và `scripts/check.sh`; luật chỉ đổi `LessonMapper.kt` và hai file test của `:core:api`.
+
+`mainTones` thêm sau cùng, chạy ở bản sao có cả code của T-004 và T-018. Đã chạy: khung (39 test, 38 đỏ), code đủ, `:core:api:ktlintCheck`, đột biến "Một thanh sai thì bỏ cả danh sách", `:app:assembleStagingDebug`, `ApiBindingsSourceTest` và lệnh Hilt của production. Cách đọc thẳng (`val mainTones: List<Int> = emptyList()`, không kiểm) làm đúng một test đỏ là `unusableTones_leaveTheLessonWithoutTones`. Chưa chạy lại 15 đột biến kia, `:app:assembleStagingRelease` và `scripts/check.sh`.
+
+Sau rà soát, dòng WARN của `mainTones` gộp thành một dòng cho cả lộ trình. Đã chạy lại ở cùng bản sao: trên code ghi mỗi bài một dòng, đúng hai test đỏ (`unusableTones_leaveTheLessonWithoutTones`, `manyLessonsWithoutTones_logOneLine`); khung (40 test, 39 đỏ), code đủ, `:core:api:ktlintCheck`, test của `:core:api-fake` (52 test, xanh), hai đột biến "Một thanh sai thì bỏ cả danh sách" và "Một dòng log cho cả lộ trình". Chưa chạy lại 15 đột biến kia, các lệnh của `:app` và `scripts/check.sh`.
 
 Lệnh production chỉ biên dịch, dùng mã thử công khai của Google và giá trị giả trên dòng lệnh, không lưu gì vào repo. Chưa ai tiêm hai repository, nên lần qua này chứng minh module biên dịch được và nằm trong đồ thị, chưa chứng minh một ViewModel tiêm được.
 
@@ -1804,7 +1861,7 @@ Chưa thử: phần sửa hợp đồng ở bước 6 (chỉ là tài liệu), v
 
 ## 6. Ảnh hưởng chéo
 
-- **File dùng chung bị chạm:** chỉ `docs/research/lesson-contract.md`, thêm các đoạn ở bước 6; chữ đã có chỉ đổi một dòng, về dạng đường dẫn file ở mục 2. Không script, workflow hay test nào đọc file này.
+- **File dùng chung bị chạm:** chỉ `docs/research/lesson-contract.md`, thêm các đoạn ở bước 6; chữ đã có chỉ đổi hai dòng: dạng đường dẫn file ở mục 2, và dòng `mainHanzi`, `mainPinyin` của bảng ở mục 8.1. Không script, workflow hay test nào đọc file này.
 - **Test quét mã nguồn có sẵn:** `app/src/test/kotlin/com/vglstudio/tuthanh/LocalRemoteValuesSourceSetTest.kt` và hai test `...SourceSetTest` cạnh nó quét `app/src/`, tìm ký hiệu của quảng cáo và Remote Config; hai Hilt module mới không có ký hiệu đó. `AppShellNoAdsSourceTest` của T-002 cũng vậy.
 - **Task có thể chạy song song:** T-002, T-006, T-007 không sửa file nào ở mục 3.2.
 - **Đề xuất thứ tự chạy:** sau T-001, trước T-004, T-011, T-015, T-018. T-018 merge trước hay sau T-004 đều được nhờ `StagingApiModule`.
@@ -1821,6 +1878,7 @@ Chưa thử: phần sửa hợp đồng ở bước 6 (chỉ là tài liệu), v
 2. Từ được hỏi mà không có `audio` (thiếu trường, không phải sai dạng) thì câu có bị bỏ không? Đề xuất: bỏ như đường dẫn sai. Mẫu từ nào của hợp đồng cũng có `audio`, và câu chọn nghĩa kiểu `text` lấy tiếng từ đó. **Trả lời: có.**
 3. Đặt binding tạm ở `app/src/staging`, ngoài hai thư mục ở mục File chính của ticket? Đề xuất: có, để T-018 không phải chờ T-004. **Trả lời: có.**
 4. Câu chọn nghĩa có từ hai đáp án trở lên trong `answer` thì coi là hỏng? Đề xuất: có, vì hợp đồng chỉ có mẫu một đáp án và chưa nói phải chọn đủ hay chọn một trong số đó. **Trả lời: có.**
+5. Ô mốc bài trong thiết kế vẽ đường thanh từng âm tiết, mà `mainPinyin` là chuỗi liền. Thêm `mainTones` vào lộ trình? Đề xuất: có, backend phải gửi; thiếu hay sai thì app không vẽ đường thanh, không làm hỏng lộ trình. **Trả lời: có (AI theo ADR-1008, 2027-01-02).**
 
 ## 9. Quyết định duyệt
 

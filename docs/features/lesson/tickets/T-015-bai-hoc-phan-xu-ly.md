@@ -29,6 +29,7 @@ Làm ViewModel và các trạng thái của một bài, từ lúc tải tới kh
 - Gửi lỗi thì giữ điểm và cho "Gửi lại" với cùng mã chống gửi trùng; không nói bài sau đã mở. Máy chủ trả lời mà `lessonResult` là `null` thì coi là chưa gửi xong: cùng trạng thái đó, gửi lại với cùng `sessionId` và `attemptId`.
 - Máy chủ trả `score` là `null` và `passed` là `false` (không còn câu tính điểm nào sau khi trừ `omitted` và câu bị từ chối, và có ít nhất một câu bị từ chối) thì vào trạng thái chưa tính được điểm.
 - Ghi log mã lỗi và mã câu của từng câu `rejected` trong câu trả lời của máy chủ; không ghi nội dung câu hay câu trả lời của người học (`docs/research/lesson-contract.md`, mục 5).
+- Lượt gửi kết quả chạy tiếp khi người học rời màn kết quả (không nằm trong `viewModelScope`); xong thì phát tín hiệu kết quả đã ghi ở một chỗ trong core mà feature khác nghe được. Plan T-015 chọn chỗ. T-020 nối tín hiệu này vào lộ trình.
 - "Tải lại bài" (KB-11, KB-36): trạng thái đang tải lại, rồi về đang học với các câu thiếu khi có file về, hay ở lại màn đó khi vẫn thiếu. Luật chọn câu ở T-011.
 - Thoát: chưa làm câu nào hay bài đã chốt thì ra ngay; còn lại thì hỏi.
 - Ba sự kiện `lesson_started`, `lesson_completed`, `lesson_exited` theo spec, mục 6. Lượt chưa tính được điểm vì câu bị từ chối thì `lesson_completed` bỏ trống `score`, `passed` là `false`.
@@ -44,6 +45,7 @@ Làm ViewModel và các trạng thái của một bài, từ lúc tải tới kh
 ## File chính
 
 - `feature/lesson/`: `LessonViewModel`, `LessonUiState`.
+- Một module trong `core/`: chỗ phát tín hiệu kết quả đã ghi, plan chọn.
 
 ## Tài liệu cần đọc
 
@@ -53,13 +55,14 @@ Làm ViewModel và các trạng thái của một bài, từ lúc tải tới kh
 
 ## Rủi ro sơ bộ
 
-Cao, do điểm chặn 4 (thêm ba sự kiện phân tích). Sự kiện không kèm dữ liệu cá nhân hay chữ người học.
+Cao, do điểm chặn 4 (thêm ba sự kiện phân tích) và điểm chặn 7 (chỗ phát tín hiệu nằm trong core). Sự kiện không kèm dữ liệu cá nhân hay chữ người học.
 
 ## Định nghĩa hoàn thành
 
 - [ ] Phần xử lý của các tiêu chí thuộc lát 1 đạt, có unit test cho từng trạng thái.
 - [ ] Test tự tải lại chỉ một lần; gửi lại dùng cùng mã; `score` là `null` ở cả hai trường hợp `passed`.
 - [ ] Test `lessonResult` là `null`: có "Gửi lại", gửi lại cùng mã, lần sau có kết quả thì theo máy chủ.
+- [ ] Test rời màn kết quả khi đang gửi: lượt gửi vẫn chạy tới khi xong, và tín hiệu kết quả đã ghi phát đúng một lần; gửi lỗi thì không phát.
 - [ ] Test "Tải lại bài": tải được thì học các câu thiếu, vẫn thiếu thì ở lại màn đó.
 - [ ] Test hàm lấy bài nhận đúng danh sách dạng bài đã đăng ký.
 - [ ] Mỗi sự kiện ghi đúng lúc, đúng một lần, đúng tham số, có test.

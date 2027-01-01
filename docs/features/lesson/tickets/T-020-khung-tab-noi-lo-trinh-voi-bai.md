@@ -25,6 +25,7 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 
 - Khung bốn tab Học, Ôn tập, Luyện, Tôi; ba tab chưa làm mở màn "Sắp có".
 - Nối lộ trình với bài học: bấm "Học" vào thẳng bài; nút chính ở kết quả mở bài tiếp theo; "Về lộ trình" thì lộ trình cập nhật.
+- Nối tín hiệu kết quả đã ghi của T-015 vào `PathViewModel` để lộ trình tải lại, kèm test: người học về lộ trình trước khi máy chủ ghi xong thì lộ trình vẫn tự cập nhật.
 - Theo cờ: `feature_path_enabled` tắt thì giữ màn mẫu như hiện nay; `feature_lesson_enabled` tắt thì lộ trình không mở bài, plan chốt cách báo.
 - `ScreenName` cho các màn mới.
 - Sửa `AppLaunchTest` trên emulator: staging bật cờ nên chờ màn lộ trình thay cho `sample_screen`; kiểm lại các kịch bản máy đang chờ `sample_screen`.
@@ -39,6 +40,7 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 ## File chính
 
 - `app/`: `AppNavHost`, khung tab, màn "Sắp có", `ScreenName`, `app/src/androidTest/.../AppLaunchTest`, `app/src/deviceScenarios/`.
+- `feature/path/`: `PathViewModel` và test của nó, chỉ để nối tín hiệu của T-015.
 
 ## Tài liệu cần đọc
 
@@ -48,11 +50,12 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 
 ## Rủi ro sơ bộ
 
-Trung bình: chỉ sửa `:app`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Chờ T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Trung bình: chỉ sửa `:app` và `PathViewModel`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Chờ T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 
 - [ ] Trên staging: học trọn một bài từ lộ trình tới kết quả, bài sau mở; có test tự động với máy chủ giả.
+- [ ] Test `PathViewModel`: có tín hiệu kết quả đã ghi thì lộ trình tải lại.
 - [ ] Chưa đạt thì bài sau vẫn khóa; cờ tắt thì app như hiện nay; có test cho cả hai.
 - [ ] Có kịch bản máy cho luồng trên, mang mã T-020.
 - [ ] CI qua toàn bộ, đã merge; `ui-test` sau merge xanh.

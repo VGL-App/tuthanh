@@ -85,7 +85,8 @@ Code Kotlin nằm ở gói `com.vglstudio.tuthanh.core.api.fake`. Không đổi 
               "passScore": 80,
               "estimatedMinutes": 4,
               "mainHanzi": "东西",
-              "mainPinyin": "dōngxi"
+              "mainPinyin": "dōngxi",
+              "mainTones": [1, 5]
             },
             {
               "lessonId": "hsk1-u01-l02",
@@ -97,7 +98,8 @@ Code Kotlin nằm ở gói `com.vglstudio.tuthanh.core.api.fake`. Không đổi 
               "passScore": 80,
               "estimatedMinutes": 4,
               "mainHanzi": "老师",
-              "mainPinyin": "lǎoshī"
+              "mainPinyin": "lǎoshī",
+              "mainTones": [3, 1]
             }
           ]
         }
@@ -1219,7 +1221,7 @@ Không có. Lỗi biên dịch hay ktlint thì sửa tại chỗ (ADR-0051, L5).
 | TC-1 | Unit test | `SampleContentTest.onlyTheUnknownType_isSkipped`, `everyLesson_hasFiveScoredQuestions`, `path_isOneUnitWithTheLessons` |
 | TC-2 | Unit test | `SampleContentTest.firstSliceTypes_areAllUsed`, `wordCards_withAndWithoutImage` |
 | TC-3 | Unit test | `SampleContentTest.assetPaths_useTheVersionFolder` |
-| Nội dung tiếng Trung đúng: số thanh, pinyin và chỗ đặt dấu, đáp án câu chọn nghĩa, chữ giản thể | Unit test | `SampleContentTest.tones_matchThePinyin`, `toneMarks_areOnTheRightVowel`, `chooseMeaning_answerIsTheAskedWord`, `words_matchTheirSyllables`, `sentencesAndOptions_useTheWordsOfTheLesson`, `hanzi_isSimplified`, `mainWord_isTaughtInTheLesson`, `sameWord_isTheSameInEveryLesson` |
+| Nội dung tiếng Trung đúng: số thanh, pinyin và chỗ đặt dấu, đáp án câu chọn nghĩa, chữ giản thể | Unit test | `SampleContentTest.tones_matchThePinyin`, `toneMarks_areOnTheRightVowel`, `chooseMeaning_answerIsTheAskedWord`, `words_matchTheirSyllables`, `sentencesAndOptions_useTheWordsOfTheLesson`, `hanzi_isSimplified`, `mainWord_isTaughtInTheLesson`, `mainTones_matchTheWordInTheLesson`, `sameWord_isTheSameInEveryLesson` |
 | TC-4, chấm điểm | Unit test | `FakeServerTest.exactlyEightyPercent_passes`, `belowEightyPercent_fails`, `firstTryOnly_countsForTheScore`, `retryReceivedFirst_isNotTheFirstTry`, `secondFirstTry_doesNotReplaceTheFirst`, `omittedQuestion_isNotScored`, `questionNeitherSentNorOmitted_countsAsWrong` |
 | TC-4, lộ trình | Unit test | `FakeServerTest.passing_opensTheNextLesson`, `failing_keepsTheNextLessonLocked`, `lowerScoreLater_keepsPassedAndBestScore`, `passingEveryLesson_completesTheUnit` |
 | TC-4, gửi trùng, chuỗi ngày | Unit test | `FakeServerTest.sendingAgain_isDuplicateWithTheSameResult`, `sameAttemptWithOtherContent_keepsTheFirst`, `attemptOfAnotherSession_isDuplicateAndNotCounted`, `sessionOfAnotherLesson_isRefused`, `secondSessionOfTheDay_doesNotIncreaseTheStreak`, `nextDay_startsWithNoMinutes`, `sessionWithNothingRecorded_countsAsStudied`, `concurrentCopies_areRecordedOnce` |
@@ -1500,6 +1502,15 @@ class SampleContentTest {
             val onPath = fixture.lessonOnPath(lesson.id)
             val newWords = lesson.newWordIds.map { lesson.words.getValue(it) }.map { it.hanzi to it.pinyin }
             assertTrue(onPath.mainHanzi, (onPath.mainHanzi to onPath.mainPinyin) in newWords)
+        }
+    }
+
+    @Test
+    fun mainTones_matchTheWordInTheLesson() = runTest {
+        lessons().forEach { lesson ->
+            val onPath = fixture.lessonOnPath(lesson.id)
+            val word = lesson.words.values.single { it.hanzi == onPath.mainHanzi }
+            assertEquals(onPath.mainHanzi, word.syllables.map { it.tone }, onPath.mainTones)
         }
     }
 
@@ -2094,11 +2105,11 @@ class StagingApiModuleTest {
 }
 ```
 
-**Test viết trước thất bại vì đâu.** Với khung của bước 1, cả 51 test của `:core:api-fake` đỏ: mọi lời gọi trả `InvalidResponse`, và `hanzi_isSimplified` đỏ vì chưa có file JSON (đã chạy, mục 4.1).
+**Test viết trước thất bại vì đâu.** Với khung của bước 1, cả 52 test của `:core:api-fake` đỏ: mọi lời gọi trả `InvalidResponse`, và `hanzi_isSimplified` đỏ vì chưa có file JSON (đã chạy, mục 4.1).
 
 **Đột biến đối chứng.** Đổi tạm bằng công cụ sửa tệp, chạy `git diff --stat -- <tệp>`, chạy test của module, rồi trả về bằng `git checkout -- <tệp>`. `S` là `FakeServer.kt`, `C` là `FakeScoring.kt`, `P` là `FakeProgress.kt`, `L1` là `hsk1-u01-l01.json`, `L2` là `hsk1-u01-l02.json`, `M` là `StagingApiModule.kt`.
 
-Cả 23 đột biến đã chạy thử (mục 4.1). Cột cuối là đúng các test đã đỏ, không có test nào khác đỏ trong lần chạy đó.
+Cả 24 đột biến đã chạy thử (mục 4.1). Cột cuối là đúng các test đã đỏ, không có test nào khác đỏ trong lần chạy đó.
 
 | Số | Tệp và chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- |
@@ -2125,6 +2136,7 @@ Cả 23 đột biến đã chạy thử (mục 4.1). Cột cuối là đúng cá
 | 21 | S: dòng `if (known != null) return ...` | thêm ngay trước nó dòng `if (known != null) session.attempts[result.attemptId] = ReceivedAttempt(result, known.refusal)` | `sameAttemptWithOtherContent_keepsTheFirst`, `attemptOfAnotherSession_isDuplicateAndNotCounted` |
 | 22 | L1: `"answer": ["a"]` (câu `e02`) | `"answer": ["b"]` | `chooseMeaning_answerIsTheAskedWord` |
 | 23 | L2: `"pinyin": "xué", "initial"` (từ `w_xuesheng`) | `"pinyin": "xúe", "initial"` | `toneMarks_areOnTheRightVowel` |
+| 24 | `path.json`: `"mainTones": [1, 5]` | `"mainTones": [1, 1]` | `mainTones_matchTheWordInTheLesson` |
 
 **Ngoại lệ viết test trước:** `StagingApiModuleTest` vào commit code vì gọi hàm chưa có (bước 1). Đột biến 12 và 13 chứng minh nó bắt được lỗi. `ApiBindingsSourceTest`, `ProductionModulesTest` là test có sẵn, xanh trước và sau.
 
@@ -2134,13 +2146,14 @@ Chạy ngày 2027-01-02 trên máy dev (macOS), ở bản sao có đủ code c�
 
 | Việc | Lệnh | Kết quả |
 | --- | --- | --- |
-| Khung của bước 1 và test | `./gradlew :core:api-fake:testDebugUnitTest --continue` | 51 test, 51 đỏ |
-| Code đủ | Lệnh trên | Xanh, 51 test |
+| Khung của bước 1 và test | `./gradlew :core:api-fake:testDebugUnitTest --continue` | 52 test, 52 đỏ |
+| Code đủ | Lệnh trên | Xanh, 52 test |
+| Code đủ, `path.json` chưa có `mainTones` | Lệnh trên | Đúng một test đỏ: `mainTones_matchTheWordInTheLesson` |
 | `FakeServer.kt`, `FakeScoring.kt` và JSON của bản trước rà soát, test của bản cuối | Lệnh trên | Đúng 5 test đỏ: `secondFirstTry_doesNotReplaceTheFirst`, `attemptOfAnotherSession_isDuplicateAndNotCounted`, `sessionOfAnotherLesson_isRefused`, `lostAnswer_isRecordedAnyway`, `withheldResult_comesWithTheNextSubmission`. Sáu test thêm còn lại xanh vì code cũ đã đúng; đột biến 2, 19 đến 23 chứng minh chúng bắt được lỗi |
 | Định dạng | `./gradlew :core:api-fake:ktlintCheck :app:ktlintCheck` | Qua. Một chỗ xuống dòng trong `FakeScoring.kt` làm lần trước đó đỏ, đã sửa ngay trong plan |
-| Test của `:app` | `./gradlew :app:testStagingDebugUnitTest --tests '*StagingApiModuleTest'` | Xanh, 2 test. `ApiBindingsSourceTest` (1 test) và `ProductionModulesTest` (3 test) xanh ở bản trước rà soát, chưa chạy lại |
+| Test của `:app` | `./gradlew :app:testStagingDebugUnitTest --tests '*StagingApiModuleTest'` | Xanh, 2 test. `ApiBindingsSourceTest` (1 test) và `ProductionModulesTest` (3 test) cũng xanh, chạy lại ở bản có `mainTones` |
 | `StagingApiModuleTest` khi `StagingApiModule` còn bản của T-003 (bản trước rà soát) | Lệnh trên | Đỏ vì không biên dịch được: thiếu `fakeServer`, hai hàm kia chưa nhận tham số. Đỏ ở câu khẳng định thì xem đột biến 12, 13 |
-| 23 đột biến | Đột biến 12, 13: `:app`, chỉ `*StagingApiModuleTest`; còn lại: `./gradlew :core:api-fake:testDebugUnitTest --rerun` | Đủ 23 đột biến đỏ. Đột biến 8 chạy 5 lần, đỏ cả 5 |
+| 24 đột biến | Đột biến 12, 13: `:app`, chỉ `*StagingApiModuleTest`; còn lại: `./gradlew :core:api-fake:testDebugUnitTest --rerun` | Đủ 24 đột biến đỏ. Đột biến 8 chạy 5 lần, đỏ cả 5. Đột biến 1 tới 23 chạy trước khi thêm `mainTones`, chưa chạy lại; đột biến 24 chạy sau |
 | Bản staging debug (bản trước rà soát) | `./gradlew :app:assembleStagingDebug`, rồi `unzip -l` | Qua; APK có đủ ba file `fake-api/*.json` |
 | Bản staging release (bản trước rà soát) | `./gradlew :app:assembleStagingRelease`, rồi `unzip -l` | Qua; APK có đủ ba file `fake-api/*.json`. R8 bỏ hết code dùng chúng, xem dưới |
 | Test có sẵn | `scripts/existing-tests.py <plan>` | 0 test ở code của T-003, khớp mục 3.5. Ở bản sao có code của plan này: 5 test, plan đã nhắc tới cả 5 |
