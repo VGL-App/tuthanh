@@ -1,7 +1,7 @@
 ---
 ticket: T-002
 title: Vỏ app không quảng cáo
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -302,3 +302,16 @@ Phiên chính đồng ý đề xuất của cả ba câu. Không còn câu nào 
 - **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 1 chặn (lint `MissingClass`), 2 nên sửa, đều đã sửa; các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa. Plan chạm quảng cáo, dữ liệu và hộp thoại đồng ý: báo dev trước khi duyệt, không chờ trả lời (ADR-1008, mục 5). Phiên chính đã báo dev trong phiên ngày 2027-01-02 về việc ngừng SDK quảng cáo và hộp thoại đồng ý, gỡ AppsFlyer, chặn sao lưu.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-01, phiên bản plan 1
+
+- **Kết quả:** đã merge (e845e27)
+- **Nhánh, PR:** `claude/T-002-vo-app-khong-quang-cao`, PR #9
+- **Đã làm:** vỏ app không khởi động SDK quảng cáo và không hỏi đồng ý; gỡ AppsFlyer; gỡ bốn provider quảng cáo; chặn sao lưu; tắt bốn khóa quảng cáo của Firebase
+- **Test viết trước:** 15 test đỏ đúng lý do ở 31bf6e9, trước khi viết code (6781180)
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2534 test, 102 ảnh không đổi, `:app:assembleStagingRelease` qua
+- **Đối chứng của bước 5 (input của task `Test` ở `:core:analytics`):** thêm `// implementation(libs.appsflyer)` vào `feature/sample/build.gradle.kts` thì task chạy lại và `noBuildFile_declaresTheSdk` đỏ. Ba đột biến thêm ngoài plan (bỏ dòng `remove` của Unity, đặt một khóa Firebase thành `true`, bỏ một vùng trong `device-transfer`) đều đỏ đúng test
+- **Lệch so với plan:** không lệch về hành vi. `AppShellNoAdsSourceTest` giữ nguyên chuỗi ký tự khi bỏ chú thích, để `//` trong URL không che code phía sau. Năm câu khẳng định cũ viết lại đúng mục 3.5 (ADR-0031): `always_adFree`, `permissionsAreExactlyTheAllowedSet`, `queriesAreExactlyTheAllowedSet`, `noFile_importsTheSdk`, `noBuildFile_declaresTheSdk`
+- **Việc còn lại:** câu về hộp thoại đồng ý quảng cáo trong `CLAUDE.md` không còn đúng, sửa ở PR tài liệu riêng
+- **Cần người xem:** mở bản staging đã rút gọn trên máy thật (mục 4, dòng cuối của bảng)

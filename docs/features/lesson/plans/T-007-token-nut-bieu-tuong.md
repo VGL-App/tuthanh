@@ -1,7 +1,7 @@
 ---
 ticket: T-007
 title: Token, nút và biểu tượng
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -535,3 +535,16 @@ Năm câu đã được trả lời ở lần rà soát:
 - **Ghi chú:** Rà soát độc lập bằng agent `reviewer` ngữ cảnh mới: lần đầu 2 chặn (đệm ngang của nút, test màu chữ kiểu `Text`), 4 nên sửa, đều đã sửa; các lần rà phần đổi và rà cả danh sách chạy đều 0 chặn, lần cuối không còn điểm nên sửa.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-01, phiên bản plan 1
+
+- **Kết quả:** đã merge (c3891b1)
+- **Nhánh, PR:** `claude/T-007-token-nut-bieu-tuong`, PR #10
+- **Đã làm:** token khoảng cách, bán kính, nét, cỡ; `AppButton`, `AppIconButton`, `AppChip`; 16 biểu tượng; sửa `PrimaryButton`, `ProgressBar`; tách trang catalog
+- **Test viết trước:** 33 test đỏ đúng lý do ở c9267ab, trước khi viết code (ae3f762); ảnh chuẩn ở 8a1893f
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2572 test, 108 ảnh (31 ảnh cũ ghi lại, 6 ảnh mới, không ảnh nào khác cỡ), `:app:assembleStagingRelease` qua. Lệnh so `pathData` in `16 []`
+- **Đối chứng:** cả năm đỏ đúng test: vùng chạm chip cao 36 thay vì 48; `check` không vẽ gì; màu chữ nút `#12152B` thay vì `#2338DB`; nền nút mờ `#D8D9E1` thay vì `#DDE1EE`; chữ chip ở 200% cần 32,3 trong khung 24
+- **Lệch so với plan:** không lệch về hành vi. `CatalogTestSupport.kt` có thêm hai hàm phụ `hexOf`, `textLayout`. Một câu khẳng định cũ viết lại đúng mục 3.5 (ADR-0031): `primaryButton_withIcon_showsIconAndText_andClicks`, 26 thành 32
+- **Việc còn lại:** khe nhỏ ở chỗ nối của `ProgressBar`, xem lại khi làm `ScoreGauge` (T-010); `AppChip` chưa dùng cho nhãn dài
+- **Cần người xem:** sáu ảnh chuẩn mới ở `core/designsystem/src/test/screenshots/`
