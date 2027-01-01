@@ -21,6 +21,9 @@ internal val OnestFamily = FontFamily(
     Font(R.font.onest_extrabold, FontWeight.ExtraBold),
 )
 
+/** Language of every Chinese text, for the font of the device and for screen readers. */
+internal val HanziLocale = LocaleList("zh-Hans")
+
 /** Type scale of the "Bốn thanh" design (ADR-0008); BrandTokensTest checks it against the token file. */
 internal val AppTypography: Typography = Typography().run {
     Typography(
@@ -91,5 +94,5 @@ private fun TextStyle.hanzi(size: Int, line: Int, weight: FontWeight): TextStyle
     lineHeight = line.sp,
     fontWeight = weight,
     letterSpacing = 0.sp,
-    localeList = LocaleList("zh-Hans"),
+    localeList = HanziLocale,
 )
