@@ -593,6 +593,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi xem màn này thì thấy các câu sai; câu của phần kiểu đề gộp một dòng, nói câu nào sai, câu nào bỏ trống.
 - [ ] Khi bấm "Học lại bài 3" thì bắt đầu lại từ câu 1; "Về lộ trình" thì về trang học, bài sau vẫn khóa.
 - [ ] Khi điểm là 79,9% thì bài chưa đạt và màn không ghi 80%.
+- [ ] Khi máy chủ trả `score` là `null` và `passed` là `false` (mọi câu tính điểm đều bị từ chối) thì màn báo chưa tính được điểm, không ghi phần trăm, có nút làm lại bài; lượt này không mở bài sau ([hợp đồng dữ liệu](../../research/lesson-contract.md), mục 5).
 
 ### KB-38. Đạt bài nhưng đã bỏ câu nói
 
@@ -941,3 +942,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: tách lát 0 thành sáu ticket, lúc bài chốt, câu nói chưa làm gửi là bỏ qua, điểm theo máy chủ, lỗi kết nối ở KB-39, gửi lỗi ở lát 1, lát 9 cần lát 8 |
 | 2027-01-02 | AI theo ADR-1008 | Rà soát độc lập lần ba: không có điểm chặn, 6 điểm nên sửa, đã sửa. Ở spec này: bài chỉ chốt khi có câu tính điểm đã xong, thứ tự lý do khi mọi câu bị bỏ (KB-11), ba kiểu đề của chọn nghĩa (KB-13), màn kết quả lúc chờ máy chủ, gói hết hạn và câu bị từ chối (KB-39), file mẫu qua `RemoteAssets` ở lát 0 |
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed` vì chỉ làm khớp với ADR-1001, mục 6, không thêm yêu cầu: KB-11, màn cần cập nhật app có thêm nút "Thử lại". Hợp đồng dữ liệu, mục 5, nói rõ trường hợp mọi câu tính điểm bị máy chủ từ chối |
+| 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-37, giữ `confirmed` vì chỉ khớp với hợp đồng dữ liệu, mục 5: máy chủ trả `score` là `null` thì màn báo chưa tính được điểm, có nút làm lại, bài sau không mở. Tách 20 ticket của lát 0 và lát 1 |

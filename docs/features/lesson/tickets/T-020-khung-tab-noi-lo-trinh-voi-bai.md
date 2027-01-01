@@ -1,0 +1,59 @@
+---
+id: T-020
+title: Khung bốn tab, nối lộ trình với bài học
+feature: lesson
+spec: features/lesson/spec.md
+scenarios: [KB-36]
+owner: Nhật
+status: backlog
+risk: medium
+size: M
+depends_on: [T-004, T-005, T-013, T-014, T-017, T-019]
+sprint:
+plan:
+auto_run:
+created: 2027-01-02
+---
+
+# T-020: KHUNG BỐN TAB, NỐI LỘ TRÌNH VỚI BÀI HỌC
+
+## Mô tả
+
+Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người học mở app thấy lộ trình, học trọn một bài, xem kết quả, rồi bài sau mở. Ticket cũng hoàn tất phần nối của KB-1 và KB-3 ở spec `path`; `scenarios` chỉ ghi được kịch bản của một spec.
+
+## Phạm vi
+
+- Khung bốn tab Học, Ôn tập, Luyện, Tôi; ba tab chưa làm mở màn "Sắp có".
+- Nối lộ trình với bài học: bấm "Học" vào thẳng bài; nút chính ở kết quả mở bài tiếp theo; "Về lộ trình" thì lộ trình cập nhật.
+- Theo cờ: `feature_path_enabled` tắt thì giữ màn mẫu như hiện nay; `feature_lesson_enabled` tắt thì lộ trình không mở bài, plan chốt cách báo.
+- `ScreenName` cho các màn mới.
+- Sửa `AppLaunchTest` trên emulator: staging bật cờ nên chờ màn lộ trình thay cho `sample_screen`; kiểm lại các kịch bản máy đang chờ `sample_screen`.
+- Test kiểm khi `feature_path_enabled` tắt (mặc định của production) thì không có lối tới màn "Sắp có".
+
+**Không bao gồm:**
+
+- Gỡ màn mẫu; feature cho ba tab còn lại.
+- Test phát hành "không còn lối nào tới màn Sắp có" khi cờ bật cho người dùng thật (trước khi phát hành, spec `path`, mục 9).
+- Các tiêu chí của KB-36 để lại cho lát sau, theo bảng ở mục 9 của spec `lesson`.
+
+## File chính
+
+- `app/`: `AppNavHost`, khung tab, màn "Sắp có", `ScreenName`, `app/src/androidTest/.../AppLaunchTest`, `app/src/deviceScenarios/`.
+
+## Tài liệu cần đọc
+
+- Spec `path`, KB-1, KB-3 và đoạn "Tab và lối đi chưa làm" ở mục 9; spec `lesson`, KB-36 và mục 9, lát 1.
+- `docs/features/path/design/README.md`, mục 4; `docs/features/lesson/design/README.md`, mục 4; `components.md` của `lesson`, mục 4, phần `BottomNav`.
+- `CLAUDE.md`, mục Viết một feature mới, ý 6 (điều hướng) và ý test trên emulator.
+
+## Rủi ro sơ bộ
+
+Trung bình: chỉ sửa `:app`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Nên làm sau T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+
+## Định nghĩa hoàn thành
+
+- [ ] Trên staging: học trọn một bài từ lộ trình tới kết quả, bài sau mở; có test tự động với máy chủ giả.
+- [ ] Chưa đạt thì bài sau vẫn khóa; cờ tắt thì app như hiện nay; có test cho cả hai.
+- [ ] Có kịch bản máy cho luồng trên, mang mã T-020.
+- [ ] CI qua toàn bộ, đã merge; `ui-test` sau merge xanh.
+- [ ] Đã được nghiệm thu chéo và nghiệm thu cuối trên bản staging.
