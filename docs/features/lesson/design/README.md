@@ -464,6 +464,7 @@ Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
 | Kịch bản | Chữ | Khóa | Tiếng Anh |
 | --- | --- | --- | --- |
 | KB-3, Hán Việt cùng nghĩa; nhãn do plan T-009 đặt | Hán Việt | `exercise_hanviet_label` | Sino-Vietnamese reading |
+| KB-3, câu có từ hai từ có Hán Việt; do plan T-009 đặt, không dịch | Hán Việt: 老师 | `exercise_hanviet_of_word` | `%1$s: %2$s` |
 | KB-6 | Đã lưu | `exercise_word_saved` | Saved |
 | KB-13, đề tiếng Việt | Từ nào có nghĩa này? | `exercise_choose_hanzi_title` | Which word has this meaning? |
 | KB-13, đề chỉ nghe | Từ bạn nghe có nghĩa là gì? | `exercise_choose_meaning_listen_title` | What does the word you hear mean? |
