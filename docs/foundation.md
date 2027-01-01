@@ -332,3 +332,131 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - mỗi quyết định tự làm ghi vào mục "Quyết định AI đã tự làm" của báo cáo (task, loại, quyết định, lý do, cách hoàn tác), và mục Cần người kiểm tra luôn có dòng `- [ ] Quyết định AI đã tự làm: <N>`
 - rà soát độc lập xét mỗi lệch L1 tới L7, L10, L11 kèm lệnh tái hiện của L11, xét L12 ở vòng rà soát lại của điểm nên sửa kèm `git diff -w`, xét L13 ở vòng đó kèm `git diff` của phần sửa và câu của plan mà phần sửa dựa vào
 - lệch ngoài danh sách hay không đủ điều kiện của mục mình là mức chặn
+
+## Quyết định riêng của app
+
+### [ADR-1001](adr/1001-backend-qua-core-api.md): App có backend, gọi qua `:core:api` bằng Retrofit và OkHttp; file tĩnh vẫn ở R2 chỉ thêm mới
+
+- chỉ gọi API máy chủ trong `:core:api`
+- feature chỉ dùng interface repository và model của `:core:api`, không thấy DTO hay lớp HTTP
+- bản giả nằm ở `:core:api-fake`, bản production không phụ thuộc module này
+- không viết địa chỉ máy chủ trong feature hay module core, không tạo giá trị production
+- gặp dạng bài lạ hay câu đọc không được thì bỏ qua câu đó và ghi log, không dừng app, có test cho trường hợp này
+- `:core:api` kiểm dạng đường dẫn file khi đọc JSON, sai dạng thì xử lý như câu không đọc được, không để `AssetPath` ném lỗi, có test
+- mã khách do máy chủ cấp, không dùng mã thiết bị
+- không tự tính mở khóa, chuỗi ngày hay lịch ôn trên máy
+- chỉ lưu trên máy các loại dữ liệu trong bảng ở mục 1 của ADR-1001, mốc "hôm nay đã học" chỉ dùng cho nhắc học
+- mọi lời gọi ghi được thử lại phải có mã chống trùng
+- kết quả bài chỉ xóa khỏi hàng chờ khi máy chủ trả đã ghi, đã có hay từ chối hẳn cho `attemptId` đó, hoặc khi người học đồng ý bỏ (ADR-1003)
+- từ chối hẳn thì ghi log mã lỗi rồi xóa, lỗi tạm thời thì giữ, có test cho từng nhánh
+- lỗi kết nối và quá thời gian báo qua `NetworkFailureReporter`, trừ đúng một trường hợp là chờ chấm phát âm quá 15 giây mà `:core:network` cho biết máy vẫn có mạng: khi đó chỉ trả lỗi cho màn câu nói, giữ bản ghi và gửi lại cùng `attemptId`, có test cho cả ba nhánh (quá giờ có mạng thì không báo, quá giờ mất mạng thì báo, không kết nối được thì báo) và test gửi lại dùng cùng `attemptId`
+- lỗi máy chủ đưa vào `UiState` kèm thử lại
+- không ghi log mã phiên, thân lời gọi hay thân câu trả lời
+- file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2
+
+### [ADR-1002](adr/1002-micro-va-ban-ghi-am.md): Xin micro ở lần ghi đầu, từ chối vẫn học được; bản ghi chỉ ở bộ nhớ riêng và xóa khi rời câu
+
+- chỉ ghi âm qua `:core:audio`, feature không gọi API ghi âm của Android
+- chỉ xin `RECORD_AUDIO` sau khi người học chạm nút ghi và đồng ý ở màn giải thích
+- khai báo micro là phần cứng không bắt buộc
+- từ chối quyền hay không có micro thì bài vẫn học tới hết, có test cho trường hợp này
+- hết lượt chấm thì vẫn ghi âm để tự so, bản ghi không gửi đi, ghi `self_checked` chứ không ghi `skipped`, có test
+- không ghi âm khi app ở nền, app vào nền hay mất quyền giữa chừng thì dừng ghi và xóa file dở, có test
+- file ghi âm chỉ nằm trong thư mục cache riêng của app
+- xóa file khi rời câu, thoát bài, ghi lại, và xóa file sót khi mở app, mỗi trường hợp có test
+- không ghi log đường dẫn file, nội dung âm thanh, chữ nghe được hay điểm từng âm
+- không gửi âm thanh tới đâu ngoài backend qua `:core:api`
+- thanh nghe được, đường cao độ, điểm thanh và lời khuyên nói tên thanh nằm sau `feature_tone_feedback_enabled`, mặc định tắt, không tự bật
+- màn kết quả phải dùng được khi `heardTone` và `pitchCurve` là `null`
+
+### [ADR-1003](adr/1003-tai-khoan-khach-va-google.md): Học ngay bằng tài khoản khách, đăng nhập Google để giữ tiến độ, xóa tài khoản được trong app
+
+- không chặn bài học HSK 1 bằng đăng nhập
+- đăng nhập Google chỉ qua Credential Manager và chỉ khi người dùng bấm nút
+- không lưu ID token
+- mã phiên, mã làm mới, khóa của lời gọi tạo khách, tên và email chỉ lưu ở `:core:api`, trong DataStore riêng ở `noBackupFilesDir`
+- không ghi log ID token, mã phiên, mã làm mới, khóa tạo khách, email hay tên
+- manifest của `:app` tự khai báo luật sao lưu loại mọi dữ liệu, có test trên manifest gộp
+- khóa chống trùng của lời gọi tạo khách là ngẫu nhiên, lưu trước khi gọi, có test gọi lại sau khi mất mạng
+- mất hẳn phiên thì báo người dùng và giữ hàng chờ, không lặng lẽ tạo khách mới, có test
+- gửi hàng chờ trước khi gộp, chỉ lỗi tạm thời mới hoãn gộp, gộp lỗi thì giữ nguyên trạng thái khách, có test cho từng nhánh
+- đăng xuất mà còn kết quả chưa gửi được thì báo và hỏi lại, kết quả bị từ chối hẳn không chặn đăng xuất, có test cho cả hai
+- đăng xuất phải xóa phiên và dữ liệu của người đó trên máy và gọi `clearCredentialState()`
+- xóa tài khoản chỉ dọn máy sau khi backend báo xong, dọn đủ hàng chờ, phiên, dữ liệu, bản ghi âm, lịch nhắc và trạng thái đăng nhập, có test
+- màn xóa tài khoản luôn nói gói trên Google Play phải hủy riêng và phần còn lại của gói không dùng được nữa
+- mã client OAuth của production không viết vào repo, build staging không có mã vẫn phải qua
+- giả định "app không có tài khoản" của ADR-0027 không áp dụng ở app này, nhưng vẫn không đặt mã người dùng cho Firebase Analytics hay Crashlytics
+- không thêm cách đăng nhập khác ngoài spec đã duyệt
+
+### [ADR-1004](adr/1004-thanh-toan-google-play.md): Bán gói tháng qua Google Play Billing, đăng nhập Google rồi mới mua; backend xác minh, acknowledge và quyết quyền dùng
+
+- chỉ gọi Play Billing trong `:core:billing`
+- khách xem được màn gói nhưng phải đăng nhập Google rồi mới mở màn mua hay khôi phục, hủy đăng nhập thì không mua, có test
+- màn mua luôn kèm `obfuscatedAccountId` do backend cấp
+- app không bao giờ tự mở quyền từ kết quả của Play, quyền chỉ theo backend
+- app không acknowledge giao dịch
+- giao dịch `PENDING` không mở quyền và không gửi để acknowledge
+- gửi lại token chưa acknowledge mỗi lần app vào foreground dù đang là ai, gửi được không có nghĩa là phiên đó có quyền, có test
+- gói gắn với tài khoản khác thì báo đăng nhập đúng tài khoản đã mua kèm lối liên hệ hỗ trợ, không tự chuyển, có test
+- gói của tài khoản đã xóa chỉ gắn lại khi người dùng đã đăng nhập bấm Khôi phục
+- không mời mua lần nữa khi có giao dịch đang chờ hay chưa xác minh
+- giá luôn lấy từ Google Play, không viết cứng trong code hay chuỗi
+- màn gói luôn nói giá, chu kỳ, tự gia hạn và cách hủy
+- không ghi log purchase token hay mã đơn hàng
+- không thêm gói hay sản phẩm ngoài spec đã duyệt
+
+### [ADR-1005](adr/1005-nhac-hoc.md): Nhắc học bằng thông báo trên máy, chỉ mời sau bài đầu, đặt lịch bằng WorkManager không cần báo thức chính xác
+
+- chỉ mời bật nhắc sau khi học xong bài đầu, không mời lúc mở app
+- chỉ gọi hộp thoại `POST_NOTIFICATIONS` sau khi người học bấm đồng ý ở lời mời của app hay bật trong Cài đặt
+- từ chối thì không tự mời lại
+- không khai báo `SCHEDULE_EXACT_ALARM` hay `USE_EXACT_ALARM`
+- tối đa một thông báo nhắc mỗi ngày, hôm đó đã học trên máy này thì không nhắc, có test với đồng hồ giả
+- mốc "hôm nay đã học" không dùng vào việc khác
+- chữ thông báo đúng nguyên văn đã duyệt trong spec, không trách móc, không dọa mất chuỗi ngày
+- không thêm thông báo đẩy hay loại thông báo khác ngoài spec đã duyệt
+
+### [ADR-1006](adr/1006-ban-1-khong-quang-cao.md): Bản 1 giữ module `:core:ads` trong build nhưng không khởi động SDK quảng cáo và UMP, không có AppsFlyer
+
+- ở bản 1, quy tắc khởi động SDK và hỏi đồng ý của ADR-0045 và phần khởi động AppsFlyer của ADR-0027 không áp dụng, mọi quy tắc khác của hai ADR còn nguyên
+- vỏ app không gọi `ads.start`, `ads.gatherConsent` và không hiện hộp thoại UMP, có test kiểm `app/src/main`
+- ngoại lệ duy nhất là ad gallery ở staging, chỉ khi người mở nó, giữ nguyên code của dự án mẫu
+- không đặt `PrivacyOptionsButton` ở màn nào của app
+- không thêm vị trí quảng cáo
+- `AdFreeStatus` của app luôn bật
+- không sửa `:core:ads` và `build-logic/`
+- manifest gộp không có bốn quyền mã quảng cáo và chỉ có các provider trong danh sách ở mục 3 của ADR-1006, `MergedManifestTest` kiểm cả hai
+- không thêm thư viện `com.appsflyer` khi chưa có ADR mới
+- tín hiệu quảng cáo của Firebase Analytics mặc định tắt
+- không tự mở phát hành ở EU/EEA, Anh, Thụy Sĩ khi chưa có phần xin đồng ý
+- màn hình mới không chừa chỗ cho quảng cáo
+- sau mỗi đợt đồng bộ từ dự án mẫu, kiểm lại các điều trên
+
+### [ADR-1007](adr/1007-net-chu-va-phong-chu-han.md): Dữ liệu nét chữ để trên R2 mỗi chữ một file; phông chữ Hán là Noto Sans SC tập con đóng gói trong app
+
+- nét chữ chỉ tải qua `:core:assets` theo mã Unicode và thư mục phiên bản
+- không sửa nội dung file nét tại chỗ, không trộn dữ liệu nét vào JSON bài, code hay phông
+- sửa nét thì tạo phiên bản mới, ghi chú trong file và công bố theo cùng giấy phép
+- luôn giữ `ARPHICPL.TXT` nguyên văn và giấy phép OFL trong màn giấy phép
+- chữ Hán dùng kiểu chữ Hán của `:core:designsystem`, khai báo ngôn ngữ `zh-Hans`, không viết tên phông trong feature
+- phông chữ Hán có đúng hai độ đậm 700 và 900, mọi kiểu chữ Hán trỏ tới độ đậm có trong phông, không để hệ thống tự làm đậm, có test kiểm mọi kiểu
+- pinyin và tiếng Việt dùng phông Latin của app, không dùng phông chữ Hán
+- thêm độ đậm hay phông khác phải nêu dung lượng trong plan
+
+### [ADR-1008](adr/1008-ai-tu-duyet-o-app-nay.md): Ở app này AI tự duyệt ADR, spec, plan, danh sách chạy và merge PR theo lời giao chung của dev, sau rà soát độc lập
+
+- trong app này, phiên chính tự duyệt ADR, spec, plan, danh sách chạy và tự merge PR, không chờ người, thay phần đòi người đồng ý từng bản của ADR-0048 phần C và B4 tới B6 (người duyệt cả đợt là AI, tóm tắt của đợt gửi dev để biết, không chờ trả lời), `docs/CLAUDE.md`, `docs/README.md`, `docs/auto-run.md`, quyền duyệt ở `docs/risk-scoring.md` mục 3, và câu đòi người duyệt từng bản ở mọi skill và `docs/ops/`
+- đường làm nhanh (ADR-0048 phần A) vẫn cần dev ngồi cùng
+- agent `reviewer` ngữ cảnh mới rà soát ADR, spec, danh sách chạy và PR có code (gồm cả script, workflow, cấu hình build) trước khi merge, rà soát plan trước khi duyệt, còn điểm chặn thì không duyệt, không merge, nội dung đổi sau rà soát thì rà lại phần đổi
+- `plan-check.py`, `run-check.py`, `check.sh` phải qua và chỉ merge bằng `merge-if-green.sh`
+- không làm test qua bằng cách sửa test
+- `main-guard` đỏ thì sửa trước
+- người duyệt ghi "AI theo ADR-1008", không ghi tên dev
+- không tự tiêu tiền, tạo tài khoản dịch vụ, ký hợp đồng, phát hành lên Google Play, chạy `scripts/release.sh`, tạo hay sửa cấu hình production, đọc hay chuyển bí mật, đổi chế độ công khai của repo, không tự duyệt thay đổi làm yếu cổng chất lượng, hook hay quyền lệnh (gồm cả `.github/`, `scripts/check.sh`, `scripts/merge-if-green.sh`, `scripts/plan-check.py`, `scripts/run-check.py`, `scripts/agent-context-guard.py`, phần kiểm tra của `build-logic/`, `.claude/settings.json`, `.claude/agents/`; không chắc có làm yếu không thì coi là có), không tự duyệt bất cứ ADR nào mở rộng quyền của AI hay nới bất cứ mục nào từ 2 tới 7 của ADR-1008, mà báo dev rồi làm tiếp phần khác
+- vẫn tự duyệt được `gradle/libs.versions.toml` và đồng bộ nguyên văn từ dự án mẫu
+- được kích hoạt phiên tự chạy trong hạn mức sẵn có, không mua thêm, hết hạn mức thì chờ làm mới rồi tiếp tục theo `docs/auto-run.md`, báo dev để biết
+- plan chạm quảng cáo, dữ liệu cá nhân hay hộp thoại đồng ý thì báo dev trước khi duyệt, không chờ trả lời
+- không gỡ nhãn `needs-human`, không đóng issue `main-broken` để được merge
+- plan ở PR cuối phiên có nhãn `needs-human` thì phiên chính chép sang PR của đợt, rà soát và duyệt ở đó, để nguyên PR cũ và nhãn, liệt kê PR cũ đó trong tóm tắt gửi dev để dev đóng
+- mỗi lát chạy được phải có bản staging và tóm tắt dễ hiểu cho dev
+- dev thu hồi bằng một câu thì ADR-0048 áp lại đầy đủ từ lúc đó
