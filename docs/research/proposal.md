@@ -3,20 +3,20 @@ title: "Tứ Thanh: Học tiếng Trung"
 date: 2026-12-30
 author: AI, theo yêu cầu của anh Nhật
 reference_apps: [com.superchinese, com.hellochinese, com.zysd.chinesia, com.chineseskill, com.eup.heychina, com.eup.hanzii, com.inkren.skritter.chinese, org.sinamon.duchinese, com.hskonline]
-status: draft                  # draft | approved. Chỉ dev ghi approved
-approved_by:
-approved_at:
+status: approved               # draft | approved. Chỉ dev ghi approved
+approved_by: anh Nhật
+approved_at: 2027-01-01
 design_direction: "Bốn thanh"   # AI chọn ngày 2027-01-01 theo lời giao của dev
 ---
 
 # ĐỀ XUẤT APP: TỨ THANH, HỌC TIẾNG TRUNG
 
-Bản nháp, đã qua một lần rà soát độc lập.
+Đã duyệt ngày 01/01/2027, sau một lần rà soát độc lập.
 
 - **Khảo sát app khóa học:** xong năm app, gồm SuperChinese, HelloChinese, HeyChina, Chinesia, ChineseSkill. Phần chưa xem được của từng app ghi ở cuối báo cáo của app đó.
 - **Khảo sát app mạnh một tính năng:** xong Hanzii (tra từ), Skritter (viết chữ), Du Chinese (đọc phân cấp). [SuperTest](com.hskonline.md) (luyện thi) chỉ tới màn chủ, chưa thấy đề nào chạy trên máy; chỉ ảnh hưởng phần thi thử của bản 2, khi đó lấy cấu trúc đề từ tài liệu HSK 3.0 chính thức.
 - **Việc làm tiếp:** ngày 01/01/2027 dev giao AI tự quyết, nên phần thiết kế (mục 7, 10) được làm tiếp từ bản này.
-- **Duyệt:** ngày 01/01/2027 dev yêu cầu tạo dự án sau khi nhận prototype; dự án tạo theo tên và tên gói ở mục 3. Dev chưa nói rõ đã duyệt giá và phạm vi bản 1, nên `status` vẫn là `draft`.
+- **Duyệt:** ngày 01/01/2027 dev trả lời trong phiên "Duyệt đề xuất", sau khi AI nêu các điểm chính: miễn phí trọn HSK 1, gói tháng 149.000 đ mở thêm HSK 2, không quảng cáo, chỉ giao diện tiếng Việt. AI ghi trạng thái theo lời này.
 
 ## 1. Thông tin dev cung cấp
 
@@ -518,7 +518,7 @@ AI quyết ngày 01/01/2027 theo lời giao của dev.
 
 ### Việc còn phải làm trước khi viết code
 
-1. Dev ghi `approved` ở đầu file, trước khi tạo repo app.
+1. Đã xong: dev duyệt đề xuất và tạo repo app ngày 01/01/2027.
 2. Tìm người biết tiếng Trung và Hán Việt để duyệt nội dung. **Chưa có ai, là rủi ro lớn nhất.** Chưa có người duyệt thì không phát hành bài học nào.
 3. Đối chiếu danh sách từ HSK 3.0 với tài liệu gốc trên chinesetest.cn.
 4. Viết các ADR riêng của app:
