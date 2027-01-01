@@ -25,7 +25,7 @@ Làm bộ phát tiếng dùng chung cho mọi câu hỏi, có nghe chậm. Ticke
 
 - Phát một `File` ở tốc độ thường hoặc 0,7 lần, giữ cao độ.
 - Trạng thái phát là một luồng mà giao diện theo dõi được: đang phát file nào, xong, lỗi.
-- Phát tiếng mới thì tiếng cũ dừng. Có cuộc gọi, app khác phát tiếng hay app vào nền thì dừng, không tự phát tiếp; phát lại thì từ đầu.
+- Phát tiếng mới thì tiếng cũ dừng. Có cuộc gọi, app khác phát tiếng (theo KB-2) hay app vào nền thì dừng, không tự phát tiếp; phát lại thì từ đầu.
 - Lớp giả cho test của module khác.
 
 **Không bao gồm:**
