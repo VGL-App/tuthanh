@@ -349,7 +349,8 @@ ADR có `origin: template` đến từ dự án mẫu: trong app, không sửa; 
 - mọi lời gọi ghi được thử lại phải có mã chống trùng
 - kết quả bài chỉ xóa khỏi hàng chờ khi máy chủ trả đã ghi, đã có hay từ chối hẳn cho `attemptId` đó, hoặc khi người học đồng ý bỏ (ADR-1003)
 - từ chối hẳn thì ghi log mã lỗi rồi xóa, lỗi tạm thời thì giữ, có test cho từng nhánh
-- lỗi kết nối báo qua `NetworkFailureReporter`, lỗi máy chủ đưa vào `UiState` kèm thử lại
+- lỗi kết nối và quá thời gian báo qua `NetworkFailureReporter`, trừ đúng một trường hợp là chờ chấm phát âm quá 15 giây mà `:core:network` cho biết máy vẫn có mạng: khi đó chỉ trả lỗi cho màn câu nói, giữ bản ghi và gửi lại cùng `attemptId`, có test cho cả ba nhánh (quá giờ có mạng thì không báo, quá giờ mất mạng thì báo, không kết nối được thì báo) và test gửi lại dùng cùng `attemptId`
+- lỗi máy chủ đưa vào `UiState` kèm thử lại
 - không ghi log mã phiên, thân lời gọi hay thân câu trả lời
 - file tĩnh chỉ tải qua `:core:assets`, không viết code hay script ghi đè, xóa file trên R2
 
