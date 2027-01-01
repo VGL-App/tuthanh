@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: medium
 size: M
-depends_on: [T-004, T-005, T-013, T-014, T-017, T-019]
+depends_on: [T-002, T-004, T-005, T-013, T-014, T-017, T-019, T-022]
 sprint:
 plan:
 auto_run:
@@ -48,7 +48,7 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 
 ## Rủi ro sơ bộ
 
-Trung bình: chỉ sửa `:app`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Nên làm sau T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Trung bình: chỉ sửa `:app`, nhưng đổi màn đầu của bản staging và chạm test trên emulator, loại test chỉ chạy sau merge. Chờ T-002 vì cả hai đổi vỏ app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 

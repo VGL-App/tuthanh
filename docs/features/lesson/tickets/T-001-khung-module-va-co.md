@@ -25,6 +25,19 @@ Tạo sáu module rỗng và hai cờ tính năng để các ticket sau không c
 
 - Sáu module rỗng, build được: `:core:api`, `:core:api-fake`, `:core:audio`, `:core:exercise`, `:feature:path`, `:feature:lesson`.
 - `:app` phụ thuộc `:core:api-fake` chỉ ở staging (`stagingImplementation`); production không có module này.
+- Khai sẵn mọi phụ thuộc giữa các module của lát 0 và 1, để ticket sau không sửa `build.gradle.kts`:
+
+  | Module | Phụ thuộc |
+  | --- | --- |
+  | `:app` | `:core:api`, `:feature:path`, `:feature:lesson`; thêm `:core:api-fake` ở staging |
+  | `:core:api` | `:core:assets` (kiểm `AssetPath`), `:core:logging` |
+  | `:core:audio` | `:core:logging` |
+  | `:core:exercise` | `:core:api`, `:core:audio`, `:core:assets`, `:core:designsystem`, `:core:data`, `:core:logging` |
+  | `:core:api-fake` | `:core:api`, `:core:assets`, `:core:network` |
+  | `:feature:path` | `:core:api`, `:core:network` |
+  | `:feature:lesson` | `:core:api`, `:core:network`, `:core:exercise`, `:core:audio` |
+
+- `:core:api` áp dụng plugin serialization của Kotlin.
 - Hai cờ `feature_path_enabled` và `feature_lesson_enabled`, mặc định tắt, staging bật sẵn.
 
 **Không bao gồm:**
@@ -50,7 +63,7 @@ Cao, do điểm chặn 7 (module core, cấu hình build).
 
 ## Định nghĩa hoàn thành
 
-- [ ] Sáu module có trong build, `checkModuleDependencies` qua.
+- [ ] Sáu module có trong build, phụ thuộc đúng bảng trên, `checkModuleDependencies` qua.
 - [ ] Production không phụ thuộc `:core:api-fake`, có cách kiểm tự động.
 - [ ] Hai cờ tắt ở mặc định, bật ở staging, có test; danh sách khóa Remote Config khớp code.
 - [ ] CI qua toàn bộ, đã merge vào nhánh chính.

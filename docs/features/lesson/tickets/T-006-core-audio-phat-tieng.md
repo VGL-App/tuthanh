@@ -30,7 +30,7 @@ Làm bộ phát tiếng dùng chung cho mọi câu hỏi, có nghe chậm. Ticke
 
 **Không bao gồm:**
 
-- Tải file (đã có `RemoteAssets`), nút loa (T-009), tự phát khi vào câu (T-012).
+- Tải file (đã có `RemoteAssets`), nút loa (T-009), tự phát khi vào câu (T-021).
 - Ghi âm và quyền micro (lát 7).
 
 ## File chính

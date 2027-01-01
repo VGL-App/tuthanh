@@ -32,6 +32,7 @@ created: 2027-01-02
 
 **Không bao gồm:**
 
+- Ghi lại ảnh chuẩn đã có: trong lát 0 chỉ T-007 được làm việc này.
 - Ad gallery ở staging, giữ nguyên (ADR-1006, mục 2).
 - Gỡ module `:core:ads`, sửa `scripts/release.sh`, khai báo Play Console (ADR-1006, mục 6 và 7).
 
@@ -48,7 +49,7 @@ created: 2027-01-02
 
 ## Rủi ro sơ bộ
 
-Cao, do điểm chặn 1, 4, 5 và 7. Plan phải nêu rõ `gradle/libs.versions.toml`, vì file này nằm trong danh sách không được sửa nếu plan không nêu. Ticket không chặn code của ticket nào, nhưng nên merge trước T-020 vì cả hai đổi vỏ app.
+Cao, do điểm chặn 1, 4, 5 và 7. Plan phải nêu rõ `gradle/libs.versions.toml`, vì file này nằm trong danh sách không được sửa nếu plan không nêu. T-020 chờ ticket này, vì cả hai đổi vỏ app; các ticket khác không chờ.
 
 ## Định nghĩa hoàn thành
 

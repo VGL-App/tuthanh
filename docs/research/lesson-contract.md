@@ -1,6 +1,6 @@
 # Cấu trúc dữ liệu giữa app và backend (nháp 2)
 
-Ngày: 31/12/2026, sửa 01/01/2027 và 02/01/2027 sau rà soát độc lập, sửa thêm mục 5 ngày 02/01/2027 khi tách ticket (mọi câu tính điểm bị từ chối). Hành vi của app theo các quyết định ở [proposal.md](proposal.md), mục 12. Tên trường là đề xuất, dev backend góp ý được.
+Ngày: 31/12/2026, sửa 01/01/2027 và 02/01/2027 sau rà soát độc lập, sửa thêm mục 5 ngày 02/01/2027 khi tách ticket và sau rà soát ticket (không còn câu tính điểm nào vì có câu bị từ chối). Hành vi của app theo các quyết định ở [proposal.md](proposal.md), mục 12. Tên trường là đề xuất, dev backend góp ý được.
 
 Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md), [HelloChinese](com.hellochinese.md), [HeyChina](com.eup.heychina.md), [Chinesia](com.zysd.chinesia.md), [ChineseSkill](com.chineseskill.md).
 
@@ -418,7 +418,7 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 3. Câu kiểu đề bỏ trống thì app gửi `outcome` là `wrong`, `answer` rỗng.
 4. Câu nói, kể cả `skipped` và `self_checked`, không tính vào điểm.
 5. Điểm = số câu đúng ÷ số câu tính điểm × 100. So số thật, chưa làm tròn, với `passScore`: 79,9 là chưa đạt. Màn hình làm tròn xuống.
-6. Bài vốn chỉ có thẻ và câu nói, hay mọi câu tính điểm đều bị bỏ vì `screen_reader`, thì học hết là đạt, điểm là `null`. Mọi câu tính điểm đều bị bỏ mà có câu vì lý do khác thì bài không chốt và app không gửi kết quả.
+6. Bài vốn chỉ có thẻ và câu nói, hay mọi câu tính điểm đều bị bỏ vì `screen_reader`, thì học hết là đạt, điểm là `null`. Mọi câu tính điểm đều bị bỏ mà có câu vì lý do khác thì bài không chốt và app không gửi kết quả; riêng lý do `rejected` chỉ có sau khi bài đã chốt, theo ý "Không còn câu tính điểm nào" ở dưới.
 
 **Câu trả lời của máy chủ** cho mẫu trên. Câu tính điểm là `e06`, `e09`, `e15`, `e16`, `e17`; đúng ngay lần đầu 4 trên 5 câu nên điểm là 80, vừa đủ đạt:
 
@@ -457,7 +457,7 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 
 - `attempts[].status`: `recorded` (đã ghi), `duplicate` (đã có) hoặc `rejected` (từ chối hẳn, kèm `errorCode`). App xóa kết quả khỏi hàng chờ theo trạng thái này.
 - **Câu bị `rejected`**, ví dụ `{ "attemptId": "...", "status": "rejected", "errorCode": "unknown_exercise" }`: máy chủ loại câu đó khỏi cả tử và mẫu, app ghi log mã lỗi và mã câu, không hiện gì cho người học. Nếu trong mẫu trên `e17` bị từ chối thì điểm là 3 trên 4 câu, tức 75, và màn kết quả theo số này. Chỉ lần làm lại bị từ chối thì điểm không đổi. Lần trả lời đầu bị từ chối thì lần làm lại của câu đó cũng bị bỏ khi tính điểm, dù lần làm lại được ghi.
-- **Mọi câu tính điểm đều bị `rejected`**, trong cùng một lời gọi hay khi gửi lại từng kết quả: không còn câu nào để tính, nên `lessonResult` có `score` là `null`, `passed` là `false`. Lượt này không mở bài sau; bài đã đạt và bài đã mở từ trước thì giữ nguyên. App không hiện phần trăm, nói chưa tính được điểm và mời làm lại bài. Luật 6 không áp ở đây: `score` là `null` mà `passed` là `true` chỉ có ở bài học hết là đạt.
+- **Không còn câu tính điểm nào sau khi trừ `omitted` và câu bị từ chối, và có ít nhất một câu bị từ chối**, trong cùng một lời gọi hay khi gửi lại từng kết quả (câu bị từ chối lúc đó nằm trong `omitted` với `reason` là `rejected`): `lessonResult` có `score` là `null`, `passed` là `false`. Lượt này không đổi `state` và `bestScore` của bài (mục 8.1) và không mở bài sau; bài đã mở từ trước thì giữ nguyên. App không hiện phần trăm, nói chưa tính được điểm và mời làm lại bài. Luật 6 không áp ở đây: `score` là `null` mà `passed` là `true` chỉ có ở bài học hết là đạt.
 - **`results` rỗng**, ví dụ bài chỉ có thẻ: `attempts` cũng rỗng. Trả lời thành công có đúng `sessionId` thì app xóa lượt đó khỏi hàng chờ.
 - **`lessonResult`** là `null` khi máy chủ chưa nhận đủ lượt học. Đủ là khi số câu đã có lần trả lời đầu, kể cả lần bị `rejected`, bằng `exerciseCount`. Nhận đủ rồi thì mọi câu trả lời sau đều có `lessonResult`.
 - **Gửi lại từng kết quả** (ADR-1001, mục 8): mỗi lời gọi luôn kèm đủ `omitted` và `exerciseCount` của cả lượt. Máy chủ gộp theo `sessionId` và chỉ tính điểm khi đủ. Kết quả nào làm cả lời gọi bị từ chối (400, 404, 422 có mã lỗi của backend) thì máy chủ không đếm được; nếu đó là lần trả lời đầu thì các lời gọi sau app đưa câu đó vào `omitted` với `reason` là `rejected` và giảm `exerciseCount` một. Không còn kết quả nào để gửi thì app gửi một lời gọi có `results` rỗng để báo số mới. Máy chủ theo `omitted` và `exerciseCount` của lời gọi mới nhất.

@@ -32,6 +32,7 @@ Làm ViewModel và các trạng thái của trang Học: tải lộ trình, ch�
 **Không bao gồm:**
 
 - Giao diện (T-019), nối với bài học (T-020).
+- Chạm bài đã xong để học lại (`path` lát 2).
 - "Học tiếp", số phút còn lại, kết quả chưa gửi, hai khóa trên một trang, bảng lý do khóa (`path` lát 2); thẻ mời gói (lát 4); từ đến hạn (lát 3); thi vượt (lát 5).
 
 ## File chính

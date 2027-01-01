@@ -593,7 +593,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi xem màn này thì thấy các câu sai; câu của phần kiểu đề gộp một dòng, nói câu nào sai, câu nào bỏ trống.
 - [ ] Khi bấm "Học lại bài 3" thì bắt đầu lại từ câu 1; "Về lộ trình" thì về trang học, bài sau vẫn khóa.
 - [ ] Khi điểm là 79,9% thì bài chưa đạt và màn không ghi 80%.
-- [ ] Khi máy chủ trả `score` là `null` và `passed` là `false` (mọi câu tính điểm đều bị từ chối) thì màn báo chưa tính được điểm, không ghi phần trăm, có nút làm lại bài; lượt này không mở bài sau ([hợp đồng dữ liệu](../../research/lesson-contract.md), mục 5).
+- [ ] Khi máy chủ trả `score` là `null` và `passed` là `false` (không còn câu tính điểm nào sau khi trừ câu bị bỏ và câu bị từ chối, và có ít nhất một câu bị từ chối) thì màn báo chưa tính được điểm, không ghi phần trăm, có nút làm lại bài; lượt này không đổi trạng thái và điểm cao nhất của bài, không mở bài sau ([hợp đồng dữ liệu](../../research/lesson-contract.md), mục 5).
 
 ### KB-38. Đạt bài nhưng đã bỏ câu nói
 
@@ -624,7 +624,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi gửi lại được thì màn trở thành kết quả bình thường.
 - [ ] Khi về lộ trình hay đóng app lúc chưa gửi được thì app tự gửi lại khi có mạng hoặc ở lần mở sau.
 - [ ] Khi một kết quả được gửi hai lần thì chỉ tính một lần.
-- [ ] Khi máy chủ từ chối hẳn kết quả của một câu thì câu đó không tính vào điểm; app ghi log mã lỗi, không báo cho người học và không gửi lại câu đó.
+- [ ] Khi máy chủ từ chối hẳn kết quả của một câu thì câu đó không tính vào điểm; app ghi log mã lỗi, không báo cho người học (trừ khi mọi câu bị từ chối, xem KB-37) và không gửi lại câu đó.
 - [ ] Khi gói hết hạn lúc kết quả của bài HSK 2 còn chờ gửi thì kết quả vẫn được gửi và máy chủ vẫn ghi. Chỗ dở của bài HSK 2 được giữ, có gói lại thì học tiếp được.
 
 ### KB-40. Chuỗi ngày tăng
@@ -760,7 +760,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | Tên sự kiện | Khi nào ghi | Tham số | Dùng để trả lời câu hỏi gì |
 | --- | --- | --- | --- |
 | `lesson_started` (đề xuất) | Vào câu đầu của bài; học tiếp bài dở thì không ghi lại | `lesson_id` | Bao nhiêu người bắt đầu từng bài |
-| `lesson_completed` (đề xuất) | Một lần mỗi lượt học đã chốt: khi tới màn kết quả, hoặc khi thoát sau lúc bài đã chốt | `lesson_id`, `passed`, `score` (bỏ trống khi bài không có câu tính điểm), `speaking_skipped` | Bài nào quá khó, bao nhiêu người bỏ câu nói |
+| `lesson_completed` (đề xuất) | Một lần mỗi lượt học đã chốt: khi tới màn kết quả, hoặc khi thoát sau lúc bài đã chốt | `lesson_id`, `passed`, `score` (bỏ trống khi bài không có câu tính điểm, hay khi chưa tính được điểm vì câu bị từ chối theo KB-37, lúc đó `passed` là `false`), `speaking_skipped` | Bài nào quá khó, bao nhiêu người bỏ câu nói |
 | `lesson_exited` (đề xuất) | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` | Người học bỏ ở câu nào |
 | `speech_scored` (đề xuất) | Có kết quả chấm hoặc lỗi | `lesson_id`, `status`, `wait_ms` | Chấm có nhanh và ổn định không |
 | `speech_quota_reached` (đề xuất) | Lần đầu hết lượt trong ngày | `lesson_id`, `is_premium` | 5 lượt miễn phí có đủ không, hết ở bài nào |
@@ -879,7 +879,7 @@ Lát 0 tách thành sáu ticket:
 | b. `:core:api` và `:core:api-fake` | `:core:api` chỉ gồm interface repository, model, phần đọc JSON và kiểm `AssetPath`; bản giả chạy bằng JSON mẫu theo hợp đồng. Retrofit, phiên khách và xử lý 401 để tới khi có backend (ADR-1001) |
 | c. `:core:designsystem` | Token và thành phần dùng chung còn thiếu so với thiết kế, cùng phông chữ Hán (ADR-1007) |
 | d. `:core:exercise` | Khung câu hỏi kèm khung đăng ký dạng bài; mỗi dạng tự khai trong file riêng để các lát sau ít sửa chung một chỗ |
-| e. `:core:audio` và file mẫu | Phát tiếng, có nghe chậm. File mẫu (tiếng, hình) đóng sẵn cho staging và test, đọc qua `RemoteAssets`, giả lập được lỗi tải; cách nối ở dưới. Tiếng mẫu là tiếng tổng hợp bằng giọng có sẵn trên máy dev. Cần ticket b xong trước |
+| e. `:core:audio` và file mẫu | Phát tiếng, có nghe chậm. File mẫu (tiếng, hình) đóng sẵn cho staging và test, đọc qua `RemoteAssets`, giả lập được lỗi tải; cách nối ở dưới. Tiếng mẫu là tiếng tổng hợp bằng bộ giọng nói có giấy phép mở chạy trên máy dev, không dùng giọng hệ thống của Apple; không có bộ nào đạt giấy phép thì sinh lúc chạy bằng `TextToSpeech` của máy thử. Cần ticket b xong trước |
 | f. Gói thiết kế | Xuất ảnh và số liệu của `path`, `lesson` vào `design/`; đang làm ở nhánh `claude/thiet-ke-path-lesson` |
 
 **File mẫu của ticket e.** Tiếng và hình mẫu đóng trong `:core:api-fake`, cạnh JSON mẫu dùng chúng, không đưa lên R2. Chỉ staging và test phụ thuộc module này nên bản production không có file mẫu. Trước khi phát hành phải thay bằng giọng thật. Feature vẫn chỉ gọi `RemoteAssets.load`, không biết file tới từ đâu.
@@ -924,6 +924,7 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 - Có người biết tiếng Trung và Hán Việt duyệt xong nội dung bài, âm Hán Việt, giải thích đáp án sai và lời khuyên phát âm của ít nhất một chặng HSK 1 (5 bài). Nội dung mẫu do AI soạn không đưa vào bản phát hành.
 - Đã chọn hãng chấm phát âm, và hãng cam kết bằng văn bản là xóa bản ghi ngay sau khi chấm (ADR-1002, mục 5). Lời giải thích ở KB-27 hứa điều này với người học.
 - Các việc của người ở ADR-1002, mục 7 và 8, và ở ADR-1007 (xem lại giấy phép dữ liệu nét) đã xong.
+- App có màn giấy phép, trong đó có giấy phép OFL của phông chữ Hán (ADR-1007, mục 2).
 
 ### Câu hỏi cho dev
 
@@ -943,3 +944,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Rà soát độc lập lần ba: không có điểm chặn, 6 điểm nên sửa, đã sửa. Ở spec này: bài chỉ chốt khi có câu tính điểm đã xong, thứ tự lý do khi mọi câu bị bỏ (KB-11), ba kiểu đề của chọn nghĩa (KB-13), màn kết quả lúc chờ máy chủ, gói hết hạn và câu bị từ chối (KB-39), file mẫu qua `RemoteAssets` ở lát 0 |
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed` vì chỉ làm khớp với ADR-1001, mục 6, không thêm yêu cầu: KB-11, màn cần cập nhật app có thêm nút "Thử lại". Hợp đồng dữ liệu, mục 5, nói rõ trường hợp mọi câu tính điểm bị máy chủ từ chối |
 | 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-37, giữ `confirmed` vì chỉ khớp với hợp đồng dữ liệu, mục 5: máy chủ trả `score` là `null` thì màn báo chưa tính được điểm, có nút làm lại, bài sau không mở. Tách 20 ticket của lát 0 và lát 1 |
+| 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát ticket, giữ `confirmed` vì chỉ làm rõ và khớp hợp đồng dữ liệu: điều kiện chưa tính được điểm ở KB-37, KB-39 và sự kiện `lesson_completed`; tiếng mẫu không dùng giọng hệ thống của Apple; điều kiện phát hành có màn giấy phép OFL. Tách thêm T-021 (từ T-012) và T-022 (từ T-014), tổng 22 ticket |

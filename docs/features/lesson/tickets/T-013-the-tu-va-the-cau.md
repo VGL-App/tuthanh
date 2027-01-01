@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: high
 size: M
-depends_on: [T-012]
+depends_on: [T-012, T-021]
 sprint:
 plan:
 auto_run:
@@ -27,6 +27,7 @@ Làm hai thẻ giới thiệu trong khung câu hỏi. Người học thấy từ
 - Thẻ câu: cả câu, pinyin, nghĩa, nghĩa từng từ, nghe thường và nghe chậm.
 - Thành phần `MeaningCard`, `GlossTable`.
 - Nút "Tiếp tục" bấm được ngay, thẻ không tính điểm.
+- Trình đọc màn hình, phần của hai thẻ: chữ, pinyin, nghĩa, Hán Việt và nghĩa từng từ.
 
 **Không bao gồm:**
 
@@ -46,7 +47,7 @@ Làm hai thẻ giới thiệu trong khung câu hỏi. Người học thấy từ
 
 ## Rủi ro sơ bộ
 
-Cao, do điểm chặn 7 (module core). Cùng module với T-014, nên chữ và phần đăng ký để ở file riêng. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Cao, do điểm chặn 7 (module core). Cùng module với T-014 và T-022, nên chữ và phần đăng ký để ở file riêng. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 

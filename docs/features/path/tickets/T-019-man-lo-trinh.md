@@ -34,6 +34,7 @@ Làm trang Học: chuỗi ngày, số phút hôm nay, chặng và danh sách bà
 **Không bao gồm:**
 
 - Khung bốn tab và đăng ký vào `AppNavHost` (T-020).
+- Chạm bài đã xong để học lại (`path` lát 2); ở lát này dòng bài đã xong không bấm được.
 - Các phần của KB-1 và KB-3 thuộc `path` lát 2 tới 5, như đã liệt kê ở T-018.
 
 ## File chính

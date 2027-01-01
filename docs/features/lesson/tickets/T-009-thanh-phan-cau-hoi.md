@@ -31,13 +31,13 @@ Làm các thành phần dùng chung của mọi câu hỏi trong `:core:designsy
 
 **Không bao gồm:**
 
-- Nối với câu hỏi, loa và công tắc Pinyin (T-012).
-- `AudioRow`, `Waveform`, `DialogueTurn`, `ListenPrompt` (T-014); `MeaningCard`, `GlossTable` (T-013).
+- Nối với câu hỏi (T-012), với loa và công tắc Pinyin (T-021).
+- `ListenPrompt` (T-014); `AudioRow`, `Waveform`, `DialogueTurn` (T-022); `MeaningCard`, `GlossTable` (T-013).
 - Hộp thoại `AppDialog` (T-017); `WordTile`, `PairCard`, `BlankSlot` và các thành phần của lát sau.
 
 ## File chính
 
-- `core/designsystem/`.
+- `core/designsystem/`; chữ hiển thị ở file tài nguyên riêng, không chung với T-010.
 
 ## Tài liệu cần đọc
 
@@ -48,7 +48,7 @@ Làm các thành phần dùng chung của mọi câu hỏi trong `:core:designsy
 
 ## Rủi ro sơ bộ
 
-Cao, do điểm chặn 7 (module core). Cùng module với T-010; hai ticket ít đụng nhau vì T-007 đã tách file catalog. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Cao, do điểm chặn 7 (module core). Cùng module với T-010; hai ticket ít đụng nhau vì T-007 đã tách file catalog, có điểm đăng ký sẵn, và mỗi ticket dùng file chữ riêng. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 

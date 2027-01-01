@@ -27,7 +27,8 @@ Bổ sung vào `:core:designsystem` các giá trị và nút cơ bản mà thi�
 - Sửa `ProgressBar` (màu nền, tham số chiều cao) và `PrimaryButton` (cỡ biểu tượng, màu khi mờ).
 - Thành phần mới: `AppButton` (chữ, phụ, trên nền `focus`), `AppIconButton`, `AppChip`.
 - Biểu tượng mà các màn của lát 1 dùng, kèm giấy phép Apache 2.0.
-- Tách mỗi trang catalog ra một file, để T-008, T-009 và T-010 ít sửa chung một chỗ.
+- Tách mỗi trang catalog ra một file và tạo sẵn điểm đăng ký trang cho T-008, T-009 và T-010, để ba ticket đó chỉ thêm file của mình, không sửa chung một chỗ.
+- Trong lát 0, chỉ ticket này được ghi lại ảnh chuẩn đã có.
 
 **Không bao gồm:**
 

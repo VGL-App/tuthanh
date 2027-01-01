@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: high
 size: M
-depends_on: [T-006, T-009, T-011]
+depends_on: [T-009, T-011]
 sprint:
 plan:
 auto_run:
@@ -19,22 +19,21 @@ created: 2027-01-02
 
 ## Mô tả
 
-Làm khung giao diện mà mọi dạng bài đặt nội dung vào: thanh trên, vùng câu hỏi, nút chính, bảng phản hồi. Ticket thuộc lát 0, chưa trọn kịch bản nào: các dạng bài ở T-013 và T-014 mới dùng khung này.
+Làm khung giao diện mà mọi dạng bài đặt nội dung vào: thanh trên, vùng câu hỏi, nút chính, bảng phản hồi. Ticket thuộc lát 0, chưa trọn kịch bản nào: các dạng bài ở T-013, T-014 và T-022 mới dùng khung này.
 
 ## Phạm vi
 
 - Khung: thanh trên và nút đáy ghim, phần giữa cuộn; nút "Kiểm tra" mờ tới khi có câu trả lời.
-- Đăng ký dạng bài: mỗi dạng khai trong một file riêng, thêm dạng mới không sửa file của dạng khác. Gợi ý `@IntoSet`, plan chốt.
+- Đăng ký dạng bài: mỗi dạng khai trong một file riêng, thêm dạng mới không sửa file của dạng khác. Gợi ý `@IntoSet`, plan chốt. Từ phần đăng ký lấy ra được danh sách dạng bài app hiểu, để T-015 truyền vào hàm lấy bài của T-003.
 - Bảng phản hồi: đúng, sai lần đầu, sai lần cuối; dòng Hán Việt và giải thích khi có; không có lời giải thích riêng thì bỏ dòng đó.
-- Công tắc Pinyin, lưu bằng DataStore, giữ qua câu sau và bài sau.
-- Nối loa với `:core:audio`: tự phát một lần khi câu cần nghe, nghe chậm, nút thử lại khi thiếu file và nút "Bỏ qua câu này".
-- Trình đọc màn hình: tự đọc đúng hay sai rồi lời giải thích; chữ Hán đọc bằng giọng tiếng Trung nếu máy có.
+- Trình đọc màn hình, phần của khung: tự đọc đúng hay sai rồi lời giải thích khi bảng hiện; chữ Hán trong khung đọc bằng giọng tiếng Trung nếu máy có.
 - Xoay máy giữ câu, lựa chọn và bảng đang mở.
 
 **Không bao gồm:**
 
-- Nội dung từng dạng bài (T-013, T-014), màn bài học và hộp hỏi khi thoát (T-017).
-- Ẩn nút "Pinyin" ở câu hỏi cách đọc (lát 3, 4), tra từ (lát 5), mở lại đúng câu sau khi hệ thống đóng app (lát 2).
+- Loa, thiếu file và bỏ qua câu, công tắc Pinyin (T-021).
+- Nội dung từng dạng bài (T-013, T-014, T-022), màn bài học và hộp hỏi khi thoát (T-017).
+- Tra từ (lát 5), mở lại đúng câu sau khi hệ thống đóng app (lát 2).
 
 ## File chính
 
@@ -42,7 +41,7 @@ Làm khung giao diện mà mọi dạng bài đặt nội dung vào: thanh trên
 
 ## Tài liệu cần đọc
 
-- Spec `lesson`, KB-1 (phần file thiếu), KB-2, KB-3, KB-4, KB-43.
+- Spec `lesson`, KB-2, KB-3, KB-4, KB-43.
 - `docs/features/lesson/design/README.md`, mục 2.1, 2.3 (dòng `LessonScreen_wrong-first`) và 6.
 - `docs/features/lesson/design/context/`: `LessonScreen_correct_light.md`, `LessonScreen_wrong-first_light.md`, `LessonScreen_wrong-final_light.md`.
 
@@ -53,7 +52,7 @@ Cao, do điểm chặn 7 (module core). Cách đăng ký dạng bài quyết đ�
 ## Định nghĩa hoàn thành
 
 - [ ] Một dạng bài giả trong test chạy trọn: chọn, kiểm tra, sai, làm lại, đúng, tiếp tục.
-- [ ] Công tắc Pinyin giữ qua lần mở sau, có test.
-- [ ] Test xoay máy, thiếu file, thử lại, bỏ qua câu.
+- [ ] Danh sách dạng bài app hiểu khớp các dạng đã đăng ký, có test.
+- [ ] Test xoay máy, và test trình đọc màn hình đọc bảng phản hồi.
 - [ ] Ở khung 360 x 640 với chữ hệ thống 200%, nút chính không bị che.
 - [ ] CI qua toàn bộ, đã merge vào nhánh chính.

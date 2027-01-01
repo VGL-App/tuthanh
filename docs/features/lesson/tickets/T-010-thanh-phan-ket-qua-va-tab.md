@@ -34,7 +34,7 @@ Làm các thành phần của màn kết quả, màn lỗi, khung chờ và than
 
 ## File chính
 
-- `core/designsystem/`.
+- `core/designsystem/`; chữ hiển thị ở file tài nguyên riêng, không chung với T-009.
 
 ## Tài liệu cần đọc
 
