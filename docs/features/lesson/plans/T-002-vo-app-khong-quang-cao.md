@@ -35,7 +35,7 @@ Ticket không thực hiện trọn kịch bản nào của `features/lesson/spec
 | TC-7 | Không còn AppsFlyer | Không file nào import `com.appsflyer`, không file build nào khai báo nó |
 | TC-8 | Mở app mới cài không có hộp thoại đồng ý | Kịch bản máy mang mã T-002, thay T-024 |
 
-Thiết kế tham chiếu: không có thiết kế riêng. Không ảnh chuẩn nào đổi.
+Thiết kế tham chiếu: không có thiết kế riêng. Không ảnh chuẩn nào đổi: `scripts/check.sh` trên bản thử so đủ 102 ảnh và qua (mục 4.1).
 
 ADR liên quan: ADR-1006 (mục 1 tới 5 và 9), ADR-1003 (mục 2), ADR-1008, ADR-0045, ADR-0027.
 
@@ -51,6 +51,8 @@ ADR liên quan: ADR-1006 (mục 1 tới 5 và 9), ADR-1003 (mục 2), ADR-1008, 
 - `SampleScreen`: bỏ `PrivacyOptionsButton()`, chú thích trên nó và import. Nút không vẽ gì khi chưa có kết quả đồng ý, nên bố cục và ảnh chuẩn giữ nguyên. Giữ `BottomAdBarScaffold`: thanh không hiện vì `canRequestAds` luôn là `false`.
 
 **Bước 2. Vì sao màn loading không treo.** `LoadingViewModel` gọi `startupAds.awaitStartupAd()` sau khi chuẩn bị xong. Trong `AdsController`, hàm này xét `startedAtMillis` trước mọi bước chờ: chưa gọi `start` thì ghi log `startup ad: ads not started` và trả `null` ngay, không tới dòng `startupChoiceKnown.first { it }` (dòng này sẽ chờ mãi nếu chưa `start`). `LoadingViewModel` nhận `null` thì kết thúc (`LoadingViewModelTest.noStartupAd_finishesAtTwoSecondsAsBefore` đã kiểm). Không sửa `:feature:loading` hay `:core:ads`.
+
+Đã đọc code: `AdsHost` và `FullScreenAdHost` dựng giao diện được khi chưa ai gọi `ads.start`, vì chúng chỉ đọc các `StateFlow` mà `AdsController` tạo ngay lúc khởi tạo (`FullScreenAdHostAttachTest` có sẵn cũng dựng cả hai mà không gọi `start`); `PrivacyOptionsButton` không vẽ gì khi thiếu `AdsController`, vì `PrivacyOptionsEntry` trả về ngay khi `LocalAdsController` là `null`.
 
 **Bước 3. Manifest của `:app`** (`app/src/main/AndroidManifest.xml`).
 
@@ -131,7 +133,13 @@ shot main
 
 Đã tìm mọi chỗ dẫn T-024 (`git grep -n 'T-024'`): chỉ ticket này dẫn tên file. Các chỗ khác (chú thích trong `:core:ads`, `StagingRemoteValuesModule`, test, ADR-0018, ADR-0029) nói tới plan T-024 của dự án mẫu, giữ nguyên. `scripts/tests/run.sh` chạy `check` trên mọi file trong `deviceScenarios/`, không gọi tên file.
 
-**Quay lui.** Revert PR của task là đủ: không có dữ liệu trên máy phải chuyển đổi, không có khóa Remote Config nào đổi. Revert thì hộp thoại đồng ý, SDK quảng cáo và AppsFlyer trở lại, trái ADR-1006, nên chỉ dùng khi app hỏng trên staging và chưa sửa được ngay. Nếu chỉ một provider bị gỡ làm app dừng thì sửa tiếp bằng một PR riêng cho provider đó, không revert cả PR.
+**Quay lui.** Revert PR của task là đủ: không có dữ liệu trên máy phải chuyển đổi, không có khóa Remote Config nào đổi. Revert thì hộp thoại đồng ý, SDK quảng cáo và AppsFlyer trở lại, trái ADR-1006, nên chỉ dùng khi app hỏng và chưa sửa được ngay.
+
+Khi gỡ một provider làm app dừng (theo `docs/auto-run.md`, mục 4):
+
+- Lộ trước merge: dừng task, không merge.
+- Lộ sau merge, nhánh chính đỏ (`main-broken`): revert cả PR theo `docs/auto-run.md`, mục 3, Khi nhánh chính đỏ vì task của phiên, rồi làm tiếp T-007, vì T-007 không phụ thuộc task này.
+- Cả hai trường hợp: chỉ trả provider đó lại sau khi ADR-1006 đã sửa.
 
 ### 3.2. Danh sách file
 
@@ -185,6 +193,8 @@ Không có. Phần chưa chắc về kỹ thuật (gộp manifest, dựng `MainA
 | Vỏ app gọi `ads.start`, `ads.gatherConsent`, `appsFlyer.prepare` | Không gọi (bước 1) | Không có test JVM nào; `AppLaunchTest` chỉ kiểm tới được màn chính | Giữ `AppLaunchTest`; test mới ở mục 4 |
 | `SampleScreen` có nút mở lại hộp thoại đồng ý | Không có nút (bước 1) | Không có: test của `:feature:sample` không có `AdsController` nên nút không vẽ gì | Giữ mọi test và ảnh chuẩn |
 
+Đã chạy thử (mục 4.1): áp code mà chưa sửa test thì đúng năm test ở bảng trên đỏ, không test nào khác của `:app`, `:core:analytics`, `:feature:sample` đỏ; sửa xong thì cả `scripts/check.sh` qua. Khi làm task mà có test khác đỏ thì đó là ngoài plan: dừng, không nới test.
+
 Giữ nguyên: `noAdRevenueApi`, `hasNoAppsFlyerStorePermissions`, `hasNoAppsFlyerStartupComponent`, `keepsBackupOff`, `keepsVibratePermission`, `containsActivityOfEveryNetwork`, `ProductionPropertiesTest`, `AppsFlyerStagingKeyTest`, `RemoteConfigKeysTest`, `AppsFlyerTrackerTest`. KDoc của `MergedManifestTest` và `AppsFlyerSdkUseTest` sửa cho khớp ADR-1006.
 
 `scripts/existing-tests.py` liệt kê thêm nhiều test của `:core:ads` và ad gallery chỉ vì plan nhắc từ `start` và `adFreeStatus`. Chúng không chạy code bị sửa: test của `:core:ads` tự dựng `AdsController` với bản giả, và plan không sửa `:core:ads` hay `app/src/staging`. `SampleScreenTest` có trong danh sách vì plan sửa `SampleScreen`; mọi câu đo vị trí giữ nguyên, vì nút bị bỏ vốn không vẽ gì trong test.
@@ -208,7 +218,7 @@ Giữ nguyên: `noAdRevenueApi`, `hasNoAppsFlyerStorePermissions`, `hasNoAppsFly
 | TC-7 | Unit test | `AppsFlyerSdkUseTest.noFile_importsTheSdk`, `noBuildFile_declaresTheSdk` (mục 3.5), `noAdRevenueApi` |
 | TC-8 | Kiểm tra thủ công (emulator: `app/src/deviceScenarios/T-002-mo-app-khong-hop-thoai-dong-y.txt`) | Kịch bản ở bước 6; `device-session` cuối phiên chạy |
 | App tới được màn chính | Test trên emulator có sẵn, sau merge | `AppLaunchTest.appStarts_andReachesStartScreen`, job `ui-test` của `main-guard` |
-| Không dừng khi mở bản release, không có kết nối tới mạng quảng cáo | Kiểm tra thủ công (máy thật: khác, cần bản staging đã rút gọn và công cụ xem lưu lượng mạng) | Cài bản staging mới, mở app, tới màn chính; xem log bằng `adb logcat -v threadtime`, không có dòng `Ads started`; xem lưu lượng không có tên miền `googleads`, `doubleclick`, `applovin`, `unity3d`, `is.com`, `mtgglobals` |
+| Không dừng khi mở bản release, không có kết nối tới mạng quảng cáo | Kiểm tra thủ công (máy thật: khác, cần bản staging đã rút gọn và công cụ xem lưu lượng mạng) | Cài bản staging mới, mở app, tới màn chính; xem log bằng `adb logcat -v threadtime`, không có dòng `Ads started`; xem lưu lượng không có tên miền `googleads`, `doubleclick`, `applovin`, `unity3d`, `is.com`, `mtgglobals`. Phiên không làm được việc này, nên đưa nó vào mục Cần người kiểm tra của báo cáo phiên, một dòng `- [ ]` |
 
 Bằng chứng đỏ trước khi viết code: trên code hiện tại, manifest gộp có bảy provider, 11 quyền, 16 gói, luật sao lưu của AppsFlyer và chưa có bốn khóa Firebase (đo ở mục 4.1), nên các test manifest đỏ đúng lý do. Hai file XML chưa có nên `BackupRulesTest` đỏ. `AppShellAdsNotStartedTest` đã chạy trên code cũ: đỏ với `expected:<1> but was:<0>` ở `assertEquals(1, answers)`, vì `awaitStartupAd()` còn chờ khi SDK đã được khởi động; áp plan thì xanh.
 
@@ -232,7 +242,9 @@ Bằng chứng đỏ trước khi viết code: trên code hiện tại, manifest
   - Manifest gộp `productionRelease`: đúng ba provider, bảy quyền (quyền `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` mang mã ứng dụng của bản production), luật sao lưu là của `:app`, không có ad gallery.
   - `lintStagingDebug`: không có `tools:ignore="MissingClass"` thì báo 5 lỗi, có thì qua. `assembleStagingRelease` (R8) qua.
   - Input của task `Test` ở `:core:analytics` (bước 5): chưa khai báo thì thêm `// implementation(libs.appsflyer)` vào `feature/sample/build.gradle.kts` xong, task vẫn `UP-TO-DATE` và lệnh báo thành công. Có khai báo thì task chạy lại và `noBuildFile_declaresTheSdk` đỏ. Bỏ dòng đó thì xanh lại, chạy lần nữa thì `UP-TO-DATE`. Chạy cùng `:app:assembleStagingDebug` không có lỗi phụ thuộc ngầm giữa các task.
-- **Chưa chạy thử:** `scripts/check.sh` đầy đủ (gồm nhánh "repo không có AppsFlyer" của `scripts/tests/run.sh`), kịch bản trên emulator, và mở bản staging đã rút gọn trên máy (dòng cuối của bảng mục 4, vẫn phải làm). `pr-check` build bản release vì PR đổi thư viện.
+  - Lần chạy trọn sau cùng, bản thử có đủ code bước 1 tới 6 và mọi test mới trừ bốn test mới của `MergedManifestTest`, năm test cũ chưa sửa: `./gradlew --continue :app:testStagingDebugUnitTest :core:analytics:testDebugUnitTest :feature:sample:testDebugUnitTest`. Chỉ đúng năm test trên đỏ (3 trên 177 test của `:app`, 2 trên 45 test của `:core:analytics`); `:feature:sample` xanh.
+  - Sửa năm test theo mục 3.5, thêm bốn test còn lại, rồi chạy trọn `scripts/check.sh` trên macOS: qua, mã thoát 0, khoảng 9 phút. 2528 test JVM không lỗi, 102 ảnh chuẩn không ảnh nào đổi, ktlint, lint và build staging qua. Nhánh "repo không có AppsFlyer" của `scripts/tests/run.sh` qua.
+- **Chưa chạy thử:** kịch bản trên emulator, và mở bản staging đã rút gọn trên máy (dòng cuối của bảng mục 4, vẫn phải làm). `pr-check` build bản release vì PR đổi thư viện.
 
 ## 5. Chấm rủi ro
 
@@ -270,8 +282,8 @@ Bằng chứng đỏ trước khi viết code: trên code hiện tại, manifest
 ## 7. Điều kiện dừng riêng
 
 - Manifest gộp có provider, quyền hay `queries` ngoài danh sách ở bước 3 thì dừng, không thêm vào danh sách của test.
-- App dừng khi mở vì thiếu một provider đã gỡ thì dừng, không trả provider đó lại: ADR-1006, mục 3, phải sửa trước.
-- Ảnh chuẩn của bất kỳ màn nào đổi thì dừng.
+- App dừng khi mở vì thiếu một provider đã gỡ: lộ trước merge thì dừng task; lộ sau merge (`main-broken`) thì revert theo `docs/auto-run.md` rồi làm tiếp T-007 (mục 3.1, Quay lui). Không trả provider đó lại khi ADR-1006, mục 3, chưa sửa.
+- Ảnh chuẩn của bất kỳ màn nào lệch, nghĩa là `verifyRoborazzi...` đỏ với ảnh đã có trong repo, thì dừng.
 - Phải sửa `:core:ads` hay `:feature:loading` để màn loading không treo thì dừng: trái ADR-1006, mục 1.
 
 ## 8. Câu hỏi cho người duyệt

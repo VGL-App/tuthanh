@@ -3,7 +3,7 @@ ticket: T-007
 title: Token, nút và biểu tượng
 status: draft
 version: 1
-risk_score: 7
+risk_score:
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
@@ -315,7 +315,11 @@ Tiền tố: `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/desig
 
 ### 3.4. Phương án dự phòng
 
-Không có.
+`pr-check` chạy trên Linux có thể vẽ ảnh khác máy dev. Khi `pr-check` đỏ vì ảnh nằm trong 37 ảnh của mục 3.2 (31 ảnh cũ, 6 ảnh mới):
+
+1. Tải artifact `build-and-test-reports` của lần chạy trên commit code, không lấy của commit test. Xem `<Tên>_compare.png` của từng ảnh đỏ.
+2. Chỉ lệch do cách vẽ (mép chữ, mép nét, bóng), không lệch vị trí, cỡ, chữ hay màu phẳng: chép `<module>/build/outputs/roborazzi/<Tên>_actual.png` đè lên `src/test/screenshots/<Tên>.png`, rồi chạy lại bước so ảnh ở mục 4 (phần "So ảnh cũ sau khi ghi") và dán bảng mới vào mô tả PR. Cách này không tính là lệch so với plan.
+3. Lệch kiểu khác, hay ảnh đỏ nằm ngoài 37 ảnh: dừng (mục 7).
 
 ### 3.5. Hành vi đã có bị đổi
 
@@ -451,7 +455,10 @@ Script đã chạy với ảnh của bản thử (mục 4.1): 31 ảnh đổi, k
 4. `PrimaryButton.kt`: bỏ dòng `disabledContainerColor`; `primaryButton_disabled_colors` đỏ (bản thử đo được nền `#D8D9E1` ở sáng, `#292C3B` ở tối).
 5. `AppChip.kt`: `.heightIn(min = Sizes.chip)` thành `.height(24.dp)`; `AppChipTest.fontScale2_isNotCut` đỏ (bản thử: `CONTAINER` cao 24, chữ cao 32,3).
 
-**Ngoại lệ viết test trước:** việc chuyển trang catalog sang file khác không đổi hành vi, do test và ảnh cũ giữ.
+**Ngoại lệ viết test trước:**
+
+- Việc chuyển trang catalog sang file khác không đổi hành vi, do test và ảnh cũ giữ.
+- Sáu screenshot test mới (`ButtonCatalogScreenshotTest`, `IconCatalogScreenshotTest`, `SizeCatalogScreenshotTest`, mỗi lớp hai ảnh) không đỏ trong `testDebugUnitTest`, vì task này không so ảnh; chúng chỉ đỏ ở `verifyRoborazziDebug` khi chưa có ảnh chuẩn. Ở commit test, `scripts/check.sh` trên máy tự ghi sáu ảnh này từ khung rỗng: không commit các ảnh đó, xóa chúng trước khi làm tiếp. Ảnh chuẩn chỉ ghi và commit cùng code.
 
 ### 4.1. Chạy thử
 
@@ -487,17 +494,25 @@ Script đã chạy với ảnh của bản thử (mục 4.1): 31 ảnh đổi, k
 - File hoặc thành phần dùng chung bị chạm: `ProgressBar` (màn chờ), `PrimaryButton` (màn chờ, màn mẫu, hộp thoại mất mạng, ad gallery), `tokens.json`. `:core:ads` không dùng hai thành phần này; `AdsTestTheme` có nút riêng.
 - T-001 (cấu hình build, `:core:config`, staging): không trùng file nào với mục 3.2.
 - T-002: đã đối chiếu mục 3.2 của hai plan, không trùng file nào. T-002 sửa `SampleScreen.kt` và code của `:app` nhưng không đổi hình của màn nào và không ghi lại ảnh nào; 22 ảnh của `:app` và `:feature:sample` chỉ task này ghi.
-- PR nào merge sau thì cập nhật nhánh và chạy lại `scripts/check.sh`. T-002 merge sau mà thấy ảnh chuẩn đổi thì T-002 dừng, không ghi lại ảnh. Ba task chạy song song được.
+- **Nhánh của task này tách từ nhánh chính đã có commit merge của T-002**, để ảnh được ghi trên code cuối của `:app` và `:feature:sample`. T-002 dừng hay đã bị revert thì tách từ nhánh chính mới nhất, sau khi `main-guard` xanh: T-002 không đổi hình nên danh sách 31 ảnh cũ không đổi.
+- T-001 và task này merge thứ tự nào cũng được; PR merge sau thì cập nhật nhánh và chạy lại `scripts/check.sh`.
 - T-008, T-009, T-010: dùng token, `CatalogPage`, hàm ở `CatalogTestSupport.kt`, nên chạy sau task này. T-008 sửa `PinyinAndHanziCatalog.kt`. T-009, T-010 thêm trang theo quy tắc ba file ở mục 3.1, không sửa hai file test chung và không sửa `tokens.json`, vì task này đã đưa đủ token.
-- Đề xuất thứ tự chạy: cùng lượt với T-001, T-002, trước T-008, T-009, T-010.
+- Đề xuất thứ tự chạy: cùng phiên với T-001, T-002, sau T-002, trước T-008, T-009, T-010.
 
 Thay đổi ở `:core:designsystem` là riêng của thương hiệu app này, không đề xuất về dự án mẫu.
 
 ## 7. Điều kiện dừng riêng
 
-- Ảnh chuẩn ngoài 31 ảnh cũ ở mục 3.2 đổi quá ngưỡng so ảnh (lệch nhiễu vẽ thì trả ảnh cũ).
-- Ảnh của `:app` hay `:feature:sample` đổi ở chỗ khác ngoài chữ của nút.
-- Một biểu tượng vẽ ra khác SVG nguồn dù `pathData` trùng.
+Dừng khi gặp một trong các điều sau:
+
+- Ảnh chuẩn ngoài 31 ảnh cũ ở mục 3.2 đổi quá ngưỡng so ảnh, nghĩa là `verifyRoborazzi...` đỏ với ảnh đã có (lệch nhiễu vẽ thì trả ảnh cũ).
+- Script so ảnh ở mục 4 không in `31 ảnh cũ đổi, 0 ảnh khác cỡ`: có ảnh khác cỡ, hay số ảnh đổi khác 31.
+- Ảnh của `:app` hay `:feature:sample` đổi ở chỗ khác ngoài chữ của một nút `PrimaryButton`.
+- Ảnh của `:feature:loading` đổi ở chỗ khác ngoài thanh tiến độ (`progress`) hay nút "Thử lại" (`failed`).
+- Ảnh catalog cũ của `:core:designsystem` có khác biệt ngoài lý do ghi ở mục 3.2.
+- `pr-check` đỏ vì ảnh mà không thuộc trường hợp ở mục 3.4.
+
+Biểu tượng khớp SVG nguồn không cần xem bằng mắt để quyết định dừng: lệnh chỉ đọc ở mục 3.1 kiểm `pathData` trùng nguyên văn (phải in `16 []`), và `IconsTest` kiểm hình nằm trong khung. Một trong hai đỏ thì sửa file biểu tượng, không phải dừng.
 
 ## 8. Câu hỏi cho người duyệt
 

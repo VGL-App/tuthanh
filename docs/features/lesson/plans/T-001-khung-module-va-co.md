@@ -506,7 +506,7 @@ E dưới 2 nhưng plan thêm module, nên vẫn chạy thử.
 | --- | --- |
 | Test ở trạng thái commit test (`:core:config:testDebugUnitTest`, hai lớp test mới của `:app`) | Năm test đỏ đúng lý do như bảng ở mục 4, `everyProvider_isQualified` xanh |
 | `./gradlew :app:testStagingDebugUnitTest -PremoteConfigKeys.update=true checkModuleDependencies` | Qua, `Module dependency rule OK.` Hai file khóa đổi đúng như bước 6 |
-| `scripts/check.sh` | Qua: test của script, ktlint, unit test, ảnh chuẩn, lint, build staging. Không ảnh nào đổi. Lint không báo phụ thuộc chưa dùng. Phụ thuộc được chỉnh về đúng bảng của ticket lúc phần test của script đang chạy; phần Gradle chạy trên bản cuối |
+| `scripts/check.sh`, chạy trọn một lần trên bản cuối, đã có phụ thuộc test của `:core:api-fake` và `:core:audio` | Qua, mã thoát 0: `Module dependency rule OK.`, 2524 test JVM không lỗi, 102 ảnh chuẩn không ảnh nào đổi, lint và build staging qua. Hai module này chưa có test nên lần chạy chỉ cho thấy các phụ thuộc test không làm hỏng build, chưa có test Robolectric nào chạy trong chúng |
 | `./gradlew :app:assembleStagingRelease` | Qua, R8 không cần thêm luật |
 | Ba đột biến ở mục 4 và `debugImplementation` thay cho `stagingImplementation` | Đều đỏ đúng test nêu ở mục 4; `checkModuleDependencies` vẫn qua ở cả bốn, nên không dựa vào nó để kiểm TC-2 |
 | Code tạm: lớp `@Serializable` ở `:core:api`, Hilt module `internal` ở `:core:audio`, ViewModel ở `:feature:lesson` nhận lớp đó; `:app:assembleStagingDebug` | Qua. `:app` không cần khai `:core:audio` để Hilt dựng đủ |
@@ -554,7 +554,7 @@ E dưới 2 nhưng plan thêm module, nên vẫn chạy thử.
 ## 7. Điều kiện dừng riêng
 
 - Phải sửa `build-logic/` hay `gradle/libs.versions.toml` mới build được: dừng, vì bản chạy thử không cần.
-- Ảnh chuẩn bất kỳ bị lệch: dừng, vì plan không đổi giao diện.
+- Ảnh chuẩn bất kỳ bị lệch, nghĩa là `verifyRoborazzi...` đỏ với ảnh đã có trong repo: dừng, vì plan không đổi giao diện.
 
 ## 8. Câu hỏi cho người duyệt
 
