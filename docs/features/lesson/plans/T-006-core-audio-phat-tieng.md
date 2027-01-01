@@ -40,7 +40,7 @@ Giả định:
 
 - App vào nền là không còn activity nào hiện. Xoay máy không phải vào nền, nên tiếng không bị ngắt khi xoay.
 - Gọi `play()` lúc app đang ở nền (ví dụ bài tải xong khi người học đã rời app rồi mới tự phát) thì không có tiếng, trạng thái là `Idle`. Người học quay lại thì chạm loa.
-- File tiếng của bài là `.mp3` (`docs/research/lesson-contract.md`, các ví dụ `audio/*.mp3`); ADR-1002 sẽ phát lại bản ghi WAV. `MediaPlayer` đọc được cả hai, plan không kiểm đuôi file.
+- File tiếng của bài là `.m4a` (AAC), như JSON mẫu của plan T-004 và ticket T-005; ADR-1002 sẽ phát lại bản ghi WAV. `MediaPlayer` đọc được cả hai, plan không kiểm đuôi file. Tên `w_nihao.mp3` trong test ở mục 4, và các ví dụ `.mp3` trong `docs/research/lesson-contract.md`, là tên tùy ý: test không đọc nội dung file.
 
 Các ticket dùng API này:
 
@@ -688,7 +688,7 @@ Không có: plan chỉ tạo file mới trong một module chưa có code, khôn
 
 A. Giọng:
 
-1. Phát một từ có thanh 3 và một câu dài ở tốc độ thường, rồi nghe chậm. Giọng chậm đi rõ, cao độ như cũ, không rè hay lặp âm, vẫn phân biệt được bốn thanh.
+1. Dùng file `.m4a` (AAC) của bài mẫu (T-005). Phát một từ có thanh 3 và một câu dài ở tốc độ thường, rồi nghe chậm. Giọng chậm đi rõ, cao độ như cũ, không rè hay lặp âm, vẫn phân biệt được bốn thanh.
 2. Làm lại bước 1 với tai nghe Bluetooth. Không mất tiếng đầu câu, không mất đuôi từ.
 3. Chạm loa liên tục mười lần, xen kẽ hai từ. Không có hai tiếng chồng nhau, app không dừng.
 

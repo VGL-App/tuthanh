@@ -42,7 +42,7 @@ Ticket xử lý phần lát 1 của các kịch bản sau trong `features/path/s
 | Lát 1, mục 9 | Chạm bài khóa thì hiện lý do ngắn, ví dụ "Học xong bài 3 để mở" | `LockNotice`; không bao giờ đặt `openLessonId` |
 | KB-7 | Lỗi ở lần tải đầu, "Thử lại" hiện khung chờ rồi tải lại; ẩn chuỗi ngày và số phút | `PathUiState.LoadFailed` không mang số nào, nên màn không thể hiện số 0 hay số đoán |
 
-Để lại cho ticket khác, đúng phạm vi ticket ghi: bốn tab bấm được khi đang tải hay lỗi (T-020), tự cuộn (T-019), chạm bài đã xong, "Học tiếp", hai khóa trên một trang, bảng lý do khóa (lát 2), thẻ mời gói (lát 4), từ đến hạn (lát 3).
+Để lại cho ticket khác, đúng phạm vi ticket ghi: bốn tab bấm được khi đang tải hay lỗi (T-020), tự cuộn (T-019), chạm bài đã xong, "Học tiếp", hai khóa trên một trang, bảng lý do khóa (lát 2), hai tiêu chí của KB-1: người mới được xếp vào chặng 3 thì chặng 1 và 2 ghi "Đã vượt", mọi bài trong đó mở; có gói và đã xong mọi bài hiện có thì trang nói đã học hết và có lối sang Ôn tập (lát 2), thẻ mời gói (lát 4), từ đến hạn (lát 3).
 
 Thiết kế tham chiếu: `features/path/design/README.md`, mục 2.1, 2.3 và 4, để biết màn cần dữ liệu gì. Plan này không vẽ màn nào.
 

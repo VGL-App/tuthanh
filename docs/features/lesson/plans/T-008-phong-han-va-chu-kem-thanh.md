@@ -498,8 +498,8 @@ Chỉ một ảnh cũ đổi. Ngoài `:core:designsystem`, không code hay tài 
 ### 3.4. Phương án dự phòng
 
 - **Điểm chưa chắc:** (1) `LocalWindowInfo.current.containerSize` trên Robolectric có đúng chiều cao của khung `@Config` không. (2) Ảnh mới vẽ trên Linux có khác máy dev không. (3) Phiên có tải được phông gốc và fontTools không.
-- **Điều kiện chuyển:** (1) `ToneWordHeadlineTest.window700_isDisplay` hay `window699_isCompact` đỏ trong khi test của `chooseHeadline` xanh, và chiều cao in ra khác 700, 699. (2) `pr-check` đỏ ở sáu ảnh của mục 3.2. (3) `curl` hay `pip` của mục 3.1 lỗi sau khi thử lại một lần.
-- **Cách làm thay:** (1) lấy `LocalView.current.rootView.height`, đổi ra dp; cửa sổ của app tràn cạnh nên số này cũng gồm thanh hệ thống. Test giữ nguyên. (2) Lấy ảnh `_actual.png` từ artifact `build-and-test-reports` theo mục 3.4, bước 1 và 2 của plan T-007: chỉ khi mép chữ hay nét lệch không quá 1 điểm ảnh. (3) Dùng bốn file dev tạo sẵn bằng chính script này (hai phông, `hanzi-charset.txt`, `LICENSE.txt`), nằm trong `/Users/khacnhat/.local/share/tuthanh/drafts/t008-src/` theo đúng cây thư mục repo, chép vào đúng đường dẫn ở mục 3.2, rồi so `shasum -a 256` với mục 3.1; ghi vào mô tả PR là chưa chạy `--check`. Không có file sẵn, hay mã băm không khớp, thì dừng theo mục 7.
+- **Điều kiện chuyển:** (1) `ToneWordHeadlineTest.window700_isDisplay` hay `window699_isCompact` đỏ trong khi test của `chooseHeadline` xanh, và chiều cao in ra khác 700, 699. (2) `pr-check` đỏ ở sáu ảnh của mục 3.2. (3) `curl` hay `pip` của mục 3.1 chạy mà lỗi (lỗi mạng hay lỗi của pip) sau khi thử lại một lần; lệnh bị từ chối quyền không tính.
+- **Cách làm thay:** (1) lấy `LocalView.current.rootView.height`, đổi ra dp; cửa sổ của app tràn cạnh nên số này cũng gồm thanh hệ thống. Test giữ nguyên. (2) Lấy ảnh `_actual.png` từ artifact `build-and-test-reports` theo mục 3.4, bước 1 và 2 của plan T-007: chỉ khi mép chữ hay nét lệch không quá 1 điểm ảnh. (3) Dùng bốn file dev tạo sẵn bằng chính script này (hai phông, `hanzi-charset.txt`, `LICENSE.txt`), nằm trong `~/.local/share/tuthanh/drafts/t008-src/` theo đúng cây thư mục repo, chép vào đúng đường dẫn ở mục 3.2, rồi so `shasum -a 256` với mục 3.1; ghi vào mô tả PR là chưa chạy `--check`. Chỉ dùng bốn file này khi lỗi mạng hay pip lỗi. Lệnh bị bộ phân loại quyền từ chối thì dừng theo mục 7, không dùng file sẵn để đi vòng. Không có file sẵn, hay mã băm không khớp, thì dừng theo mục 7.
 
 ### 3.5. Hành vi đã có bị đổi
 
@@ -685,6 +685,7 @@ Phông và thành phần chữ Hán là riêng của app này, không đề xu�
 ## 7. Điều kiện dừng riêng
 
 - Mã băm của phông gốc không khớp, hay script ra file khác mã băm ở mục 3.1: dừng, không tự đổi nguồn hay phiên bản fontTools.
+- Lệnh tải phông, cài fontTools hay chạy script bị bộ phân loại quyền từ chối: dừng và báo, không dùng file tạo sẵn ở mục 3.4.
 - Ảnh chuẩn cũ khác `DesignSystem_pinyin_hanzi_light` đổi quá ngưỡng so ảnh.
 - Hai file phông cộng lại quá 5 MB.
 - Cỡ của `ToneWord` ở chữ 100% lệch quá 1 dp so với bảng ở mục 3.1 mà chỉ sửa được bằng cách đổi cỡ chữ hay co chữ.
