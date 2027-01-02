@@ -74,8 +74,8 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi quay lại tab, hay mở lại app vào ngày khác, thì trang tự tải lại; nội dung cũ vẫn hiện trong lúc chờ, không nháy khung chờ.
-- [ ] Khi tải lại không được thì nội dung cũ vẫn hiện, kèm dòng "Chưa cập nhật được phần ôn" và nút "Thử lại".
-- [ ] Khi gửi xong kết quả ôn rồi về lộ trình thì lộ trình tải lại, số trên thẻ từ đến hạn khớp với trang này.
+- [ ] Khi tải lại không được thì nội dung cũ vẫn hiện, kèm dòng "Chưa cập nhật được phần ôn" và nút "Thử lại". Trừ lúc vừa gửi xong kết quả ôn: số cũ không được hiện lại, phần số và nút "Ôn" là khung chờ tới khi tải được; tải lỗi thì chỉ có dòng này và "Thử lại".
+- [ ] Khi gửi xong kết quả ôn rồi về lộ trình thì lộ trình tải lại, số trên thẻ từ đến hạn khớp với trang này. Chưa tải lại được thì ẩn thẻ, không hiện số cũ.
 - [ ] Khi kết quả ôn đang gửi hay chờ gửi, hoặc `feature_review_enabled` tắt, thì lộ trình ẩn thẻ từ đến hạn.
 
 ### KB-2. Chưa có từ đến hạn
@@ -170,7 +170,7 @@ Trường hợp đặc biệt:
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi mọi thẻ đã có lần trả lời đầu thì kết quả được gửi ngay, trước phần hỏi lại; gửi lỗi thì không ngắt phần hỏi lại, màn kết quả mới báo.
+- [ ] Khi mọi thẻ đã có lần trả lời đầu thì kết quả được gửi ngay, trước phần hỏi lại; máy chủ lỗi thì không ngắt phần hỏi lại, màn kết quả mới báo. Mất mạng thì popup chung hiện như mọi màn (ADR-0024), đóng popup rồi hỏi lại tiếp.
 - [ ] Khi hết các thẻ mà có từ quên thì từng từ đó được hỏi lại một lần, cùng kỹ năng; đầu màn ghi "Hỏi lại 1/3" thay cho "12/12".
 - [ ] Khi hỏi lại mà vẫn quên thì không hỏi thêm lần nữa.
 - [ ] Khi hỏi lại mà nhớ thì số nhớ ngay, số quên không đổi và từ vẫn ra lại ngày mai.
@@ -184,7 +184,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi chọn "Ôn tiếp" thì ở lại đúng thẻ, đúng mặt.
 - [ ] Khi chọn "Dừng" thì về trang Ôn tập; các thẻ đã trả lời được gửi đi. Trong lúc gửi, kể cả khi rời màn kết quả sớm, phần số từ đến hạn là khung chờ và không có nút "Ôn" hay "Ôn từ đã lưu"; gửi xong trang mới tải lại, không đếm lại các từ đó.
 - [ ] Khi chưa trả lời thẻ nào thì thoát ngay, không hỏi; có thẻ hỏng thì vẫn báo máy chủ.
-- [ ] Khi đang hỏi lại từ quên thì thoát ngay, không hỏi; lượt đã đủ và kết quả đã gửi nên vẫn tính vào chuỗi ngày.
+- [ ] Khi đang hỏi lại từ quên thì thoát ngay, không hỏi; lượt đã đủ nên vẫn tính vào chuỗi ngày. Kết quả chưa gửi xong thì theo KB-11.
 
 Trường hợp đặc biệt:
 
@@ -231,7 +231,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Quên" lúc chưa viết xong thì chữ mẫu hiện ra, kèm nút "Tiếp tục".
 - [ ] Khi bấm "Viết lại" thì ô trống lại; việc đã xin gợi ý hay đã sai nét vẫn được tính.
 - [ ] Khi từ có nhiều chữ thì viết lần lượt từng chữ trong cùng một thẻ; một chữ bị đề xuất Quên thì cả từ là Quên.
-- [ ] Khi ở thẻ viết thì ai cũng có nút "Bỏ qua thẻ này"; bỏ qua thì từ không tính là nhớ hay quên, tổng số thẻ của lượt giảm một và từ ra lại ngày mai. Không tải được nét của chữ thì có thêm nút thử lại.
+- [ ] Khi ở thẻ viết thì ai cũng có nút "Bỏ qua thẻ này"; bỏ qua thì từ không tính là nhớ hay quên, tổng số thẻ của lượt giảm một và từ ra lại ngày mai. Bỏ qua hết mà chưa trả lời thẻ nào thì app báo máy chủ rồi về trang Ôn tập, không hiện màn kết quả. Không tải được nét của chữ thì có thêm nút thử lại.
 - [ ] Khi tắt "Hỏi cách viết" trong Cài đặt (mặc định bật) thì không có thẻ viết, và số từ đến hạn không đếm phần viết.
 
 ### Nhóm C. Sổ lỗi sai
@@ -254,7 +254,7 @@ Tiêu chí chấp nhận:
 Tiêu chí chấp nhận:
 
 - [ ] Khi bấm "Luyện lại 8 câu" thì làm lần lượt đúng các câu đó bằng cách làm như trong bài; mỗi câu trả lời một lần là biết đúng sai, kèm đáp án và giải thích.
-- [ ] Khi sổ có hơn 20 câu làm được thì nút ghi "Luyện lại 20 câu", lấy câu lâu chưa luyện nhất trước.
+- [ ] Khi sổ có hơn 20 câu làm được thì nút ghi "Luyện lại 20 câu", lấy câu lâu chưa luyện nhất trước. Câu hỏng bị bỏ thì xếp như vừa luyện, không tính là làm đúng, để không chặn các câu sau; lượt toàn câu hỏng xử lý như KB-4.
 - [ ] Khi có câu thuộc dạng bản app này chưa làm được thì câu vẫn nằm trong sổ nhưng không tính vào số trên nút. Không câu nào làm được thì thay nút bằng lời "Bản app này chưa luyện lại được các câu trên."
 - [ ] Khi xong thì thấy "Đã luyện 8 câu", số đúng, số sai, số câu đã rời sổ; có câu đúng mà chưa rời sổ thì nhắc lại quy tắc hai ngày.
 - [ ] Khi làm đúng lần đầu thì câu vẫn ở trong sổ; đúng lần nữa ở ngày khác thì rời sổ; sai lại thì đếm lại từ đầu.
@@ -284,7 +284,7 @@ Tiêu chí chấp nhận:
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi bấm "Ôn từ đã lưu" thì vào một lượt như nhóm B, nhiều nhất 20 từ, từ đến hạn trước rồi tới từ lâu chưa ôn nhất. Mọi từ đều đã bỏ lưu thì nút ẩn.
+- [ ] Khi bấm "Ôn từ đã lưu" thì vào một lượt như nhóm B, nhiều nhất 20 từ, từ đến hạn trước rồi tới từ lâu chưa ôn nhất; từ vừa báo hỏng xếp cuối. Mọi từ đều đã bỏ lưu thì nút ẩn.
 - [ ] Khi từ chưa đến hạn mà chọn "Nhớ" thì lịch của từ không đổi; chọn "Quên" thì từ ra lại ngày mai.
 - [ ] Khi dừng giữa lượt này thì hộp hỏi ghi "Đã ôn 5 trong 12 từ.", không nói từ còn lại vẫn đến hạn.
 - [ ] Khi xong lượt thì màn kết quả như KB-10; nút phụ là "Về từ đã lưu".
@@ -309,7 +309,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi trình đọc màn hình bật thì số từ, loại thẻ và dữ liệu gửi đi vẫn như với mọi người; app không báo máy chủ là trình đọc đang bật.
 - [ ] Khi ở mặt trước thẻ cách đọc thì trình đọc đọc đề bằng nghĩa, "Từ có nghĩa 'học sinh, sinh viên' đọc thế nào?", không đọc chữ Hán vì như vậy là lộ cách đọc; lật thì nghe giọng mẫu như KB-6, pinyin đọc theo cách của spec `lesson`, KB-15.
 - [ ] Khi gặp thẻ viết thì dùng nút "Bỏ qua thẻ này" hay tắt "Hỏi cách viết" như mọi người (KB-12).
-- [ ] Khi ở mặt trước thì trình đọc không đọc phần chỉ có ở mặt sau; lật xong thì con trỏ đọc chuyển sang nội dung mặt sau.
+- [ ] Khi ở mặt trước thì trình đọc không đọc phần chỉ có ở mặt sau, trừ nghĩa trong đề của thẻ cách đọc; lật xong thì con trỏ đọc chuyển sang nội dung mặt sau.
 - [ ] Khi đọc chữ Hán ở các chỗ khác thì dùng giọng tiếng Trung nếu máy có.
 - [ ] Khi đọc mỗi dòng của trang, sổ lỗi sai và từ đã lưu thì nghe đủ tên, số và trạng thái trong một lần; mỗi cột biểu đồ đọc là "Thứ Bảy, 5 từ".
 - [ ] Khi trạng thái chỉ khác nhau bằng màu hay hình, như ô nhớ và ô quên, dấu đã lưu và chưa lưu, thì vẫn có chữ hay lời đọc nói rõ.
@@ -425,8 +425,8 @@ Lịch ôn, sổ lỗi sai, từ đã lưu lấy từ máy chủ mỗi lần; ap
 - Từ còn kỹ năng khác quá hạn sau khi đã ôn hôm nay thì kỹ năng đó chuyển sang ngày mai. Hôm sau kỹ năng vừa quên được hỏi trước.
 - Chốt bài thì từ mới của bài vào lịch: nghĩa vào ngày hôm sau, cách đọc sau đó một ngày. Lịch viết chỉ tạo khi người học đã làm câu viết chữ của từ đó, để lúc mở thẻ viết không có hàng trăm từ đến hạn cùng lúc. Lưu một từ chưa có lịch thì tạo lịch nghĩa và cách đọc như vậy.
 - Trong bài, sai câu hỏi về một từ đã có lịch thì kỹ năng tương ứng đến hạn ngày mai; làm đúng thì không đổi lịch.
-- Cùng một từ và kỹ năng có nhiều kết quả trong một ngày thì chỉ kết quả đầu, theo giờ trả lời, được kéo dài lịch; "Quên" ở lần nào cũng đưa về ngày mai. Kết quả cũ hơn lần ôn mới nhất của cùng từ và kỹ năng thì chỉ lưu lịch sử, không đổi lịch.
-- Đồng hồ máy sai: máy chủ cộng độ lệch giữa giờ nhận và `sentAt` vào `answeredAt` trước khi áp các luật trên; kết quả vẫn ở tương lai thì lấy giờ nhận.
+- Cùng một từ và kỹ năng có nhiều kết quả trong một ngày thì chỉ kết quả đầu, theo giờ trả lời, được kéo dài lịch; "Quên" ở lần nào cũng đưa về ngày mai. Kết quả của ngày trước ngày ôn mới nhất của cùng từ và kỹ năng thì chỉ lưu lịch sử, không đổi lịch.
+- Đồng hồ máy sai: giờ nhận và `sentAt` lệch hơn 5 phút thì máy chủ cộng độ lệch vào `answeredAt` trước khi áp các luật trên; lệch ít hơn thì coi là độ trễ mạng, không cộng. Đồng hồ được chỉnh giữa lúc trả lời và lúc gửi thì không bù được, chấp nhận; kết quả vẫn ở tương lai thì lấy giờ nhận.
 - Số phút: 15 giây cho mỗi thẻ hay câu đã trả lời, không tính lần hỏi lại; cộng hết rồi làm tròn lên, đã có thẻ thì ít nhất 1 phút. Dùng cho cả số phút ước chừng và số phút hôm nay. Lượt dừng giữa chừng vẫn cộng phần đã làm, nhưng chỉ lượt đủ mới giữ chuỗi ngày.
 
 ### Hợp đồng dữ liệu, bản đầu
@@ -577,8 +577,8 @@ Kỹ năng hỏi cách đọc có mã `pinyin`, không phải `reading`: ở bà
 - `sessionId` và `attemptId` do app tạo, gửi lại thì giữ nguyên; `sentAt` là giờ của máy lúc gọi, mỗi lần gửi ghi lại. Máy chủ không cần nhớ đã phát lượt nào.
 - App gửi một lần: khi mọi thẻ có lần trả lời đầu, hay khi dừng. Mỗi thẻ nhiều nhất một kết quả, nên không có `tryNumber`; phần hỏi lại không gửi.
 - `cardCount` là số thẻ app đưa ra hỏi, đã trừ `omitted`. Lượt đủ khi số thẻ đã có kết quả, kể cả kết quả bị `rejected`, bằng `cardCount`, và ít nhất một kết quả được ghi. `cardCount` bằng 0 không bao giờ là lượt đủ.
-- `omitted`: `{ "wordId", "skill", "reason" }`, `reason` là `unsupported_type`, `invalid_content`, `asset_unavailable`, `rejected` như bài học, hoặc `learner_skipped` (bấm "Bỏ qua thẻ này"). Với mọi lý do, máy chủ dời từ sang ngày mai và không đổi lịch nhớ, để từ hỏng không đến hạn mãi; `invalid_content` thì ghi thêm lỗi nội dung.
-- Không thẻ nào đọc được, hay thoát khi chưa trả lời thẻ nào mà có `omitted`, thì app gửi ngay `results` rỗng kèm `omitted`. Lúc thoát mà gửi lỗi thì bỏ, không báo người học.
+- `omitted`: `{ "wordId", "skill", "reason" }`, `reason` là `unsupported_type`, `invalid_content`, `asset_unavailable`, `rejected` như bài học, hoặc `learner_skipped` (bấm "Bỏ qua thẻ này"). Với mọi lý do, máy chủ dời từ đang đến hạn hay quá hạn sang ngày mai và không đổi lịch nhớ; từ chưa đến hạn thì giữ nguyên hạn. Làm vậy để từ hỏng không đến hạn mãi; `invalid_content` thì ghi thêm lỗi nội dung.
+- Không thẻ nào đọc được, hay thoát hoặc bỏ qua hết khi chưa trả lời thẻ nào mà có `omitted`, thì app gửi ngay `results` rỗng kèm `omitted`. Lúc thoát mà gửi lỗi thì bỏ, không báo người học.
 
 **Mẫu D. Trả lời**
 
@@ -603,7 +603,7 @@ Kỹ năng hỏi cách đọc có mã `pinyin`, không phải `reading`: ở bà
 }
 ```
 
-- `status` là `recorded`, `duplicate` hay `rejected` kèm `errorCode`, xử lý theo ADR-1001, mục 8. Cả lời gọi bị từ chối thì app gửi lại từng kết quả, mỗi lời gọi vẫn kèm `cardCount` và `omitted` của cả lượt; máy chủ gộp theo `sessionId`. Kết quả nào làm cả lời gọi bị 400 thì các lời gọi sau đưa thẻ đó vào `omitted` với lý do `rejected` và giảm `cardCount` một; không còn kết quả nào thì gửi `results` rỗng (như hợp đồng, mục 5).
+- `status` là `recorded`, `duplicate` hay `rejected` kèm `errorCode`, xử lý theo ADR-1001, mục 8. Cả lời gọi bị từ chối thì app gửi lại từng kết quả, mỗi lời gọi vẫn kèm `cardCount` và `omitted` của cả lượt; máy chủ gộp theo `sessionId`, lấy `cardCount` và `omitted` của lời gọi mới nhất. Kết quả nào làm cả lời gọi bị 400 thì các lời gọi sau đưa thẻ đó vào `omitted` với lý do `rejected` và giảm `cardCount` một; không còn kết quả nào thì gửi `results` rỗng (như hợp đồng, mục 5).
 - `reviewResult` luôn có mặt. `countedToday` chỉ là `true` khi lượt đủ và ngày của lượt là `today`; `false` thì app không hiện dòng chuỗi ngày.
 - `nextSessionCardCount` là số từ của lượt kế tiếp, cho nút "Ôn tiếp 20 từ".
 - Từ trả lời `wrong` trong ngày `today` phải nằm trong `nextReview` của ngày mai; màn kết quả nói với người học điều này. Trả lời `wrong` từ ngày trước thì từ nằm trong `dueWordCount`, trừ khi đã có kết quả mới hơn.
@@ -646,7 +646,7 @@ Kỹ năng hỏi cách đọc có mã `pinyin`, không phải `reading`: ở bà
 - `group`: `reading` (đọc hiểu), `listening`, `pinyin`, `writing`, `speaking`. `title` do máy chủ soạn và không lộ đáp án, ví dụ "Chữ có nghĩa “tốt”". `correctDays` là 0 hay 1.
 - Câu vào sổ khi lần trả lời đầu trong bài hay bài thi vượt là `wrong`. Cùng một câu sai nhiều lần chỉ có một dòng. Nhóm `speaking` chỉ có câu `skipped`; câu `self_checked` hay chấm chưa đạt không vào sổ. Câu nói làm bù trong bài, gửi bổ sung theo hợp đồng, mục 8.2, cũng rời sổ.
 - `mistakes/session` chỉ trả câu thuộc `supportedTypes`, nhiều nhất 20. `exercises` là câu gốc với `id` mới, không trùng trong lượt, và thêm `mistakeId`; `words` có đủ từ của các câu.
-- `mistakes/results` thay `wordId` và `skill` bằng `mistakeId`, không có `source`, `skills`; `omitted` cũng theo `mistakeId`, câu bị bỏ vẫn ở trong sổ. Trả lời có `mistakeCount` và `removedCount` thay cho `dueWordCount`, `nextSessionCardCount` và `nextReview`; luyện đủ lượt cũng giữ chuỗi ngày.
+- `mistakes/results` thay `wordId` và `skill` bằng `mistakeId`, không có `source`, `skills`; `omitted` cũng theo `mistakeId`, câu bị bỏ vẫn ở trong sổ và xếp như vừa luyện. Trả lời có `mistakeCount` và `removedCount` thay cho `dueWordCount`, `nextSessionCardCount` và `nextReview`; luyện đủ lượt cũng giữ chuỗi ngày.
 
 **Lỗi**
 
@@ -730,7 +730,7 @@ Mở cho người dùng thật được sau lát 1 tới 4; lát 5 và 6 không 
 
 - ADR-1001, ADR-1003, ADR-1006, ADR-1007: đã `accepted` ngày 2027-01-01 (ADR-1008).
 - Spec `path`, `lesson` và hợp đồng dữ liệu cần thêm `skills` ở lời gọi lấy lộ trình và gửi kết quả bài, `savedWordIds` ở bài học. Cập nhật hợp đồng sau khi spec này được xác nhận; code của `skills` ở ticket b của lát 1.
-- ADR-1003 nói cần dọn tài khoản khách bỏ hoang nhưng chưa ghi sau bao lâu. Phải có con số này trước khi mở cho người dùng thật (câu hỏi 5).
+- ADR-1003 nói cần dọn tài khoản khách bỏ hoang nhưng chưa ghi sau bao lâu. AI đề xuất 12 tháng kể từ lần dùng cuối, dev đặt ở máy chủ. Phải có con số này trước khi mở cho người dùng thật (câu hỏi 5).
 
 ### Câu hỏi
 
