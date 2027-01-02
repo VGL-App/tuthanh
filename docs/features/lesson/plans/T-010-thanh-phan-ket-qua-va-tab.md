@@ -1,7 +1,7 @@
 ---
 ticket: T-010
 title: Thành phần kết quả, trạng thái và thanh tab
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -3647,8 +3647,20 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-03.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-03, phiên bản plan 1
+
+- **Kết quả:** đã merge (9940850)
+- **Nhánh, PR:** `claude/T-010-ket-qua-va-tab`, PR #22
+- **Đã làm:** thành phần của màn kết quả, trạng thái tải, lỗi, trống, thanh tab và trang catalog; `ProgressBar` dừng đúng ở phần đã qua. 57 file, đúng mục 3.2, code và test trùng từng byte với khối code của plan
+- **Test viết trước:** 82 test trong bộ lọc (72 mới) ở a47980e, 61 đỏ đúng lý do, 21 xanh sẵn như plan ghi. Code ở 988f591 không sửa test; ảnh ở 0b541b1
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú; 13 ảnh ghi lại so từng điểm ảnh, chỉ khác ở thanh tiến độ
+- **Kết quả CI:** xanh ngay vòng đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 2992 test, 128 ảnh, `:app:assembleStagingRelease` qua; 20/20 đột biến mà mục 4 yêu cầu chạy lại đều đỏ đúng test
+- **Lệch so với plan:** commit ảnh trước khi chạy `check.sh`; đột biến áp bằng script, trả lại bằng `git checkout`
+- **Việc còn lại:** `hanziInText` dùng `\p{IsHan}` mới chạy trên JVM, mở thử màn dùng nó trên emulator ở T-019; vạch ngưỡng của `ScoreGauge` có tương phản khoảng 1,1 khi điểm đã vượt ngưỡng, T-016 xem lại; T-020 truyền danh sách tab không rỗng; câu "Máy chủ chưa trả lời..." phải vừa một dòng ở khung 411 dp, T-019 kiểm
+- **Cần người xem:** 8 ảnh chuẩn mới `DesignSystem_results_*`, `DesignSystem_result_details_*`, `DesignSystem_states_*`
