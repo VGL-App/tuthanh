@@ -18,12 +18,12 @@ lane:
 
 ## 1. Tóm tắt
 
-Vẽ màn cuối bài trong `:feature:lesson` từ trạng thái `LessonUiState.Finished` mà T-015 đã có: điểm, đạt hay chưa, câu sai, từ mới, gửi lại, bài tiếp theo. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1): 50 test mới, trong đó 12 screenshot test, và 52 đột biến đối chứng. Chưa nơi nào mở màn này; T-017 nối nó vào bài học.
+Vẽ màn cuối bài trong `:feature:lesson` từ trạng thái `LessonUiState.Finished` mà T-015 đã có: điểm, đạt hay chưa, câu sai, từ mới, gửi lại, bài tiếp theo. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1): 55 test mới, trong đó 12 screenshot test, và 68 đột biến đối chứng. Chưa nơi nào mở màn này; T-017 nối nó vào bài học.
 
-**Nền.** `origin/main` sau khi T-015 đã merge. Lúc viết plan, T-015 chưa merge: bản chạy thử đứng trên bản thử của plan T-015 (cùng code với khối code trong plan đó), ghép trên `96439cc`. Nhánh chính nay ở `b478376`, thêm T-014; plan không dùng gì của T-014 (mục 4.1). Chỉ bắt đầu task khi đủ hai điều:
+**Nền.** `origin/main` sau khi T-015, T-022 và T-013 đã merge; T-016 chạy cuối trong bốn ticket. T-022 sửa `QuestionParts.kt` của `:core:exercise`, ngay trên dòng mà plan này sửa; T-013 dựng trên T-022, cùng module. Bản chạy thử đứng trên `488b774`: nhánh chính `b478376` cộng bản thử của ba plan đó, đúng thứ tự trên. Chỉ bắt đầu task khi đủ hai điều:
 
-- Plan T-015 ở trạng thái `done`, code của nó đã có trên `origin/main`.
-- Các khối `diff` ở mục 3.1 áp được nguyên văn. Lúc merge T-015 mà code khác đi ở đúng các dòng đó thì theo mục 7.
+- Plan của T-015, T-022 và T-013 ở trạng thái `done`, code của chúng đã có trên `origin/main`.
+- Các khối `diff` ở mục 3.1 áp được nguyên văn. Code lúc merge khác đi ở đúng các dòng đó thì theo mục 7.
 
 ## 2. Hiểu yêu cầu
 
@@ -36,7 +36,7 @@ Ticket làm phần lát 1 của ba kịch bản trong `features/lesson/spec.md`.
 | KB-36 | 12 trên 13 câu ghi 92%; từ mới liệt kê chữ, pinyin, nghĩa; nút chính ghi tên bài tiếp theo | Điểm làm tròn xuống |
 | KB-36 | Bài sau cần gói hay không còn bài nào: nút chính là "Về lộ trình" | `openLesson` là `null`; khi đó chỉ có một nút |
 | KB-36 | Bài chỉ có thẻ: đạt, không ghi phần trăm | `LessonOutcome.Studied` |
-| KB-37 | Thấy điểm, ngưỡng, còn thiếu bao nhiêu, các câu sai; "Học lại bài"; "Về lộ trình" | Ngưỡng làm tròn lên khi chưa đạt, nên 79,9% không bao giờ trông như đủ |
+| KB-37 | Thấy điểm, ngưỡng, còn thiếu bao nhiêu, các câu sai; "Học lại bài"; "Về lộ trình" | Ngưỡng làm tròn lên khi chưa đạt, nên 79,9% không bao giờ trông như đủ. Ngoại lệ khi máy chủ dùng ngưỡng khác: mục 3.1 |
 | KB-37 | `score` là `null`, `passed` là `false`: chưa tính được điểm, không phần trăm, có nút làm lại | `LessonOutcome.NotScored`, vẽ bằng `StateMessage`, không kèm danh sách nào |
 | Ticket, KB-36 | Gửi lỗi, hay `lessonResult` là `null`: vẫn thấy điểm, có "Gửi lại", không nói bài sau đã mở | T-015 gộp cả hai thành `ResultDelivery.NotSent` |
 | KB-43 | 360 x 640, chữ 200% cùng cỡ chữ Hán lớn nhất, xoay ngang, chế độ tối, trình đọc màn hình | Cỡ chữ Hán lớn nhất là 1,3 lần |
@@ -52,7 +52,7 @@ File mới viết đúng nguyên văn bằng Write. File có sẵn sửa bằng 
 **Sửa code có sẵn.**
 
 - **`Finished.wrongQuestions` đổi kiểu**, từ `List<Exercise>` sang `List<WrongQuestion(number, type, words)>`. Màn không có bảng từ của bài nên không tự tìm được chữ và nghĩa, và không biết số câu.
-  - `number` không đếm câu đã bỏ, nên khớp con số người học thấy trên thanh tiến độ, như "6/14".
+  - `number` là con số người học đã thấy trên thanh tiến độ, như "6/14", nhớ lại lúc câu hiện ra (`LessonAttempt.enteredId`). Không tính lại từ vị trí trong bài: câu đã bỏ không được đếm, và câu quay lại sau "Tải lại bài" (KB-11) được hỏi sau các thẻ vốn đứng sau nó.
   - `words` là mọi từ mà câu hỏi tới (`wordIds`), xếp theo chỗ gặp đầu tiên trong câu của đề: `context` rồi tới `statement` tiếng Trung. Từ không có trong câu nào đứng cuối. Từ có trong câu mà không được hỏi thì không hiện.
 - **`Word.toneSyllables` và `guardedTap` của `:core:exercise` thành công khai.** Chỉ bỏ chữ `internal` (và thêm một dòng chú thích), không đổi hành vi. Màn dùng lại để không chép phần đổi âm tiết và phần chặn chạm hai lần.
 
@@ -60,16 +60,17 @@ File mới viết đúng nguyên văn bằng Write. File có sẵn sửa bằng 
 
 - **Số bài:** dữ liệu không có số thứ tự bài, nên chữ dùng tên bài: "Đạt bài: Đây là cái gì?", "Học bài tiếp: Người Trung Quốc", và "Học lại bài".
 - **Làm tròn:** điểm luôn làm tròn xuống bằng `shownPercent`. Ngưỡng làm tròn lên khi chưa đạt, làm tròn xuống khi đạt, để hai số không mâu thuẫn với kết luận khi ngưỡng có phần lẻ.
-- **Máy chủ báo chưa đạt ở điểm từ ngưỡng của bài trên máy trở lên** (ngưỡng trên máy chủ đã đổi): không ghi "Cần thêm".
+- **Máy chủ dùng ngưỡng khác ngưỡng của bài trên máy** (ngưỡng đã đổi sau khi tải bài): kết luận theo máy chủ. Đạt mà điểm thấp hơn ngưỡng trên máy, hay chưa đạt mà điểm từ ngưỡng đó trở lên, thì chỉ hiện điểm và kết luận: bỏ dòng "Cần đạt từ", thước điểm và "Cần thêm". So bằng số chính xác, không bằng số đã làm tròn. Theo `design/README.md`, mục 2.3.
 - **Gửi lỗi:** thẻ "Chưa gửi được kết quả", "Hãy gửi lại trước khi rời màn này, nếu không kết quả lượt này sẽ mất." Lát 1 chưa có hàng chờ nên không được nói "đã giữ trên máy" như ảnh thiết kế. Thẻ ở lại trong lúc gửi lại, để màn không nhảy.
 - **Chưa đạt mà đang chờ hay gửi lỗi** thì chưa mời học lại: nút chính là vòng chờ hay "Gửi lại". Học lại lúc này làm mất kết quả.
 - **Đạt thì không liệt kê câu sai.** Danh sách câu sai tính trên máy, máy chủ có thể đã bỏ một câu, nên có thể có 100% mà danh sách không rỗng.
 - **Câu bị máy chủ từ chối vẫn nằm trong danh sách câu sai khi chưa đạt.** Chấp nhận ở lát 1: câu đó đúng là người học đã trả lời sai, chỉ không tính vào điểm.
 - **Câu hỏi nhiều từ** hiện đủ các từ, mỗi từ kèm pinyin của nó, hết chỗ thì xuống dòng. Nghĩa nối bằng "; " vì một nghĩa có thể có dấu phẩy. Thiếu cách đọc của một âm tiết thì không vẽ thanh nào, như `WordRow`.
 - **Dạng bài app chưa biết tên** ghi "Câu 5", không ghi dạng bài. Câu không có từ nào thì hàng chỉ có dòng đó.
-- **Chặn chạm hai lần:** nút không nhận chạm trong 500 ms từ lúc hiện ra hay đổi chữ, vì nút "Tiếp tục" của câu cuối và "Gửi lại" nằm đúng chỗ của nút sau.
+- **Chặn chạm nhầm nút sau:** nút không nhận chạm trong 500 ms từ lúc hiện ra hay đổi chữ, vì nút "Tiếp tục" của câu cuối và "Gửi lại" nằm đúng chỗ của nút sau.
+- **Chặn rời màn hai lần:** `guardedTap` không chặn lần chạm thứ hai trên cùng một nút. "Học bài tiếp", "Học lại bài" và "Về lộ trình" dùng chung một chốt (`rememberLeaveOnce`): chạm một nút xong thì cả ba không nhận chạm trong 1 giây, dài hơn 700 ms chuyển màn mặc định của Navigation Compose. Chốt tự mở lại, để người học bấm quay lại giữa chừng không gặp nút chết. "Gửi lại" không cần: ViewModel bỏ qua lần thứ hai.
 - **Nút ghim đáy, phần trên cuộn.** Khối nút cao nhất 60% khung rồi tự cuộn, để khung rất thấp với chữ 200% vẫn còn chỗ cho kết quả. Màn tự chừa lề hệ thống (`windowInsets`).
-- **Trình đọc màn hình:** hai vùng `liveRegion` luôn có mặt, một cho kết quả, một cho việc gửi. Trình đọc chỉ đọc thay đổi của vùng nó đã biết, nên vùng kết quả mang chữ chung "Kết quả bài" trong 500 ms đầu rồi mới đổi sang kết quả. Vùng gửi đổi chữ ở mỗi bước, nên lỗi lặp lại vẫn là một thay đổi. Lần gửi đầu không báo gì.
+- **Trình đọc màn hình:** hai vùng `liveRegion` luôn có mặt, một cho kết quả, một cho việc gửi. Trình đọc chỉ đọc thay đổi của vùng nó đã biết, nên vùng kết quả mang chữ chung "Kết quả bài" trong 500 ms đầu rồi mới đổi sang kết quả. Vùng gửi đổi chữ ở mỗi bước, nên lỗi lặp lại vẫn là một thay đổi. Lần gửi đầu không báo gì, và khi chưa có gì để nói thì vùng gửi không mang `contentDescription`, kể cả chuỗi rỗng: chuỗi rỗng vẫn là một điểm dừng, không có tiếng. Câu đọc nối bằng dấu chấm, trừ khi phần trước đã có dấu kết câu ("Đây là cái gì?").
 
 **Khung ngang.** Ở 640 x 360, dải kết quả cao hơn phần còn lại phía trên nút, nên lúc mới mở phải cuộn mới thấy hết điểm (ảnh `LessonResultScreen_passed_landscape`). KB-43 đòi cuộn được tới hết và nút bấm được, không đòi thấy hết ngay; trình đọc vẫn nghe đủ điểm.
 
@@ -79,11 +80,14 @@ File mới viết đúng nguyên văn bằng Write. File có sẵn sửa bằng 
 2. Không có thẻ điểm nói (lát 7 và 8), nên danh sách từ mới nằm cao hơn 88 dp.
 3. Không có dòng của phần kiểu đề trong các câu sai (lát 6).
 4. Chữ của thẻ gửi lỗi, như trên.
-5. Ảnh không vẽ thanh trạng thái của hệ thống.
+5. Ảnh không vẽ thanh trạng thái và thanh điều hướng của hệ thống.
+6. Điểm của máy chủ trái với ngưỡng trên máy thì không có dòng ngưỡng hay thước điểm.
 
-**Chữ hiển thị** ở file riêng `strings_lesson_result.xml`, để không đụng file chữ của T-017. So với `design/README.md`, mục 2.1:
+Ý 1, 4 và 6 đã ghi ở `design/README.md`, mục 2.3.
 
-- Khóa đã có nhưng đổi chữ: `lesson_result_passed_title`, `lesson_result_failed_title`, `lesson_result_retake`, `lesson_result_next_lesson` (tên bài thay số bài), `lesson_result_submit_error_message` (chưa có hàng chờ).
+**Chữ hiển thị** ở file riêng `strings_lesson_result.xml`, để không đụng file chữ của T-017. So với `design/README.md`:
+
+- Khóa đã có nhưng đổi chữ, đúng nguyên văn cột "Làm theo spec" của mục 2.3: `lesson_result_passed_title`, `lesson_result_failed_title`, `lesson_result_retake`, `lesson_result_next_lesson` (tên bài thay số bài), `lesson_result_submit_error_message` (chưa có hàng chờ).
 - Khóa mới, ảnh thiết kế không có, chữ đã ghi ở `design/README.md`, mục 2.1, và plan dùng đúng nguyên văn: `lesson_result_description`, `lesson_result_mistake_number`, `lesson_result_type_choose_meaning`, `lesson_result_type_true_false`, `lesson_result_not_scored_title`, `lesson_result_not_scored_message`, `lesson_result_sending`, `lesson_result_sent`.
 - Chữ của thước điểm dùng khóa `result_gauge_*` có sẵn của `:core:designsystem`, không khai báo `lesson_result_gauge_*`.
 
@@ -92,8 +96,8 @@ File mới viết đúng nguyên văn bằng Write. File có sẵn sửa bằng 
 ```diff
 --- a/core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt
 +++ b/core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt
-@@ -50,5 +50,6 @@ internal fun AnswerOptions(
-     }
+@@ -55,5 +55,6 @@ internal fun QuestionOption(question: Question<*>, optionId: String, content: @C
+     )
  }
  
 -internal val Word.toneSyllables: List<ToneSyllable>
@@ -170,7 +174,22 @@ Sửa từ khung ở commit test (cuối mục 4):
  import com.vglstudio.tuthanh.core.exercise.question.LessonSounds
  import com.vglstudio.tuthanh.core.exercise.run.LessonFiles
  import com.vglstudio.tuthanh.core.exercise.run.LessonRun
-@@ -63,10 +66,37 @@ internal class LessonAttempt(
+@@ -21,8 +24,13 @@ internal class LessonAttempt(
+     /** Ends with this go at the lesson, so nothing of it reaches the next one. */
+     val scope: CoroutineScope,
+ ) {
+-    /** The question whose files were asked for last. */
++    /** The question whose files were asked for last. Set it while [run] is at that question: its number is kept. */
+     var enteredId: String? = null
++        set(value) {
++            field = value
++            if (value != null) shownNumbers[value] = run.state.value.progress.current
++        }
++    private val shownNumbers = mutableMapOf<String, Int>()
+     var askingToExit = false
+     var reloading = false
+ 
+@@ -63,10 +71,39 @@ internal class LessonAttempt(
          passScore = lesson.passScore,
          outcome = outcome(settled),
          delivery = delivery(),
@@ -179,19 +198,21 @@ Sửa từ khung ở commit test (cuối mục 4):
          newWords = lesson.newWordIds.mapNotNull { lesson.words[it] },
      )
  
-+    /** Numbered without the dropped questions, as the progress was. */
++    /**
++     * Numbered as the progress was. The place in the lesson is not enough: dropped questions do not count, and one
++     * that came back with "Tải lại bài" was asked after the cards behind it.
++     */
 +    private fun wrongQuestions(settled: SettledLesson): List<WrongQuestion> {
 +        val wrong = settled.submission.results
 +            .filter { it.tryNumber == 1 && it.outcome == AttemptOutcome.WRONG }
 +            .map { it.exerciseId }
 +            .toSet()
-+        val dropped = settled.submission.omitted.map { it.exerciseId }.toSet()
-+        return lesson.exercises.filter { it.id !in dropped }.mapIndexedNotNull { index, exercise ->
++        return lesson.exercises.filter { it.id in wrong }.map { exercise ->
 +            WrongQuestion(
-+                number = index + 1,
++                number = shownNumbers.getValue(exercise.id),
 +                type = exercise.type,
 +                words = exercise.askedWordIds().mapNotNull { lesson.words[it] },
-+            ).takeIf { exercise.id in wrong }
++            )
 +        }
 +    }
 +
@@ -309,6 +330,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -434,7 +456,7 @@ private fun DeliveryNotice(delivery: ResultDelivery) {
     val message = stringResource(R.string.lesson_result_submit_error_message)
     val spoken = when {
         delivery == ResultDelivery.NotSent -> "$title. $message"
-        !hasFailed -> ""
+        !hasFailed -> null
         delivery == ResultDelivery.Sending -> stringResource(R.string.lesson_result_sending)
         else -> stringResource(R.string.lesson_result_sent)
     }
@@ -457,10 +479,13 @@ private fun DeliveryNotice(delivery: ResultDelivery) {
     }
 }
 
-/** One stop for a screen reader that says [spoken], by itself whenever that changes. */
-private fun Modifier.saysChanges(spoken: String, isHeading: Boolean = false) = clearAndSetSemantics {
+/**
+ * One stop for a screen reader that says [spoken], by itself whenever that changes. Null is no stop: even an empty
+ * description would be one, without a word. The region stays known, so the first words in it are said.
+ */
+private fun Modifier.saysChanges(spoken: String?, isHeading: Boolean = false) = clearAndSetSemantics {
     liveRegion = LiveRegionMode.Polite
-    contentDescription = spoken
+    if (spoken != null) contentDescription = spoken
     if (isHeading) heading()
 }
 
@@ -578,19 +603,21 @@ private fun Actions(
     onNextLesson: (NextLesson) -> Unit,
     onBackToPath: () -> Unit,
 ) {
+    val leaveOnce = rememberLeaveOnce()
     val back = stringResource(R.string.lesson_result_back_to_path)
+    val onBack = { leaveOnce(onBackToPath) }
     val openLesson = (result.delivery as? ResultDelivery.Sent)?.openLesson
     val main: Pair<String, () -> Unit>? = when {
         result.delivery == ResultDelivery.Sending -> stringResource(R.string.lesson_result_sending) to {}
         result.delivery == ResultDelivery.NotSent -> stringResource(R.string.lesson_result_resend) to onSendAgain
-        !result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to onLearnAgain
-        openLesson != null ->
-            stringResource(R.string.lesson_result_next_lesson, openLesson.title) to { onNextLesson(openLesson) }
+        !result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to { leaveOnce(onLearnAgain) }
+        openLesson != null -> stringResource(R.string.lesson_result_next_lesson, openLesson.title) to
+            { leaveOnce { onNextLesson(openLesson) } }
         else -> null
     }
     val whole = Modifier.fillMaxWidth()
     if (main == null) {
-        PrimaryButton(text = back, onClick = guardedTap(onTap = onBackToPath), modifier = whole)
+        PrimaryButton(text = back, onClick = guardedTap(onTap = onBack), modifier = whole)
     } else {
         val (text, onClick) = main
         PrimaryButton(
@@ -601,10 +628,31 @@ private fun Actions(
         )
         AppButton(
             text = back,
-            onClick = guardedTap(onTap = onBackToPath),
+            onClick = guardedTap(onTap = onBack),
             style = AppButtonStyle.Text,
             modifier = whole,
         )
+    }
+}
+
+/**
+ * Runs what leaves this screen, but not a second time right after: a double tap would open the next lesson twice. It is
+ * shared by the buttons, and ends by itself, because the learner can be back here before the screen is gone.
+ */
+@Composable
+private fun rememberLeaveOnce(): (() -> Unit) -> Unit {
+    var isLeaving by remember { mutableStateOf(false) }
+    LaunchedEffect(isLeaving) {
+        if (isLeaving) {
+            delay(LEAVING_MILLIS)
+            isLeaving = false
+        }
+    }
+    return { leave ->
+        if (!isLeaving) {
+            isLeaving = true
+            leave()
+        }
     }
 }
 
@@ -620,6 +668,9 @@ private const val ACTIONS_MAX_SHARE = 0.6f
 
 /** Compose tells Android about new parts of a screen every 100 ms. */
 private const val LIVE_REGION_KNOWN_MILLIS = 500L
+
+/** Navigation Compose fades from one screen to the next in 700 ms, and the old one still takes taps then. */
+private const val LEAVING_MILLIS = 1_000L
 
 internal object LessonResultTestTags {
     const val SCREEN = "lesson_result_screen"
@@ -657,66 +708,90 @@ internal sealed interface Verdict {
     val title: String
     val spoken: String
 
-    data class Passed(override val title: String, val score: Score?) : Verdict {
-        override val spoken = listOfNotNull(title, score?.let { "${it.value} ${it.label}" }, score?.required)
-            .joinToString(". ")
+    /** [required] is null when there is no needed score to show. */
+    data class Passed(override val title: String, val score: Score?, val required: String?) : Verdict {
+        override val spoken = sentences(title, score?.spoken, required)
     }
 
-    data class Score(val value: String, val label: String, val required: String)
-
-    data class Failed(
-        override val title: String,
-        val gap: String?,
-        val score: Int,
-        val required: Int,
-        val gauge: String,
-    ) : Verdict {
-        override val spoken = listOfNotNull(title, gap, gauge).joinToString(". ")
+    /** [gauge] is null when there is no needed score to show. */
+    data class Failed(override val title: String, val score: Score, val gauge: Gauge?) : Verdict {
+        override val spoken =
+            if (gauge == null) sentences(title, score.spoken) else sentences(title, gauge.gap, gauge.spoken)
     }
 
     data class NotScored(override val title: String, val message: String) : Verdict {
-        override val spoken = "$title. $message"
+        override val spoken = sentences(title, message)
     }
+
+    data class Score(val value: String, val label: String) {
+        val spoken = "$value $label"
+    }
+
+    data class Gauge(val score: Int, val required: Int, val gap: String, val spoken: String)
 }
+
+/** The name of a lesson can bring its own end, as in "Đây là cái gì?". */
+private fun sentences(vararg parts: String?): String =
+    parts.filterNotNull().reduce { said, next -> if (said.last() in SENTENCE_ENDS) "$said $next" else "$said. $next" }
+
+private const val SENTENCE_ENDS = ".?!…。？！"
 
 /**
  * The score is rounded down. After a fail the needed score is rounded up, so the one never looks like enough for the
  * other; after a pass it is rounded down too, so 80.5 for a needed 80.5 does not read as 80 of 81.
+ *
+ * The server decides with its own needed score, which may no longer be the one this lesson came with. When the two
+ * disagree about this score, the one of the lesson is left out: it would contradict the verdict.
  */
 @Composable
-internal fun verdictOf(result: LessonUiState.Finished): Verdict {
-    val outcome = result.outcome
-    return when {
-        outcome is LessonOutcome.Scored && !outcome.passed -> {
-            val score = shownPercent(outcome.percent)
-            val required = ceil(result.passScore).toInt()
-            val gap = required - score
+internal fun verdictOf(result: LessonUiState.Finished): Verdict = when (val outcome = result.outcome) {
+    is LessonOutcome.Scored -> {
+        val score = Verdict.Score(
+            value = stringResource(R.string.lesson_result_score, shownPercent(outcome.percent)),
+            label = stringResource(R.string.lesson_result_score_label),
+        )
+        val isLimitKnown = outcome.passed == (outcome.percent >= result.passScore)
+        if (outcome.passed) {
+            Verdict.Passed(
+                title = stringResource(R.string.lesson_result_passed_title, result.title),
+                score = score,
+                required = if (isLimitKnown) {
+                    stringResource(R.string.lesson_result_score_required, shownPercent(result.passScore))
+                } else {
+                    null
+                },
+            )
+        } else {
             Verdict.Failed(
                 title = stringResource(R.string.lesson_result_failed_title, result.title),
-                // The server decides, also if its limit is no longer the one this lesson came with.
-                gap = if (gap > 0) stringResource(R.string.lesson_result_failed_gap, gap) else null,
                 score = score,
-                required = required,
-                gauge = stringResource(DesignR.string.result_gauge_description, score, required),
+                gauge = if (isLimitKnown) gaugeOf(outcome.percent, result.passScore) else null,
             )
         }
-
-        outcome == LessonOutcome.NotScored -> Verdict.NotScored(
-            title = stringResource(R.string.lesson_result_not_scored_title),
-            message = stringResource(R.string.lesson_result_not_scored_message),
-        )
-
-        else -> Verdict.Passed(
-            title = stringResource(R.string.lesson_result_passed_title, result.title),
-            score = (outcome as? LessonOutcome.Scored)?.let { scored ->
-                Verdict.Score(
-                    value = stringResource(R.string.lesson_result_score, shownPercent(scored.percent)),
-                    label = stringResource(R.string.lesson_result_score_label),
-                    required = stringResource(R.string.lesson_result_score_required, shownPercent(result.passScore)),
-                )
-            },
-        )
     }
+
+    LessonOutcome.Studied -> Verdict.Passed(
+        title = stringResource(R.string.lesson_result_passed_title, result.title),
+        score = null,
+        required = null,
+    )
+
+    LessonOutcome.NotScored -> Verdict.NotScored(
+        title = stringResource(R.string.lesson_result_not_scored_title),
+        message = stringResource(R.string.lesson_result_not_scored_message),
+    )
+}
+
+@Composable
+private fun gaugeOf(percent: Double, passScore: Double): Verdict.Gauge {
+    val score = shownPercent(percent)
+    val required = ceil(passScore).toInt()
+    return Verdict.Gauge(
+        score = score,
+        required = required,
+        gap = stringResource(R.string.lesson_result_failed_gap, required - score),
+        spoken = stringResource(DesignR.string.result_gauge_description, score, required),
+    )
 }
 
 @Composable
@@ -727,7 +802,7 @@ internal fun VerdictLook(verdict: Verdict, tones: List<Tone>) = when (verdict) {
         tones = tones,
         labelIcon = painterResource(DesignR.drawable.ic_check),
     ) {
-        verdict.score?.let { ScoreLine(value = it.value, label = it.label, detail = it.required) }
+        verdict.score?.let { ScoreLine(value = it.value, label = it.label, detail = verdict.required) }
     }
 
     is Verdict.Failed -> ResultBand(
@@ -735,9 +810,14 @@ internal fun VerdictLook(verdict: Verdict, tones: List<Tone>) = when (verdict) {
         label = verdict.title,
         tones = tones,
         labelIcon = painterResource(DesignR.drawable.ic_replay),
-        headline = verdict.gap,
+        headline = verdict.gauge?.gap,
     ) {
-        ScoreGauge(score = verdict.score, required = verdict.required)
+        val gauge = verdict.gauge
+        if (gauge == null) {
+            ScoreLine(value = verdict.score.value, label = verdict.score.label)
+        } else {
+            ScoreGauge(score = gauge.score, required = gauge.required)
+        }
     }
 
     is Verdict.NotScored -> StateMessage(
@@ -768,7 +848,7 @@ internal fun VerdictLook(verdict: Verdict, tones: List<Tone>) = when (verdict) {
 | Tạo | `feature/lesson/src/test/kotlin/com/vglstudio/tuthanh/feature/lesson/LessonResultScreenTest.kt` | Test ở mục 4 |
 | Tạo | `feature/lesson/src/test/kotlin/com/vglstudio/tuthanh/feature/lesson/LessonResultScreenshotTest.kt` | 12 ảnh chuẩn |
 | Tạo | `feature/lesson/src/test/kotlin/com/vglstudio/tuthanh/feature/lesson/LessonResultSpeechTest.kt` | Test ở mục 4 |
-| Sửa | `feature/lesson/src/test/kotlin/com/vglstudio/tuthanh/feature/lesson/LessonResultTest.kt` | Hai test mới, một câu khẳng định đổi (mục 3.5) |
+| Sửa | `feature/lesson/src/test/kotlin/com/vglstudio/tuthanh/feature/lesson/LessonResultTest.kt` | Ba test mới, một câu khẳng định đổi (mục 3.5) |
 | Tạo | `feature/lesson/src/test/screenshots/LessonResultScreen_failed-submit-error_small.png` | Ảnh chuẩn mới: 360 x 640 |
 | Tạo | `feature/lesson/src/test/screenshots/LessonResultScreen_failed_dark.png` | Ảnh chuẩn mới |
 | Tạo | `feature/lesson/src/test/screenshots/LessonResultScreen_failed_large-font_small.png` | Ảnh chuẩn mới: 360 x 640, chữ 200% |
@@ -787,7 +867,7 @@ internal fun VerdictLook(verdict: Verdict, tones: List<Tone>) = when (verdict) {
 | Tạo | `docs/features/lesson/design/review/LessonResultScreen_passed_light_compare.png` | Do `scripts/design-compare.sh lesson` sinh ra |
 | Tạo | `docs/features/lesson/design/review/LessonResultScreen_submit-error_light_compare.png` | Do `scripts/design-compare.sh lesson` sinh ra |
 
-Quy trình không đổi, nên không sửa tài liệu nào khác. Các chữ mới đã có trong `design/README.md`, mục 2.1; task không sửa file đó.
+Quy trình không đổi, nên không sửa tài liệu nào khác. Các chữ đã có trong `design/README.md`, mục 2.1 và 2.3; task không sửa file đó.
 
 ### 3.3. Cờ tính năng, quảng cáo, dữ liệu, quyền, thư viện
 
@@ -819,7 +899,7 @@ Quy trình không đổi, nên không sửa tài liệu nào khác. Các chữ m
 5. Là câu khẳng định của unit test JVM, không phải ảnh chuẩn, không phải tiêu chí của spec bị đổi.
 6. Một câu, dưới mức tối đa ba câu.
 
-`scripts/existing-tests.py`, chạy trên bản thử đã có code của T-015 (`main` lúc viết plan chưa có): không test nào ở nhóm "Cần xem trước". Nhóm "Nên xem" đã xem đủ 26 test, đều giữ nguyên:
+`scripts/existing-tests.py`, chạy trên `488b774` (có code của T-015, T-022, T-013; `main` lúc viết plan mới có T-015): không test nào ở nhóm "Cần xem trước". Nhóm "Nên xem" đã xem đủ 26 test, đều giữ nguyên:
 
 - `LoadingViewModelTest` chỉ trùng tên `Finished` của module `:feature:loading`.
 - `LessonRunTest`, `LessonFilesTest` chỉ trùng tên bước `Finished` của `:core:exercise`.
@@ -831,7 +911,7 @@ Các test của `:core:exercise` dùng `toneSyllables` và `guardedTap` không �
 
 Thứ tự làm:
 
-1. Viết các file test (kể cả phần sửa của `LessonResultTest.kt`), `LessonUiState.kt` theo mục 3.1, và hai khung ở cuối mục này. Chưa viết `ResultVerdict.kt`, hai file chữ, chưa sửa `:core:exercise`. Chạy lệnh dưới, phải thấy: 114 test, 39 đỏ, không lỗi biên dịch. Commit test gồm các file đó.
+1. Viết các file test (kể cả phần sửa của `LessonResultTest.kt`), `LessonUiState.kt` theo mục 3.1, và hai khung ở cuối mục này. Chưa viết `ResultVerdict.kt`, hai file chữ, chưa sửa `:core:exercise`. Chạy lệnh dưới, phải thấy: 119 test, 44 đỏ, không lỗi biên dịch. Commit test gồm các file đó.
 2. Viết các file còn lại của mục 3.1; `LessonResultScreen.kt` đè lên khung, `LessonAttempt.kt` sửa từ khung. Chạy lại: mọi test xanh.
 3. Ghi ảnh, mở xem cả 12 ảnh, rồi chạy `scripts/check.sh`.
 4. Chạy `scripts/design-compare.sh lesson`, mở xem bốn ảnh ghép. Commit code gồm code, 12 ảnh chuẩn và năm file của `docs/features/lesson/design/review/`; dán `summary.md` vào mô tả PR.
@@ -843,13 +923,13 @@ Thứ tự làm:
 
 **Test xanh ở khung là bình thường** với hai nhóm: 12 screenshot test, vì `testDebugUnitTest` không so ảnh; và mọi test của T-015 mà plan không đổi. Các test còn lại đỏ vì khung không vẽ chữ hay nút nào, các vùng cao 0, `wrongQuestions` và `tonesOf` rỗng. Lỗi biên dịch không tính là đỏ đúng lý do.
 
-**Sáu test đỏ vì ngoại lệ, không phải vì câu khẳng định**, do khung thiếu đúng phần mà test đọc:
+**Bảy test đỏ vì ngoại lệ, không phải vì câu khẳng định**, do khung thiếu đúng phần mà test đọc:
 
-- Bốn test của `LessonResultSpeechTest`: `NullPointerException` ở `said`, vì vùng rỗng cao 0 không có node trợ năng.
-- `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles`: `IllegalStateException`, vì vùng kết quả chưa có `ContentDescription`.
+- Bốn trong năm test của `LessonResultSpeechTest` (`opening_saysTheVerdictOnce`, `serverAnswer_saysOnlyWhatIsNew`, `noScoreAfterAll_isSaid`, `everyFailure_isSaid_alsoTheSameAgain`): `NullPointerException` ở `said`, vì vùng rỗng cao 0 không có node trợ năng. Test thứ năm, `aSwipe_neverStopsWhereNothingIsSaid`, đỏ ở câu khẳng định.
+- `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` và `spokenVerdict_endsTheNameOnlyOnce`: `IllegalStateException`, vì vùng kết quả chưa có `ContentDescription`.
 - `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences`: `NoSuchElementException`, vì `wrongQuestions` rỗng.
 
-Màu đỏ trên khung chưa cho thấy câu khẳng định của sáu test này bắt được lỗi. Các đột biến trên code cuối cho thấy điều đó: v07, v08, v09, s12 (mỗi đột biến một trong bốn test đầu), v01 (test trình đọc), a04 (test thứ tự từ).
+Màu đỏ trên khung chưa cho thấy câu khẳng định của bảy test này bắt được lỗi. Các đột biến trên code cuối cho thấy điều đó: v07, v08, v09, s12 làm đỏ lần lượt bốn test đầu theo thứ tự trên; v01 làm đỏ test trình đọc; v15, v16 làm đỏ test dấu kết câu; a04 làm đỏ test thứ tự từ.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
@@ -861,9 +941,10 @@ Màu đỏ trên khung chưa cho thấy câu khẳng định của sáu test nà
 | KB-36: bài sau cần gói hay không còn bài | Unit test có sẵn của T-015, và Compose UI test | `LessonResultTest.nextLesson_isOffered_onlyWhenItIsOpenAndThisOneIsPassed`; `LessonResultScreenTest.passed_withoutAnOpenLesson_leadsBackToThePath` |
 | KB-36: bài chỉ có thẻ là đạt, không phần trăm | Unit test có sẵn của T-015, và Compose UI test | `LessonResultTest.lessonOfCards_isPassedWithoutAScore`; `LessonResultScreenTest.studied_isPassed_withoutAPercentage` |
 | KB-36: gửi lỗi, hay `lessonResult` là `null`: điểm app tự tính, "Gửi lại" cùng mã, không có nút vào bài sau | Unit test có sẵn của T-015, và Compose UI test | `LessonResultTest.failedSending_keepsTheScore_andSendsTheSameAgain`, `answerWithoutResult_countsAsNotSent`; `LessonResultScreenTest.notSent_keepsTheScore_andSendsAgain_withoutPromises`, `notSentAfterAFail_sendsFirst`, `sendingAgain_keepsTheNotice_untilItIsSent` |
-| KB-36: chạm hai lần không bấm nhầm nút sau | Compose UI test | `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton` |
-| KB-37: điểm, ngưỡng, còn thiếu bao nhiêu, các câu sai | Compose UI test | `LessonResultScreenTest.failed_showsWhatIsMissing_andTheMistakes`, `failed_withoutMistakes_hasNoTitleForThem`, `failedAtTheScoreOfTheLesson_saysNoGap` |
-| KB-37: số câu và các từ của câu sai | Unit test và Compose UI test | `LessonResultTest.wrongQuestion_hasTheNumberThatTheLearnerSaw`, `wrongQuestion_hasItsWordsInTheOrderOfTheSentences`; `LessonResultScreenTest.mistakeAboutSeveralWords_namesAllOfThem_inOrder_asOneStop`, `mistake_withoutAWordOrAKnownType_saysItsNumber`, `tones_areOnlyDrawnWhenAllAreKnown`; `LessonResultFrameTest.severalWords_areOnOneLine_andWrapWhenItIsFull` |
+| KB-36: chạm hai lần không bấm nhầm nút sau, không rời màn hai lần | Compose UI test | `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton`, `doubleTap_leavesOnlyOnce` |
+| KB-37: điểm, ngưỡng, còn thiếu bao nhiêu, các câu sai | Compose UI test | `LessonResultScreenTest.failed_showsWhatIsMissing_andTheMistakes`, `failed_withoutMistakes_hasNoTitleForThem`, `almostEnough_isNotShownAsEnough` |
+| KB-36, KB-37: ngưỡng trên máy chủ khác ngưỡng trên máy, cả hai chiều, kể cả đúng bằng ngưỡng | Compose UI test | `LessonResultScreenTest.failedAtTheLimitOfTheLesson_showsNoLimit`, `passedBelowTheLimitOfTheLesson_showsNoLimit` |
+| KB-37: số câu và các từ của câu sai | Unit test và Compose UI test | `LessonResultTest.wrongQuestion_hasTheNumberThatTheLearnerSaw`, `wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn`, `wrongQuestion_hasItsWordsInTheOrderOfTheSentences`; `LessonResultScreenTest.mistakeAboutSeveralWords_namesAllOfThem_inOrder_asOneStop`, `mistake_withoutAWordOrAKnownType_saysItsNumber`, `tones_areOnlyDrawnWhenAllAreKnown`; `LessonResultFrameTest.severalWords_areOnOneLine_andWrapWhenItIsFull` |
 | KB-37: "Học lại bài" bắt đầu lại từ câu 1 | Unit test có sẵn của T-015 | `LessonResultTest.learnAgain_isANewGo` |
 | KB-37: 79,9% chưa đạt, không ghi 80% | Compose UI test | `LessonResultScreenTest.almostEnough_isNotShownAsEnough`, `neededScoreWithAFraction_neverContradictsTheVerdict` |
 | KB-37: `score` là `null`, `passed` là `false` | Unit test có sẵn của T-015, và Compose UI test | `LessonResultTest.everyAnswerRefused_isNeitherPassedNorFailed`; `LessonResultScreenTest.notScored_saysSo_andOffersTheLessonAgain`; `LessonResultFrameTest.notScored_isInTheMiddle`; `LessonResultSpeechTest.noScoreAfterAll_isSaid` |
@@ -871,7 +952,8 @@ Màu đỏ trên khung chưa cho thấy câu khẳng định của sáu test nà
 | KB-43: xoay ngang, khung rất thấp | Compose UI test, khung 640 x 360 và 360 x 300 | `LessonResultFrameTest.landscape_allCanBeReached`, `landscape_largestText_allCanBeReached`, `halfAScreen_largestText_leavesRoomForTheResult` |
 | KB-43: chế độ tối | Screenshot test | `LessonResultScreen_passed_dark`, `LessonResultScreen_failed_dark` |
 | KB-43: đạt hay chưa có chữ đi kèm màu | Compose UI test | `LessonResultScreenTest.passed_showsTheScoreAndTheNewWords_andOpensTheNextLesson`, `failed_showsWhatIsMissing_andTheMistakes` (chữ "Đạt bài", "Chưa đạt bài") |
-| KB-43: trình đọc nghe kết quả, tìm được các tiêu đề | Compose UI test | `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| KB-43: trình đọc nghe kết quả, tìm được các tiêu đề | Compose UI test | `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles`, `spokenVerdict_endsTheNameOnlyOnce` |
+| KB-43: trình đọc không dừng ở chỗ không có chữ | Compose UI test, đọc `AccessibilityNodeInfo` | `LessonResultSpeechTest.aSwipe_neverStopsWhereNothingIsSaid` |
 | KB-43: kết quả và việc gửi tự được báo | Compose UI test, đếm báo đổi chữ mà Android nhận | `LessonResultSpeechTest.opening_saysTheVerdictOnce`, `everyFailure_isSaid_alsoTheSameAgain` |
 | Vị trí theo thiết kế | Compose UI test | `LessonResultFrameTest.passed_isWhereTheDesignHasIt`, `notSent_hasItsCardAboveTheWords` |
 | Ảnh cùng tên thiết kế | Screenshot test | `LessonResultScreen_passed_light`, `LessonResultScreen_passed_dark`, `LessonResultScreen_failed_light`, `LessonResultScreen_submit-error_light` |
@@ -917,39 +999,47 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** 12 screenshot test. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung rỗng: không commit các ảnh đó.
 
-**Đột biến đối chứng.** Đã thử 52 đột biến trên code cuối: 51 có test đỏ, 1 còn sống. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó. Khoảng trắng đầu dòng đã bỏ trong bảng.
+**Đột biến đối chứng.** Đã thử 68 đột biến trên code cuối: 67 có test đỏ, 1 còn sống. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó. Khoảng trắng đầu dòng đã bỏ trong bảng.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
-| v01, chạy lại | `ResultVerdict.kt` | `val score = shownPercent(outcome.percent)` | `val score = ceil(outcome.percent).toInt()` | 8, `LessonResultScreenTest.notSentAfterAFail_sendsFirst` |
-| v02 | `ResultVerdict.kt` | `ceil(result.passScore).toInt()` | `shownPercent(result.passScore)` | 1, `LessonResultScreenTest.neededScoreWithAFraction_neverContradictsTheVerdict` |
+| v01, chạy lại | `ResultVerdict.kt` | `R.string.lesson_result_score, shownPercent(outcome.percent)`<br>và<br>`val score = shownPercent(percent)` | `R.string.lesson_result_score, ceil(outcome.percent).toInt()`<br>và<br>`val score = ceil(percent).toInt()` | 15, `LessonResultScreenTest.notSentAfterAFail_sendsFirst` |
+| v02 | `ResultVerdict.kt` | `val required = ceil(passScore).toInt()` | `val required = shownPercent(passScore)` | 1, `LessonResultScreenTest.neededScoreWithAFraction_neverContradictsTheVerdict` |
 | v03 | `ResultVerdict.kt` | `R.string.lesson_result_score_required, shownPercent(result.passScore)` | `R.string.lesson_result_score_required, ceil(result.passScore).toInt()` | 1, `LessonResultScreenTest.neededScoreWithAFraction_neverContradictsTheVerdict` |
-| v04, chạy lại | `ResultVerdict.kt` | `if (gap > 0) stringResource(R.string.lesson_result_failed_gap, gap) else null` | `stringResource(R.string.lesson_result_failed_gap, gap)` | 1, `LessonResultScreenTest.failedAtTheScoreOfTheLesson_saysNoGap` |
-| v05 | `ResultVerdict.kt` | `(outcome as? LessonOutcome.Scored)?.let` | `(outcome as? LessonOutcome.Scored ?: LessonOutcome.Scored(100.0, true)).let` | 1, `LessonResultScreenTest.studied_isPassed_withoutAPercentage` |
+| v04, chạy lại | `ResultVerdict.kt` | `gauge = if (isLimitKnown) gaugeOf(outcome.percent, result.passScore) else null` | `gauge = gaugeOf(outcome.percent, result.passScore)` | 1, `LessonResultScreenTest.failedAtTheLimitOfTheLesson_showsNoLimit` |
+| v05 | `ResultVerdict.kt` | `score = null,` | `score = Verdict.Score("100%", "điểm bài"),` | 1, `LessonResultScreenTest.studied_isPassed_withoutAPercentage` |
 | v06, chạy lại | `ResultVerdict.kt` | `this == LessonOutcome.Studied \|\| (` | `(` | 1, `LessonResultScreenTest.studied_isPassed_withoutAPercentage` |
-| v07 | `ResultVerdict.kt` | `, score?.required)` | `)` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
-| v08 | `ResultVerdict.kt` | `listOfNotNull(title, gap, gauge)` | `listOfNotNull(title, gap)` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
-| v09 | `ResultVerdict.kt` | `"$title. $message"` | `title` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| v07 | `ResultVerdict.kt` | `sentences(title, score?.spoken, required)` | `sentences(title, score?.spoken)` | 3, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| v08 | `ResultVerdict.kt` | `sentences(title, gauge.gap, gauge.spoken)` | `sentences(title, gauge.gap)` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| v09 | `ResultVerdict.kt` | `sentences(title, message)` | `title` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
 | v10 | `ResultVerdict.kt` | `style = ResultBandStyle.Good,`<br>`label = verdict.title,`<br>`tones = tones,` | `style = ResultBandStyle.Good,`<br>`label = verdict.title,`<br>`tones = emptyList(),` | 2, `LessonResultFrameTest.passed_isWhereTheDesignHasIt` |
-| s01, chạy lại | `LessonResultScreen.kt` | `if (result.outcome != LessonOutcome.NotScored) {`<br>`Delivery` | `if (result.title.isNotEmpty()) {`<br>`Delivery` | 3, `LessonResultFrameTest.notScored_isInTheMiddle` |
+| v11, chạy lại | `ResultVerdict.kt` | `required = if (isLimitKnown) {` | `required = if (isLimitKnown \|\| outcome.passed) {` | 1, `LessonResultScreenTest.passedBelowTheLimitOfTheLesson_showsNoLimit` |
+| v12, chạy lại | `ResultVerdict.kt` | `outcome.percent >= result.passScore` | `outcome.percent > result.passScore` | 3, `LessonResultScreenTest.passedBelowTheLimitOfTheLesson_showsNoLimit` |
+| v13 | `ResultVerdict.kt` | `outcome.percent >= result.passScore` | `shownPercent(outcome.percent) >= shownPercent(result.passScore)` | 1, `LessonResultScreenTest.neededScoreWithAFraction_neverContradictsTheVerdict` |
+| v14 | `ResultVerdict.kt` | `ScoreLine(value = verdict.score.value, label = verdict.score.label)` | `Unit` | 1, `LessonResultScreenTest.failedAtTheLimitOfTheLesson_showsNoLimit` |
+| v15, chạy lại | `ResultVerdict.kt` | `if (said.last() in SENTENCE_ENDS) "$said $next" else "$said. $next"` | `"$said. $next"` | 6, `LessonResultScreenTest.passedBelowTheLimitOfTheLesson_showsNoLimit` |
+| v16 | `ResultVerdict.kt` | `else "$said. $next"` | `else "$said $next"` | 5, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| s01, chạy lại | `LessonResultScreen.kt` | `if (result.outcome != LessonOutcome.NotScored) {`<br>`Delivery` | `if (result.title.isNotEmpty()) {`<br>`Delivery` | 3, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
 | s02 | `LessonResultScreen.kt` | `Arrangement.Center` | `Arrangement.Top` | 1, `LessonResultFrameTest.notScored_isInTheMiddle` |
 | s03 | `LessonResultScreen.kt` | `.verticalScroll(rememberScrollState())`<br>`.testTag(LessonResultTestTags.CONTENT)` | `.testTag(LessonResultTestTags.CONTENT)` | 6, `LessonResultFrameTest.landscape_allCanBeReached` |
 | s04, chạy lại | `LessonResultScreen.kt` | `ACTIONS_MAX_SHARE = 0.6f` | `ACTIONS_MAX_SHARE = 1f` | 1, `LessonResultFrameTest.halfAScreen_largestText_leavesRoomForTheResult` |
 | s05 | `LessonResultScreen.kt` | `.verticalScroll(rememberScrollState())`<br>`.padding(horizontal` | `.padding(horizontal` | 1, `LessonResultFrameTest.halfAScreen_largestText_leavesRoomForTheResult` |
 | s06 | `LessonResultScreen.kt` | `Modifier.windowInsetsPadding(windowInsets)` | `Modifier` | 8, `LessonResultFrameTest.passed_isWhereTheDesignHasIt` |
-| s07, chạy lại | `LessonResultScreen.kt` | `delay(LIVE_REGION_KNOWN_MILLIS)`<br>và<br>`import kotlinx.coroutines.delay`<br>và<br>`mutableStateOf(false) }`<br>`LaunchedEffect(Unit)` | bỏ<br>và<br>bỏ<br>và<br>`mutableStateOf(true) }`<br>`LaunchedEffect(Unit)` | 1, `LessonResultSpeechTest.opening_saysTheVerdictOnce` |
-| s08 | `LessonResultScreen.kt` | `liveRegion = LiveRegionMode.Polite` | bỏ | 4, `LessonResultSpeechTest.noScoreAfterAll_isSaid` |
+| s07, chạy lại | `LessonResultScreen.kt` | `delay(LIVE_REGION_KNOWN_MILLIS)`<br>và<br>`mutableStateOf(false) }`<br>`LaunchedEffect(Unit)` | bỏ<br>và<br>`mutableStateOf(true) }`<br>`LaunchedEffect(Unit)` | 1, `LessonResultSpeechTest.opening_saysTheVerdictOnce` |
+| s08 | `LessonResultScreen.kt` | `liveRegion = LiveRegionMode.Polite` | bỏ | 5, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
 | s09 | `LessonResultScreen.kt` | `if (isHeading) heading()` | bỏ | 1, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
 | s10, chạy lại | `LessonResultScreen.kt` | `\|\| (hasFailed && delivery == ResultDelivery.Sending)` | bỏ | 1, `LessonResultScreenTest.sendingAgain_keepsTheNotice_untilItIsSent` |
 | s11 | `LessonResultScreen.kt` | `(hasFailed && delivery == ResultDelivery.Sending)` | `delivery == ResultDelivery.Sending` | 1, `LessonResultScreenTest.waiting_showsTheScore_andOnlyTheWayBack` |
 | s12 | `LessonResultScreen.kt` | `delivery == ResultDelivery.Sending -> stringResource(R.string.lesson_result_sending)` | `delivery == ResultDelivery.Sending -> "$title. $message"` | 1, `LessonResultSpeechTest.everyFailure_isSaid_alsoTheSameAgain` |
-| s13, chạy lại | `LessonResultScreen.kt` | `!hasFailed -> ""` | bỏ | 2, `LessonResultSpeechTest.serverAnswer_saysOnlyWhatIsNew` |
+| s13, chạy lại | `LessonResultScreen.kt` | `!hasFailed -> null` | bỏ | 3, `LessonResultSpeechTest.aSwipe_neverStopsWhereNothingIsSaid` |
 | s14, chạy lại | `LessonResultScreen.kt` | `result.newWords.forEach { WordRow` | `result.wrongQuestions.forEach { WrongQuestionRow(it) }`<br>`result.newWords.forEach { WordRow` | 2, `LessonResultScreenTest.passed_neverListsMistakes` |
 | s15 | `LessonResultScreen.kt` | `if (result.newWords.isNotEmpty())` | `if (result.title.isNotEmpty())` | 1, `LessonResultScreenTest.withoutNewWords_thereIsNoTitleForThem` |
 | s16 | `LessonResultScreen.kt` | `if (count > 0)` | bỏ | 1, `LessonResultScreenTest.failed_withoutMistakes_hasNoTitleForThem` |
 | s17 | `LessonResultScreen.kt` | `else -> null`<br>`}`<br>`val source` | `else -> R.string.lesson_result_type_true_false`<br>`}`<br>`val source` | 1, `LessonResultScreenTest.mistake_withoutAWordOrAKnownType_saysItsNumber` |
 | s18 | `LessonResultScreen.kt` | `CHOOSE_MEANING -> R.string.lesson_result_type_choose_meaning` | `CHOOSE_MEANING -> R.string.lesson_result_type_true_false` | 1, `LessonResultScreenTest.failed_showsWhatIsMissing_andTheMistakes` |
 | s19 | `LessonResultScreen.kt` | `modifier = Modifier.semantics { heading() },` | bỏ | 1, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| s20, chạy lại | `LessonResultScreen.kt` | `!hasFailed -> null` | `!hasFailed -> ""` | 2, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
+| s21 | `LessonResultScreen.kt` | `liveRegion = LiveRegionMode.Polite`<br>`if (spoken != null) contentDescription = spoken` | `if (spoken == null) return@clearAndSetSemantics`<br>`liveRegion = LiveRegionMode.Polite`<br>`contentDescription = spoken` | 4, `LessonResultScreenTest.screenReader_hearsTheVerdictAsOne_andFindsTheTitles` |
 | w01, chạy lại | `LessonResultScreen.kt` | `else -> WordsRow(question.words, source)` | `else -> WordsRow(question.words.take(1), source)` | 2, `LessonResultScreenTest.mistakeAboutSeveralWords_namesAllOfThem_inOrder_asOneStop` |
 | w02 | `LessonResultScreen.kt` | `words.joinToString("; ") { it.meaning }` | `words.first().meaning` | 2, `LessonResultFrameTest.severalWords_areOnOneLine_andWrapWhenItIsFull` |
 | w03 | `LessonResultScreen.kt` | `FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {` | `Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {` | 3, `LessonResultFrameTest.smallPhone_largestText_english_allCanBeReached` |
@@ -959,20 +1049,28 @@ git status --short -- '*/src/test/screenshots/*'
 | w07, chạy lại | `LessonResultScreen.kt` | `return tones.takeIf { it.size == syllables.size }.orEmpty()` | `return tones` | 1, `LessonResultScreenTest.tones_areOnlyDrawnWhenAllAreKnown` |
 | b01, chạy lại | `LessonResultScreen.kt` | `stringResource(R.string.lesson_result_sending) to {}`<br>và<br>`loading = result.delivery == ResultDelivery.Sending,` | `stringResource(R.string.lesson_result_sending) to onSendAgain`<br>và<br>bỏ | 1, `LessonResultScreenTest.waiting_showsTheScore_andOnlyTheWayBack` |
 | b02 | `LessonResultScreen.kt` | `loading = result.delivery == ResultDelivery.Sending,` | bỏ | 1, `LessonResultScreenTest.waiting_showsTheScore_andOnlyTheWayBack` |
-| b03, chạy lại | `LessonResultScreen.kt` | `result.delivery == ResultDelivery.NotSent -> stringResource(R.string.lesson_result_resend) to onSendAgain`<br>`!result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to onLearnAgain` | `!result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to onLearnAgain`<br>`result.delivery == ResultDelivery.NotSent -> stringResource(R.string.lesson_result_resend) to onSendAgain` | 1, `LessonResultScreenTest.notSentAfterAFail_sendsFirst` |
+| b03, chạy lại | `LessonResultScreen.kt` | `result.delivery == ResultDelivery.NotSent -> stringResource(R.string.lesson_result_resend) to onSendAgain`<br>`!result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to { leaveOnce(onLearnAgain) }` | `!result.outcome.isPassed -> stringResource(R.string.lesson_result_retake) to { leaveOnce(onLearnAgain) }`<br>`result.delivery == ResultDelivery.NotSent -> stringResource(R.string.lesson_result_resend) to onSendAgain` | 1, `LessonResultScreenTest.notSentAfterAFail_sendsFirst` |
 | b04 | `LessonResultScreen.kt` | `onClick = guardedTap(text, onTap = onClick)` | `onClick = onClick` | 1, `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton` |
 | b05, chạy lại | `LessonResultScreen.kt` | `guardedTap(text, onTap = onClick)` | `guardedTap(onTap = onClick)` | 1, `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton` |
-| b06 | `LessonResultScreen.kt` | `onClick = guardedTap(onTap = onBackToPath),`<br>`style` | `onClick = onBackToPath,`<br>`style` | 1, `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton` |
-| b07, chạy lại | `LessonResultScreen.kt` | `PrimaryButton(text = back, onClick = guardedTap(onTap = onBackToPath)` | `PrimaryButton(text = back, onClick = onBackToPath` | 1, `LessonResultScreenTest.passed_withoutAnOpenLesson_leadsBackToThePath` |
-| b08, chạy lại | `LessonResultScreen.kt` | `to { onNextLesson(openLesson) }` | `to onBackToPath` | 2, `LessonResultScreenTest.passed_showsTheScoreAndTheNewWords_andOpensTheNextLesson` |
-| a01, chạy lại | `LessonAttempt.kt` | `lesson.exercises.filter { it.id !in dropped }` | `lesson.exercises.filter { it.id !in dropped \|\| it.id.isNotEmpty() }` | 1, `LessonResultTest.wrongQuestion_hasTheNumberThatTheLearnerSaw` |
-| a02 | `LessonAttempt.kt` | `lesson.exercises.filter { it.id !in dropped }` | `lesson.exercises.filter { it.id !in dropped && it.id in wrong }` | 2, `LessonResultTest.whileSending_theAppsOwnScoreIsShown` |
+| b06 | `LessonResultScreen.kt` | `onClick = guardedTap(onTap = onBack),`<br>`style` | `onClick = onBack,`<br>`style` | 1, `LessonResultScreenTest.doubleTap_doesNotReachTheNextButton` |
+| b07, chạy lại | `LessonResultScreen.kt` | `PrimaryButton(text = back, onClick = guardedTap(onTap = onBack)` | `PrimaryButton(text = back, onClick = onBack` | 1, `LessonResultScreenTest.passed_withoutAnOpenLesson_leadsBackToThePath` |
+| b08, chạy lại | `LessonResultScreen.kt` | `{ leaveOnce { onNextLesson(openLesson) } }` | `onBack` | 3, `LessonResultScreenTest.passed_showsTheScoreAndTheNewWords_andOpensTheNextLesson` |
+| b09, chạy lại | `LessonResultScreen.kt` | `isLeaving = true` | bỏ | 1, `LessonResultScreenTest.doubleTap_leavesOnlyOnce` |
+| b10 | `LessonResultScreen.kt` | `isLeaving = false` | bỏ | 4, `LessonResultScreenTest.passed_showsTheScoreAndTheNewWords_andOpensTheNextLesson` |
+| b11, chạy lại | `LessonResultScreen.kt` | `LEAVING_MILLIS = 1_000L` | `LEAVING_MILLIS = 500L` | 1, `LessonResultScreenTest.doubleTap_leavesOnlyOnce` |
+| b12 | `LessonResultScreen.kt` | `{ leaveOnce(onLearnAgain) }` | `onLearnAgain` | 1, `LessonResultScreenTest.doubleTap_leavesOnlyOnce` |
+| b13 | `LessonResultScreen.kt` | `{ leaveOnce(onBackToPath) }` | `onBackToPath` | 1, `LessonResultScreenTest.doubleTap_leavesOnlyOnce` |
+| b14 | `LessonResultScreen.kt` | `{ leaveOnce { onNextLesson(openLesson) } }` | `{ onNextLesson(openLesson) }` | 1, `LessonResultScreenTest.doubleTap_leavesOnlyOnce` |
+| a01, chạy lại | `LessonAttempt.kt` | `shownNumbers.getValue(exercise.id)` | `lesson.exercises.indexOf(exercise) + 1` | 2, `LessonResultTest.wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn` |
+| a02 | `LessonAttempt.kt` | `.map { exercise ->`<br>và<br>`shownNumbers.getValue(exercise.id)` | `.mapIndexed { index, exercise ->`<br>và<br>`index + 1` | 3, `LessonResultTest.wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn` |
 | a03 | `LessonAttempt.kt` | `it.tryNumber == 1 && it.outcome` | `it.outcome` | không có, xem dưới |
 | a04, chạy lại | `LessonAttempt.kt` | `(inSentences + wordIds).distinct()` | `wordIds.distinct()` | 1, `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences` |
 | a05 | `LessonAttempt.kt` | `(inSentences + wordIds).distinct()` | `inSentences.distinct().ifEmpty { wordIds }` | 1, `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences` |
 | a06, chạy lại | `LessonAttempt.kt` | `.filter { it in wordIds }` | bỏ | 1, `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences` |
 | a07 | `LessonAttempt.kt` | `(inSentences + wordIds).distinct()` | `inSentences + (wordIds - inSentences.toSet())` | 1, `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences` |
 | a08 | `LessonAttempt.kt` | `(statement as? Statement.Chinese)?.tokens.orEmpty()`<br>và<br>`import com.vglstudio.tuthanh.core.api.Statement` | `emptyList()`<br>và<br>bỏ | 1, `LessonResultTest.wrongQuestion_hasItsWordsInTheOrderOfTheSentences` |
+| a09, chạy lại | `LessonAttempt.kt` | `shownNumbers.getValue(exercise.id)` | `(lesson.exercises.map { it.id } - settled.submission.omitted.map { it.exerciseId }.toSet()).indexOf(exercise.id) + 1` | 1, `LessonResultTest.wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn` |
+| a10 | `LessonAttempt.kt` | `shownNumbers[value] = run.state.value.progress.current` | `shownNumbers.getOrPut(value) { run.state.value.progress.current }` | 1, `LessonResultTest.wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn` |
 
 **Đột biến còn sống:** a03 (câu sai tính cả lần trả lời hai) không đổi hành vi, vì lần hai chỉ có khi lần một đã sai. Giữ điều kiện cho rõ nghĩa "theo lần đầu".
 
@@ -1007,7 +1105,7 @@ git status --short -- '*/src/test/screenshots/*'
                  newWords = listOf(word("w_shu"), word("w_ren")),
              ),
              host.state,
-@@ -67,6 +73,52 @@ class LessonResultTest {
+@@ -67,6 +73,70 @@ class LessonResultTest {
          assertEquals("the server may still refuse the score", listOf(started()), host.events)
      }
  
@@ -1021,6 +1119,24 @@ git status --short -- '*/src/test/screenshots/*'
 +        val seen = host.learning.progress.current
 +        host.failAndNext()
 +        host.answerAndNext("a")
++
++        assertEquals(2, seen)
++        assertEquals(listOf(seen), host.finished.wrongQuestions.map { it.number })
++    }
++
++    /** "Tải lại bài" asks the question after the card that stands behind it in the lesson. */
++    @Test
++    fun wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn() {
++        val host = LessonHost(folder.root)
++        host.bundled.fail(DONGXI, AssetFailureReason.NOT_FOUND)
++        host.server.give(lessonOf(choose("e1", sound = DONGXI), card("e2")))
++        host.skip()
++        host.next()
++        host.bundled.recover(DONGXI)
++        host.viewModel.onRetry()
++        assertEquals("e1", host.askedId)
++        val seen = host.learning.progress.current
++        host.failAndNext()
 +
 +        assertEquals(2, seen)
 +        assertEquals(listOf(seen), host.finished.wrongQuestions.map { it.number })
@@ -1109,7 +1225,7 @@ internal fun wordOf(hanzi: String, reading: String, meaning: String) = Word(
 
 internal val Thing = wordOf("东西", "dōng1 xi5", "đồ vật")
 internal val Teacher = wordOf("老师", "lǎo3 shī1", "giáo viên")
-internal val Student = wordOf("学生", "xué2 shēng1", "học sinh, sinh viên")
+internal val Student = wordOf("学生", "xué2 sheng5", "học sinh, sinh viên")
 internal val NewWords = listOf(Thing, wordOf("书", "shū1", "sách"), wordOf("什么", "shén2 me5", "cái gì"))
 
 internal val FourthLesson = NextLesson("l4", "Người Trung Quốc", Access.FREE, lockReason = null)
@@ -1400,6 +1516,7 @@ class LessonResultFrameTest {
         val states = mapOf(
             "passed" to Passed.copy(delivery = ResultDelivery.Sent(FourthLesson.copy(title = LONG_TITLE))),
             "failed" to Failed,
+            "failed without a limit" to Failed.copy(outcome = LessonOutcome.Scored(85.0, passed = false)),
             "waiting" to Waiting,
             "not sent" to NotSent,
             "not sent after a fail" to Failed.copy(delivery = ResultDelivery.NotSent),
@@ -1486,6 +1603,7 @@ package com.vglstudio.tuthanh.feature.lesson
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -1536,7 +1654,7 @@ class LessonResultScreenTest {
     }
 
     /** A change of a state reaches the composition only once the main thread is idle, so that comes before the time. */
-    private fun advance(millis: Long = 1_000) {
+    private fun advance(millis: Long = 1_500) {
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(millis)
         composeRule.waitForIdle()
@@ -1608,7 +1726,7 @@ class LessonResultScreenTest {
     /** Half a reading would be a wrong one. */
     @Test
     fun tones_areOnlyDrawnWhenAllAreKnown() {
-        val known = listOf(Tone.Third, Tone.First, Tone.Second, Tone.First)
+        val known = listOf(Tone.Third, Tone.First, Tone.Second, Tone.Neutral)
         assertEquals(known, tonesOf(listOf(Teacher, Student)))
 
         val (first, second) = Student.syllables
@@ -1679,7 +1797,7 @@ class LessonResultScreenTest {
         val said = composeRule.onNode(hasText("Câu 8, đúng hay sai")).fetchSemanticsNode()
             .config[SemanticsProperties.Text].map { it.text }
         assertEquals(
-            listOf("老师", "lǎoshī", "学生", "xuéshēng", "giáo viên; học sinh, sinh viên", "Câu 8, đúng hay sai"),
+            listOf("老师", "lǎoshī", "学生", "xuésheng", "giáo viên; học sinh, sinh viên", "Câu 8, đúng hay sai"),
             said,
         )
     }
@@ -1703,11 +1821,31 @@ class LessonResultScreenTest {
 
     /** The server has the last word, also with a limit that the lesson on the phone does not know yet. */
     @Test
-    fun failedAtTheScoreOfTheLesson_saysNoGap() {
-        show(Failed.copy(outcome = LessonOutcome.Scored(85.0, passed = false)))
+    fun failedAtTheLimitOfTheLesson_showsNoLimit() {
+        show(Failed.copy(outcome = LessonOutcome.Scored(79.9, passed = false)))
+        assertShows("Cần 80%")
 
-        assertShows("Chưa đạt bài: Đây là cái gì?", "Bạn được 85%")
-        assertTrue(composeRule.shownTexts().none { "Cần thêm" in it })
+        listOf(80.0 to "80%", 85.0 to "85%").forEach { (percent, shown) ->
+            change(Failed.copy(outcome = LessonOutcome.Scored(percent, passed = false)))
+            assertShows("Chưa đạt bài: Đây là cái gì?", shown, "điểm bài", "4 câu sai")
+            val texts = composeRule.shownTexts()
+            assertTrue("$texts", texts.none { it.startsWith("Cần") || "Bạn được" in it })
+            assertEquals("Chưa đạt bài: Đây là cái gì? $shown điểm bài", spoken(LessonResultTestTags.VERDICT))
+        }
+    }
+
+    @Test
+    fun passedBelowTheLimitOfTheLesson_showsNoLimit() {
+        show(Passed.copy(outcome = LessonOutcome.Scored(80.0, passed = true)))
+        assertShows("80%", "Cần đạt từ 80%")
+
+        listOf(79.9 to "79%", 60.0 to "60%").forEach { (percent, shown) ->
+            change(Passed.copy(outcome = LessonOutcome.Scored(percent, passed = true)))
+            assertShows("Đạt bài: Đây là cái gì?", shown, "điểm bài", "3 từ mới")
+            val texts = composeRule.shownTexts()
+            assertTrue("$texts", texts.none { it.startsWith("Cần") })
+            assertEquals("Đạt bài: Đây là cái gì? $shown điểm bài", spoken(LessonResultTestTags.VERDICT))
+        }
     }
 
     @Test
@@ -1797,20 +1935,57 @@ class LessonResultScreenTest {
         assertEquals("open l4", taps.all.first())
     }
 
+    /** [text] twice, and then the way back: as fast as it gets, and while the next screen comes in. */
+    private fun assertLeavesOnce(state: LessonUiState.Finished, text: String, expected: String) {
+        change(state)
+        taps.all.clear()
+        composeRule.onNodeWithText(text).performClick()
+        composeRule.onNodeWithText(text).performClick()
+        advance(700)
+        composeRule.onNodeWithText(text).performClick()
+        composeRule.onNodeWithText("Về lộ trình").performClick()
+        assertEquals(text, listOf(expected), taps.all)
+
+        advance()
+        tap(text)
+        assertEquals("$text, still here later", listOf(expected, expected), taps.all)
+    }
+
+    @Test
+    fun doubleTap_leavesOnlyOnce() {
+        show(Passed)
+        assertLeavesOnce(Passed, "Học bài tiếp: Người Trung Quốc", "open l4")
+        assertLeavesOnce(Failed, "Học lại bài", "learn again")
+        assertLeavesOnce(Failed, "Về lộ trình", "path")
+        assertLeavesOnce(Passed.copy(delivery = ResultDelivery.Sent(openLesson = null)), "Về lộ trình", "path")
+    }
+
+    @Test
+    fun spokenVerdict_endsTheNameOnlyOnce() {
+        show(Passed)
+        val names = mapOf("Tôi là Lan" to "Tôi là Lan.", "Tôi là Lan." to "Tôi là Lan.", "你好吗？" to "你好吗？")
+        names.forEach { (name, said) ->
+            change(Passed.copy(title = name))
+            assertEquals("Đạt bài: $said 92% điểm bài. Cần đạt từ 80%", spoken(LessonResultTestTags.VERDICT))
+        }
+    }
+
     @Test
     fun screenReader_hearsTheVerdictAsOne_andFindsTheTitles() {
         show(Passed)
         assertEquals(
-            "Đạt bài: Đây là cái gì?. 92% điểm bài. Cần đạt từ 80%",
+            "Đạt bài: Đây là cái gì? 92% điểm bài. Cần đạt từ 80%",
             spoken(LessonResultTestTags.VERDICT),
         )
         composeRule.onNodeWithTag(LessonResultTestTags.VERDICT).assert(isHeading())
         composeRule.onNodeWithText("3 từ mới").assert(isHeading())
-        assertEquals("nothing to say", "", spoken(LessonResultTestTags.DELIVERY))
+        composeRule.onNodeWithTag(LessonResultTestTags.DELIVERY)
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
 
         change(Failed)
         assertEquals(
-            "Chưa đạt bài: Đây là cái gì?. Cần thêm 11%. Được 69%, cần 80%",
+            "Chưa đạt bài: Đây là cái gì? Cần thêm 11%. Được 69%, cần 80%",
             spoken(LessonResultTestTags.VERDICT),
         )
         composeRule.onNode(hasText("4 câu sai")).assert(isHeading())
@@ -1955,8 +2130,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -2048,6 +2228,43 @@ class LessonResultSpeechTest {
     private val verdict get() = said(LessonResultTestTags.VERDICT)
     private val delivery get() = said(LessonResultTestTags.DELIVERY)
 
+    private val SemanticsNode.hasWords: Boolean
+        get() = string.isNotBlank() ||
+            config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.isNotBlank() } ||
+            !infoOf(this)?.stateDescription.isNullOrBlank() ||
+            children.any { it.hasWords }
+
+    private fun infoOf(node: SemanticsNode): AccessibilityNodeInfo? =
+        composeView().accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)
+
+    /** What a swipe stops at, as Android has it. */
+    private fun stops(): List<SemanticsNode> =
+        composeRule.onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { infoOf(it)?.isScreenReaderFocusable == true }
+
+    private fun assertEveryStopHasWords(isDeliveryOne: Boolean) {
+        val stops = stops()
+        fun tags(nodes: List<SemanticsNode>) = nodes.map { it.config.getOrNull(SemanticsProperties.TestTag) }
+        assertTrue("the verdict", LessonResultTestTags.VERDICT in tags(stops))
+        assertEquals("the delivery", isDeliveryOne, LessonResultTestTags.DELIVERY in tags(stops))
+        assertEquals("without words", emptyList<String?>(), tags(stops.filterNot { it.hasWords }))
+    }
+
+    /** An empty description would be a stop without a word. */
+    @Test
+    fun aSwipe_neverStopsWhereNothingIsSaid() {
+        open(Waiting)
+        advance(1_500)
+        assertEveryStopHasWords(isDeliveryOne = false)
+        change(Passed)
+        assertEveryStopHasWords(isDeliveryOne = false)
+
+        change(NotSent)
+        assertEveryStopHasWords(isDeliveryOne = true)
+        change(Passed)
+        assertEveryStopHasWords(isDeliveryOne = true)
+    }
+
     @Test
     fun opening_saysTheVerdictOnce() {
         open(Waiting)
@@ -2055,7 +2272,7 @@ class LessonResultSpeechTest {
         changedNodes.clear()
         advance(1_000)
 
-        assertEquals(listOf("Đạt bài: Đây là cái gì?. 92% điểm bài. Cần đạt từ 80%"), verdict)
+        assertEquals(listOf("Đạt bài: Đây là cái gì? 92% điểm bài. Cần đạt từ 80%"), verdict)
         assertEquals("nothing failed", emptyList<String>(), delivery)
     }
 
@@ -2069,7 +2286,7 @@ class LessonResultSpeechTest {
         assertEquals("the usual way", emptyList<String>(), delivery)
 
         change(Failed)
-        assertEquals(listOf("Chưa đạt bài: Đây là cái gì?. Cần thêm 11%. Được 69%, cần 80%"), verdict)
+        assertEquals(listOf("Chưa đạt bài: Đây là cái gì? Cần thêm 11%. Được 69%, cần 80%"), verdict)
     }
 
     @Test
@@ -2209,30 +2426,29 @@ internal object LessonResultTestTags {
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code, test và khung của plan, ngày 2027-01-02, máy macOS, trên bản thử của T-015 ghép trên `96439cc`.
-- **Nền:** `origin/main` lúc viết plan là `b478376`. So với `96439cc` chỉ thêm tài liệu và T-014. Phải chạy lại cả mục 4 khi bắt đầu task, vì T-015 thật có thể khác bản thử.
-- **T-014:** đã so danh sách file của mục 3.2 với `git diff --name-only 223fd9c b478376` (mọi file mà T-014 đổi): không file nào trùng. Bản thử không có code của T-014 mà vẫn qua mọi lệnh dưới, nên plan không phụ thuộc T-014. T-014 có sửa `HanziText`, thành phần mà màn này dùng (trực tiếp và qua `WordRow`), nên đã gộp thử code cuối với `b478376`: merge không xung đột, `scripts/check.sh` qua, 12 ảnh chuẩn không phải ghi lại.
+- **Đã chạy thử** toàn bộ code, test và khung của plan, ngày 2027-01-02, máy macOS, trên `488b774`.
+- **Nền:** `488b774` là nhánh chính `b478376` (đã có T-014) cộng bản thử của T-015, T-022, T-013, theo thứ tự sẽ chạy thật. Phải chạy lại cả mục 4 khi bắt đầu task, vì code thật của T-022 và T-013 có thể khác bản thử. T-015 đã merge (`b9b691b`) và code ngoài `docs/` giống hệt bản thử trong nền này.
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| Lệnh test ở đầu mục 4 | Khung | 114 test, 39 đỏ: mọi test của `LessonResultScreenTest` (21), `LessonResultFrameTest` (11), `LessonResultSpeechTest` (4) và ba test của `LessonResultTest`. 33 test dừng ở câu khẳng định hay không thấy node, 6 test dừng vì ngoại lệ (mục 4) |
-| Lệnh test ở đầu mục 4 | Code cuối | 114 test, 0 đỏ |
-| `:feature:lesson:verifyRoborazziDebug`, test của `:core:exercise`, `ktlintCheck` của hai module, `checkModuleDependencies` | Code cuối | Qua; 12 ảnh ghi ở lần chạy trước không phải ghi lại |
-| `scripts/check.sh` | Code cuối | Qua: 3331 test JVM, 0 lỗi, 171 ảnh |
-| `scripts/check.sh` | Code cuối gộp với `b478376` | Qua: 3392 test JVM, 0 lỗi, 183 ảnh |
+| Lệnh test ở đầu mục 4 | Khung | 119 test, 44 đỏ: mọi test của `LessonResultScreenTest` (24), `LessonResultFrameTest` (11), `LessonResultSpeechTest` (5) và bốn test của `LessonResultTest`. 37 test dừng ở câu khẳng định hay không thấy node, 7 test dừng vì ngoại lệ (mục 4) |
+| `:feature:lesson:ktlintCheck checkModuleDependencies` | Khung | Qua |
+| Lệnh test ở đầu mục 4 | Code cuối | 119 test, 0 đỏ |
+| `:feature:lesson:verifyRoborazziDebug`, test của `:core:exercise`, `ktlintCheck` của hai module, `checkModuleDependencies` | Code cuối | Qua; 12 ảnh chuẩn khớp |
+| `scripts/check.sh` | Code cuối | Qua: 3518 test JVM, 0 lỗi, 203 ảnh |
 | `./gradlew :app:assembleStagingRelease` | Code cuối | Build được |
 | `scripts/design-compare.sh lesson` | Code cuối | Chạy xong, kết quả ở cuối mục này |
-| 52 đột biến đối chứng | Code cuối | 51 có test đỏ, 1 còn sống (a03), không đột biến nào lỗi biên dịch |
+| 68 đột biến đối chứng | Code cuối | 67 có test đỏ, 1 còn sống (a03), không đột biến nào lỗi biên dịch. Cả 68 đã chạy lại trên code này; phiên làm task chạy lại 26 dòng ghi "chạy lại" ở mục 4 |
 
 - **Chưa chạy:** máy ảo, máy thật, TalkBack, Linux. Bản staging release build được nhưng chưa nơi nào mở màn này, nên lúc chạy thật sau R8 chưa được kiểm.
 
-**So với thiết kế.** Bốn ảnh ghép đã mở xem ở lần chạy trước, trên nền cũ hơn. Trên nền này 12 ảnh chuẩn không đổi và tỉ lệ khác vẫn vậy.
+**So với thiết kế.** Bốn ảnh ghép sinh ra từ code cuối trên `488b774` và đã mở xem cả bốn. Mọi khác biệt nhìn thấy nằm trong danh sách ở mục 3.1 hay do dữ liệu mẫu:
 
 | Ảnh | Điểm ảnh khác | Nhìn thấy trên ảnh ghép |
 | --- | --- | --- |
-| `LessonResultScreen_passed_light` | 7,0% | Tên bài thay số bài, không có thẻ điểm nói nên từ mới nằm cao hơn, không có thanh trạng thái |
+| `LessonResultScreen_passed_light` | 7,0% | Tên bài thay số bài, không có thẻ điểm nói nên từ mới nằm cao hơn, không có thanh trạng thái và thanh điều hướng của hệ thống |
 | `LessonResultScreen_passed_dark` | 6,8% | Như trên |
-| `LessonResultScreen_failed_light` | 5,2% | Tên bài thay số bài, không có thẻ điểm nói và dòng phần kiểu đề, không có thanh trạng thái |
+| `LessonResultScreen_failed_light` | 5,2% | Tên bài thay số bài; không có thẻ điểm nói và dòng phần kiểu đề, thay bằng hai câu sai thường; câu thứ hai của dữ liệu mẫu hỏi hai từ nên hiện cả hai; không có thanh trạng thái và thanh điều hướng của hệ thống |
 | `LessonResultScreen_submit-error_light` | 7,3% | Như `passed`, thêm chữ của thẻ gửi lỗi |
 
 **Lỗi tìm ra khi chạy thử, đã sửa trong plan:**
@@ -2240,6 +2456,10 @@ internal object LessonResultTestTags {
 - `clearAndSetSemantics` xóa luôn `testTag` đứng sau nó, nên test không thấy vùng kết quả. `testTag` nay đứng trước.
 - Câu hỏi nhiều từ chỉ hiện từ đầu, như thể câu chỉ hỏi từ đó. Nay hiện đủ.
 - Ba đột biến a06, b07, w07 lúc đầu còn sống. Đã thêm câu kiểm cho cả ba.
+- Rà soát: khi chưa có gì để nói, vùng gửi mang chuỗi rỗng, nên TalkBack dừng ở một chỗ không có tiếng. Nay vùng đó không có `contentDescription` (`aSwipe_neverStopsWhereNothingIsSaid`, s20).
+- Rà soát: máy chủ dùng ngưỡng khác ngưỡng trên máy thì dòng ngưỡng hay thước điểm mâu thuẫn với kết luận. Nay bỏ các phần đó ở cả hai chiều (v04, v11, v12).
+- Rà soát: số câu sai tính từ vị trí trong bài, nên lệch với số người học đã thấy khi câu quay lại sau "Tải lại bài". Nay nhớ số lúc câu hiện ra (`wrongQuestion_thatCameBack_hasTheNumberOfItsSecondTurn`, a09, a10).
+- Rà soát: chạm hai lần vào cùng một nút thì rời màn hai lần, vì `guardedTap` chỉ chặn chạm ngay sau khi nút hiện ra hay đổi chữ. Nay ba nút rời màn dùng chung một chốt (`doubleTap_leavesOnlyOnce`, b09 tới b14).
 - Trong test có đồng hồ đứng, đổi trạng thái xong phải `waitForIdle()` rồi mới `advanceTimeBy`, và không dùng `performScrollTo`: nó chờ một hiệu ứng không bao giờ chạy, tới khi hết bộ nhớ. Test dùng hành động `ScrollBy`.
 
 ## 5. Chấm rủi ro
@@ -2262,10 +2482,10 @@ internal object LessonResultTestTags {
 
 ## 6. Ảnh hưởng chéo
 
-- File hoặc thành phần dùng chung bị chạm: `QuestionParts.kt` và `TapGuard.kt` của `:core:exercise`, chỉ đổi phạm vi truy cập. T-014 đã merge, không sửa hai file này. T-013 và T-022 cũng làm trong module này; hai plan sửa cùng file thì cập nhật nhánh trước khi merge, hai dòng này không đổi hành vi của bên nào.
+- File hoặc thành phần dùng chung bị chạm: `QuestionParts.kt` và `TapGuard.kt` của `:core:exercise`, chỉ bỏ `internal` ở `Word.toneSyllables` và `guardedTap`, kèm một dòng chú thích. T-022 cũng sửa `QuestionParts.kt`, ngay trên `Word.toneSyllables` (thêm `QuestionOption`), nên khối `diff` ở mục 3.1 chỉ áp được sau T-022. Khác ngữ cảnh thì theo mục 7.
 - Chỗ duy nhất dùng `Finished.wrongQuestions` ngoài plan là test của T-015 (mục 3.5).
 - Đổi sau này ở `ResultBand`, `ScoreLine`, `ScoreGauge`, `InfoCard`, `WordRow`, `StateMessage` hay nút làm lệch 12 ảnh của màn này: ticket đổi chúng phải ghi lại ảnh.
-- Thứ tự chạy: sau T-015, trước T-017.
+- Thứ tự chạy: sau T-015, T-022 và T-013, trước T-017. T-016 cần code của T-015; đứng sau T-022 vì cùng sửa `QuestionParts.kt`; đứng sau T-013 vì T-013 dựng trên T-022 và bản thử đã chạy đúng thứ tự này.
 - Chưa đề xuất về dự án mẫu: màn này là của riêng app.
 
 **Cho ticket sau:**
@@ -2274,20 +2494,22 @@ internal object LessonResultTestTags {
 - T-017, học lại hay sang bài mới phải dựng lại màn kết quả từ đầu: hai cờ `rememberSaveable` (đã báo kết quả, đã từng gửi lỗi) không được sống sang lượt sau. Cần một test hai lượt liền nhau, lượt đầu gửi lỗi: lượt sau mới vào kết quả không có thẻ lỗi.
 - T-017, nghe TalkBack trên máy thật: mở màn có nghe kết quả đúng một lần không; máy chủ đổi kết quả thì nghe một hay hai lần (báo `SUBTREE` nói trên); bấm "Gửi lại" mà lỗi lần nữa thì có nghe lại câu lỗi không.
 - T-017, xem khung ngang trên máy: có cần cho thấy trọn điểm ngay khi mở không.
+- T-020, nghe TalkBack trên máy thật: lời đọc của dải kết quả là một `String`, nên chữ Hán trong tên bài mất đánh dấu ngôn ngữ của `HanziText`. Nghe xem giọng Việt đọc tên có chữ Hán thế nào.
 - Lát 2, hàng chờ: đổi câu của thẻ gửi lỗi về đúng chữ thiết kế ("Kết quả đã giữ trên máy này"), và xét lại việc chưa mời học lại khi gửi lỗi.
 - Lát 3 trở đi, mỗi dạng bài mới: thêm một khóa `lesson_result_type_*` và một nhánh trong `WrongQuestionRow`. `askedWordIds()` mới đọc câu của dạng đúng sai; dạng khác xếp từ theo `wordIds`.
 - Lát 6: câu sai của phần kiểu đề gộp một dòng. Lát 7 và 8: thẻ điểm nói nằm trên danh sách từ mới.
 
 ## 7. Điều kiện dừng riêng
 
-- Code của T-015 trên `origin/main` khác các dòng `-` của khối `diff`: chỉ khác tên hay vị trí thì sửa cho khớp và ghi vào mục 10. `Finished`, `LessonOutcome` hay `ResultDelivery` có thêm hay bớt trạng thái thì dừng.
+- Khối `diff` của `QuestionParts.kt` hay `TapGuard.kt` không áp được vì ngữ cảnh khác: chỉ bỏ `internal` ở đúng `Word.toneSyllables` và `guardedTap` (thêm dòng chú thích như trong khối), không sửa gì khác trong file, ghi vào mục 10. Một trong hai khai báo đó không còn, hay đổi kiểu, thì dừng.
+- Code của T-015 trên `origin/main` khác các dòng `-` của khối `diff` ở `:feature:lesson`: chỉ khác tên hay vị trí thì sửa cho khớp và ghi vào mục 10. `Finished`, `LessonOutcome` hay `ResultDelivery` có thêm hay bớt trạng thái thì dừng.
 - Số đo ở `LessonResultFrameTest` chỉ đạt được bằng cách đổi số trong test: dừng.
 
 ## 8. Câu hỏi cho người duyệt
 
 1. Chữ của thẻ gửi lỗi: "Hãy gửi lại trước khi rời màn này, nếu không kết quả lượt này sẽ mất."? Đề xuất: đồng ý cho lát 1, lát 2 đổi về chữ thiết kế.
 2. Tên bài thay cho số bài ở dải kết quả và các nút? Đề xuất: đồng ý. Muốn có số thì hợp đồng dữ liệu phải thêm trường.
-3. Năm khóa đổi chữ ở mục 3.1 dùng nguyên văn như trong plan? Đề xuất: đồng ý. Bảng chữ của `design/README.md` vẫn giữ chữ của ảnh thiết kế cho năm khóa này; tám khóa mới đã có trong mục 2.1 của file đó.
+3. Năm khóa đổi chữ dùng đúng cột "Làm theo spec" của `design/README.md`, mục 2.3? Đề xuất: đồng ý. Mục 2.1 của file đó giữ chữ trên ảnh cho năm khóa này, và đã có đủ tám khóa mới.
 4. Câu bị máy chủ từ chối vẫn hiện trong danh sách câu sai? Đề xuất: đồng ý ở lát 1.
 5. Khung ngang phải cuộn để thấy hết điểm? Đề xuất: đồng ý, KB-43 chỉ đòi cuộn được tới hết.
 
