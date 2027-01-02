@@ -48,6 +48,7 @@ Làm trang Học: chuỗi ngày, số phút hôm nay, chặng và danh sách bà
 
 ## Tài liệu cần đọc
 
+- Plan `docs/features/lesson/plans/T-010-thanh-phan-ket-qua-va-tab.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-019.
 - Spec `path`, KB-1, KB-3, KB-7, KB-12.
 - Plan T-018, mục 3.1, đoạn "Cho ticket sau".
 - `docs/features/path/design/context/`: `PathScreen_default_light.md`, `PathScreen_default_dark.md`, `PathScreen_loading_light.md`, `PathScreen_error_light.md`.

@@ -41,6 +41,7 @@ Làm màn người học thấy khi xong bài: điểm, đạt hay chưa, câu s
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-010-thanh-phan-ket-qua-va-tab.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-016.
 - Spec `lesson`, KB-36, KB-37, KB-43 và mục 9 (lát 1 và bảng để lại).
 - `docs/features/lesson/design/context/`: `LessonResultScreen_passed_light.md`, `LessonResultScreen_passed_dark.md`, `LessonResultScreen_failed_light.md`, `LessonResultScreen_submit-error_light.md`.
 - `docs/features/lesson/design/README.md`, mục 2.1 và 6.

@@ -49,6 +49,7 @@ Ghép mọi phần của lát 1 trong `:app`. Trên bản staging, người họ
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-010-thanh-phan-ket-qua-va-tab.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-020.
 - Spec `path`, KB-1, KB-3, KB-7 và đoạn "Tab và lối đi chưa làm" ở mục 9; spec `lesson`, KB-36 và mục 9, lát 1.
 - Đoạn "Cho ticket sau" của plan T-004 (cuối bước 5) và plan T-018 (mục 3.1).
 - `docs/features/path/design/README.md`, mục 4; `docs/features/lesson/design/README.md`, mục 4; `components.md` của `lesson`, mục 4, phần `BottomNav`.
