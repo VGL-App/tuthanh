@@ -5,7 +5,7 @@ owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-02-mo-dau.md
-design: design/README.md     # chưa có trong repo, xem mục 4
+design: design/README.md
 created: 2027-01-02
 confirmed: 2027-01-02
 ---
@@ -224,12 +224,12 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Bắt đầu từ chặng 1" thì vào bài 1, và lộ trình như của người mới: chặng 2 mở khi học xong hay thi vượt chặng 1. Cạnh nút này có câu nói trước điều đó: "Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng." Bài thi vượt đã có thì câu này thêm "hay thi vượt". Không hỏi lại.
 - [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi.
 
-Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên.
+Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên. Số câu đúng, ví dụ "Đúng 5/6 câu", nằm ở góc thẻ của chặng, nên câu lý do không nhắc lại số đó; riêng chặng 1 được xếp giữ "Bạn đã biết 2/6 câu" vì số nằm trong ý của câu.
 
 | Kết quả | Dòng đầu | Câu lý do |
 | --- | --- | --- |
-| Chặng đạt từ 80% | | "Đúng 5/6 câu. Bạn đã biết phần lớn chặng này, không cần học lại." |
-| Chặng dưới 80%, là chặng được xếp, từ chặng 2 | "Nên bắt đầu từ chặng 2" | "Đúng 4/6 câu. Chặng này còn phần bạn chưa nắm, nên học từ đây." Không đúng câu nào thì "Chặng này còn mới với bạn, nên học từ đây." |
+| Chặng đạt từ 80% | | "Bạn đã biết phần lớn chặng này, không cần học lại." |
+| Chặng dưới 80%, là chặng được xếp, từ chặng 2 | "Nên bắt đầu từ chặng 2" | "Chặng này còn phần bạn chưa nắm, nên học từ đây." Không đúng câu nào thì "Chặng này còn mới với bạn, nên học từ đây." |
 | Được xếp vào chặng 1, đúng ít nhất một câu | "Nên bắt đầu từ chặng 1" | "Bạn đã biết 2/6 câu. Học từ đầu để nắm chắc phần còn lại." |
 | Được xếp vào chặng 1, không đúng câu nào | "Nên bắt đầu từ chặng 1" | "Chặng này đều là phần mới với bạn. Học từ đầu là vừa sức." Không hiện 0/6 và thanh trống |
 | Đạt mọi chặng đã kiểm | "Nên bắt đầu từ chặng 3" | Mỗi chặng đã kiểm một câu như dòng đầu bảng, thêm "Chặng 3 chưa kiểm." Khi bài thi vượt đã có thì thêm "Thấy dễ thì bạn thi vượt." |
@@ -285,7 +285,7 @@ Tiêu chí chấp nhận:
 
 ## 4. Giao diện
 
-- **Thiết kế:** đủ 7 màn, mỗi màn có bản sáng, bản tối và bản khung nhỏ. Chưa có trong repo; phải xuất ảnh và số liệu vào `design/` của feature theo `docs/ops/design-workflow.md` trước khi viết plan giao diện.
+- **Thiết kế:** đã có trong repo, [design/README.md](design/README.md): đủ 7 màn, mỗi màn có bản sáng và bản tối, kèm số liệu và bảng chữ. Khung nhỏ không có ảnh trong gói, dựng theo mục 6 của gói.
 - **Các màn hình:**
 
 | Màn hình | Mục đích | Kịch bản liên quan |
@@ -675,3 +675,4 @@ Không chặn việc viết code với dữ liệu giả. Thiếu một điều 
 | 2027-01-02 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập: chờ cấu hình từ xa ở lần mở đầu, xác nhận lại chặng khi mất câu trả lời, giữ chặng vượt bằng thi, chữ ở màn kết quả, bảng lát; trả lời năm câu hỏi. Đã rà lại phần đổi |
 | 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
+| 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed`: thiết kế đã có trong repo; câu lý do ở KB-11 không lặp số câu đã có ở góc thẻ, nghĩa giữ nguyên |

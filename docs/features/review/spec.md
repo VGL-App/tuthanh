@@ -5,7 +5,7 @@ owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-02-on-tap.md
-design: design/README.md     # chưa có trong repo, xem mục 4
+design: design/README.md
 created: 2027-01-02
 confirmed: 2027-01-02
 ---
@@ -243,7 +243,7 @@ Màn: `MistakesScreen_list`, `MistakesScreen_empty`.
 Tiêu chí chấp nhận:
 
 - [ ] Khi mở sổ thì câu sai chia theo năm nhóm: Đọc hiểu, Nghe, Cách đọc, Cách viết, Nói; mỗi nhóm ghi số câu, nhóm không có câu thì ẩn.
-- [ ] Khi xem một dòng thì thấy đề rút gọn, dạng bài và bài gốc đủ để không nhầm, ví dụ "Chọn nghĩa, chặng 2, bài 3"; sổ có câu của cả hai khóa thì thêm "HSK 1" hay "HSK 2". Dòng không được lộ đáp án.
+- [ ] Khi xem một dòng thì thấy đề rút gọn, dạng bài và bài gốc đủ để không nhầm, ví dụ "Chọn nghĩa, chặng 2, bài 3"; sổ có câu của cả hai khóa thì thêm "HSK 1" hay "HSK 2". Câu sai từ bài thi vượt chặng không thuộc bài nào thì ghi "Chọn nghĩa, bài thi chặng 1". Dòng không được lộ đáp án.
 - [ ] Khi sổ có câu ngoài nhóm Nói thì đầu danh sách ghi "Câu rời sổ khi bạn làm đúng ở hai ngày khác nhau."
 - [ ] Khi nhóm Nói có câu thì ghi "2 câu đã bỏ qua", không gọi là câu sai, kèm lời "Câu nói rời sổ sau khi bạn nói một lần."
 - [ ] Khi sổ trống thì thấy "Không có câu sai nào", lời nói câu nào sẽ vào đây và nút theo KB-2 (`MistakesScreen_empty`).
@@ -256,7 +256,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Luyện lại 8 câu" thì làm lần lượt đúng các câu đó bằng cách làm như trong bài; mỗi câu trả lời một lần là biết đúng sai, kèm đáp án và giải thích.
 - [ ] Khi sổ có hơn 20 câu làm được thì nút ghi "Luyện lại 20 câu", lấy câu lâu chưa luyện nhất trước. Câu hỏng bị bỏ thì xếp như vừa luyện, không tính là làm đúng, để không chặn các câu sau; lượt toàn câu hỏng xử lý như KB-4.
 - [ ] Khi có câu thuộc dạng bản app này chưa làm được thì câu vẫn nằm trong sổ nhưng không tính vào số trên nút. Không câu nào làm được thì thay nút bằng lời "Bản app này chưa luyện lại được các câu trên."
-- [ ] Khi xong thì thấy "Đã luyện 8 câu", số đúng, số sai, số câu đã rời sổ; có câu đúng mà chưa rời sổ thì nhắc lại quy tắc hai ngày.
+- [ ] Khi xong thì thấy "Đã luyện 8 câu", số đúng, số sai, số câu đã rời sổ; có câu đúng mà chưa rời sổ thì nhắc lại quy tắc hai ngày. Nút chính là "Về sổ lỗi sai", không có nút phụ.
 - [ ] Khi làm đúng lần đầu thì câu vẫn ở trong sổ; đúng lần nữa ở ngày khác thì rời sổ; sai lại thì đếm lại từ đầu.
 - [ ] Khi câu nói đã bỏ qua được nói một lần, có kết quả chấm hay tự so giọng, thì rời sổ; nói bù ngay trong bài (spec `lesson`, KB-38) cũng vậy.
 - [ ] Khi luyện hết các câu của lượt thì hôm đó được tính vào chuỗi ngày, như ôn đủ một lượt từ.
@@ -277,7 +277,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm lại dấu lưu thì từ được lưu lại với lịch ôn như trước khi bỏ.
 - [ ] Khi bấm dấu lưu nhiều lần liền thì kết quả cuối ở cả app và máy chủ theo lần bấm cuối cùng.
 - [ ] Khi bỏ lưu hay lưu lại không được thì dấu trở về như cũ và có dòng "Chưa bỏ lưu được" hay "Chưa lưu lại được".
-- [ ] Khi chưa lưu từ nào thì thấy "Chưa lưu từ nào", hai bước lưu từ trong bài và nút theo KB-2 (`SavedWordsScreen_empty`).
+- [ ] Khi danh sách trống, kể cả khi đã bỏ lưu hết, thì thấy "Không có từ nào đã lưu", hai bước lưu từ trong bài và nút theo KB-2 (`SavedWordsScreen_empty`).
 - [ ] Khi đang tải hay tải lỗi thì có khung chờ, "Không tải được từ đã lưu" và nút "Thử lại"; không hiện màn trống.
 
 ### KB-16. Ôn từ đã lưu
@@ -316,7 +316,7 @@ Tiêu chí chấp nhận:
 
 ## 4. Giao diện
 
-- **Thiết kế:** đủ 14 màn sáng và 1 màn tối trong [file Figma](https://www.figma.com/design/pmxRnMoPYkfKwfzjxVng8Y). Chưa xuất ảnh và số liệu vào `design/` của feature; phải xuất theo `docs/ops/design-workflow.md` trước khi viết plan giao diện.
+- **Thiết kế:** đã có trong repo, [design/README.md](design/README.md): đủ 14 màn sáng và 4 màn tối (`card-front`, `card-back`, `due`, `done`), kèm số liệu và bảng chữ. Bản gốc ở [file Figma](https://www.figma.com/design/pmxRnMoPYkfKwfzjxVng8Y).
 - **Các màn hình:**
 
 | Màn hình | Mục đích | Kịch bản liên quan |
@@ -334,7 +334,7 @@ Tiêu chí chấp nhận:
 | `MistakesScreen_list` | Câu sai theo kỹ năng | KB-13, KB-14 |
 | `MistakesScreen_empty` | Sổ trống | KB-13 |
 | `SavedWordsScreen_list` | Từ đã lưu, bỏ lưu | KB-15, KB-16 |
-| `SavedWordsScreen_empty` | Chưa lưu từ nào | KB-15 |
+| `SavedWordsScreen_empty` | Không có từ nào đã lưu | KB-15 |
 
 Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng bằng thành phần có sẵn:
 
@@ -350,7 +350,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | Chưa gửi được kết quả; còn từ đến hạn hôm nay | `ReviewScreen_done`, đổi dòng thông tin và nút chính |
 | Thiếu giọng mẫu | Loa ở trạng thái tải lại của khung câu hỏi |
 | Làm câu sai | Khung câu hỏi của bài học, như `LessonScreen_review-mistakes` |
-| Luyện xong câu sai | Như `ReviewScreen_done`, lời khác |
+| Luyện xong câu sai | Như `ReviewScreen_done`, lời khác, một nút "Về sổ lỗi sai" |
 | Khung chờ và lỗi của sổ lỗi sai, từ đã lưu | Như `ReviewScreen_loading`, `ReviewScreen_error`, không có bốn tab |
 | Đề xuất Quên hay Nhớ khi viết xong; không tải được nét | Dòng chữ dưới ô viết; như câu viết chữ của bài |
 
@@ -362,6 +362,7 @@ Phần dùng lại: nút, thanh tab, thanh tiến độ, khung chờ, chữ Hán
 | --- | --- |
 | `card-writing` ở nét 5/6 đã ghi "Đủ nét, app đề xuất Quên hay Nhớ", dễ hiểu là đã viết đủ | "Viết đủ nét thì app đề xuất Quên hay Nhớ. Bạn sửa được." |
 | `SavedWordsScreen_list` ghi "4 từ trong lịch ôn" nhưng có năm dòng, và từ vừa bỏ lưu cũng ghi vẫn còn ôn | "4 từ đã lưu, mới lưu ở trên cùng" |
+| `SavedWordsScreen_empty` ghi "Chưa lưu từ nào", sai với người đã bỏ lưu hết | "Không có từ nào đã lưu" |
 | `MistakesScreen_empty` ghi "Chưa có câu sai", sai với người vừa luyện hết sổ | "Không có câu sai nào" |
 | `MistakesScreen_list` chỉ ghi "bài 3", mà chặng nào cũng có bài 3 | Ghi cả chặng, có hai khóa thì ghi cả khóa |
 | `MistakesScreen_list` không nói khi nào câu rời sổ, nên làm đúng rồi mà số câu không giảm thì tưởng lỗi | Thêm một dòng nêu quy tắc hai ngày |
@@ -644,6 +645,7 @@ Kỹ năng hỏi cách đọc có mã `pinyin`, không phải `reading`: ở bà
 ```
 
 - `group`: `reading` (đọc hiểu), `listening`, `pinyin`, `writing`, `speaking`. `title` do máy chủ soạn và không lộ đáp án, ví dụ "Chữ có nghĩa “tốt”". `correctDays` là 0 hay 1.
+- Câu sai từ bài thi vượt chặng: `lessonNumber` là `null`, `unitNumber` là số của chặng đã thi; dòng ghi "bài thi chặng 1" ở chỗ "chặng 2, bài 3". Bản giả có ít nhất một câu như vậy.
 - Câu vào sổ khi lần trả lời đầu trong bài hay bài thi vượt là `wrong`. Cùng một câu sai nhiều lần chỉ có một dòng. Nhóm `speaking` chỉ có câu `skipped`; câu `self_checked` hay chấm chưa đạt không vào sổ. Câu nói làm bù trong bài, gửi bổ sung theo hợp đồng, mục 8.2, cũng rời sổ.
 - `mistakes/session` chỉ trả câu thuộc `supportedTypes`, nhiều nhất 20. `exercises` là câu gốc với `id` mới, không trùng trong lượt, và thêm `mistakeId`; `words` có đủ từ của các câu.
 - `mistakes/results` thay `wordId` và `skill` bằng `mistakeId`, không có `source`, `skills`; `omitted` cũng theo `mistakeId`, câu bị bỏ vẫn ở trong sổ và xếp như vừa luyện. Trả lời có `mistakeCount` và `removedCount` thay cho `dueWordCount`, `nextSessionCardCount` và `nextReview`; luyện đủ lượt cũng giữ chuỗi ngày.
@@ -763,3 +765,4 @@ Mở cho người dùng thật được sau lát 1 tới 4; lát 5 và 6 không 
 | 2027-01-02 | AI | Tạo bản đầu từ yêu cầu, đề xuất đã duyệt, hợp đồng dữ liệu và 14 màn thiết kế |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập (3 điểm chặn, 15 điểm nên sửa): lượt toàn thẻ hỏng, luật ngày khi qua nửa đêm hay gửi muộn, trình đọc màn hình dùng chung thẻ với mọi người, gửi trước phần hỏi lại; trả lời bảy câu hỏi mở. Đã rà lại phần đã đổi |
 | 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
+| 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed`: lời lúc không còn từ đã lưu (KB-15), câu sai từ bài thi vượt chặng (KB-13, mẫu F), nút ở màn luyện xong (KB-14), thiết kế đã có trong repo với 4 màn tối |

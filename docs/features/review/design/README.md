@@ -41,7 +41,7 @@ Mỗi màn có ảnh `screens/<tên>_light.png` và số liệu cùng tên trong
 | `MistakesScreen` | Câu sai theo kỹ năng | `MistakesScreen_list` | `1:9437` | | KB-13, KB-14 | 4 |
 | `MistakesScreen` | Sổ trống | `MistakesScreen_empty` | `1:9547` | | KB-13 | 4 |
 | `SavedWordsScreen` | Từ đã lưu, bỏ lưu | `SavedWordsScreen_list` | `1:9579` | | KB-15, KB-16 | 3 |
-| `SavedWordsScreen` | Chưa lưu từ nào | `SavedWordsScreen_empty` | `1:9707` | | KB-15 | 3 |
+| `SavedWordsScreen` | Không có từ nào đã lưu | `SavedWordsScreen_empty` | `1:9707` | | KB-15 | 3 |
 
 Tổng cộng 18 ảnh: 14 sáng, 4 tối.
 
@@ -77,7 +77,7 @@ Tổng cộng 18 ảnh: 14 sáng, 4 tối.
 | Khung chờ và lỗi của sổ lỗi sai, từ đã lưu (KB-13, KB-15) | Như `ReviewScreen_loading`, `ReviewScreen_error`, không có bốn tab, `TopBar` có nút quay lại |
 | Không câu nào luyện lại được (KB-14) | `MistakesScreen_list`, dòng chữ `bodyMedium` ở chỗ nút |
 | Làm câu sai (KB-14) | Khung câu hỏi của bài học, như `LessonScreen_review-mistakes`; mọi chữ là khóa `exercise_` |
-| Luyện xong câu sai (KB-14) | Như `ReviewScreen_done`, không có danh sách từ quên |
+| Luyện xong câu sai (KB-14) | Như `ReviewScreen_done`, không có danh sách từ quên; một nút chính "Về sổ lỗi sai", không có nút phụ |
 | Chưa bỏ lưu được, chưa lưu lại được (KB-15) | Dòng nhỏ của chính từ đó đổi lời, màu `error` |
 
 ## 2. Bảng chữ
@@ -227,6 +227,8 @@ Tham số của `review_date_day_month` là ngày và tháng đã định dạng
 | list | Dưới `SkillHeader` của nhóm Nói | Câu nói rời sổ sau khi bạn nói một lần. | `mistakes_speaking_rule` | Speaking questions leave the list after you say them once. | `bodyMedium` |
 | list | `MistakeRow`, chi tiết | Chọn nghĩa, chặng 2, bài 3 | `mistakes_row_detail` | %1$s, stage %2$d, lesson %3$d | `bodyMedium` |
 | list, sổ có câu của hai khóa | `MistakeRow`, chi tiết | Chọn nghĩa, HSK 1, chặng 2, bài 3 | `mistakes_row_detail_course` | %1$s, HSK %2$d, stage %3$d, lesson %4$d | `bodyMedium` |
+| list, câu từ bài thi vượt chặng | `MistakeRow`, chi tiết | Chọn nghĩa, bài thi chặng 1 | `mistakes_row_detail_checkpoint` | %1$s, stage %2$d test | `bodyMedium` |
+| list, như trên, sổ có câu của hai khóa | `MistakeRow`, chi tiết | Chọn nghĩa, HSK 1, bài thi chặng 1 | `mistakes_row_detail_checkpoint_course` | %1$s, HSK %2$d, stage %3$d test | `bodyMedium` |
 | list | Dạng bài `choose_meaning` | Chọn nghĩa | `mistakes_type_choose_meaning` | Choose the meaning | `bodyMedium` |
 | list | `choose_image` | Chọn hình | `mistakes_type_choose_image` | Choose the picture | `bodyMedium` |
 | list | `choose_pinyin` | Chọn pinyin | `mistakes_type_choose_pinyin` | Choose the pinyin | `bodyMedium` |
@@ -272,7 +274,7 @@ Tham số của `review_date_day_month` là ngày và tháng đã định dạng
 | chưa bỏ lưu được | `WordRow`, chi tiết | Chưa bỏ lưu được | `saved_remove_error` | Could not remove this word | `bodyMedium` |
 | chưa lưu lại được | `WordRow`, chi tiết | Chưa lưu lại được | `saved_restore_error` | Could not save this word again | `bodyMedium` |
 | list | `AppButton` | Ôn từ đã lưu | `saved_action_review` | Review saved words | `labelLarge` |
-| empty | Tiêu đề | Chưa lưu từ nào | `saved_empty_title` | No saved words yet | `headlineMedium` |
+| empty | Tiêu đề | Không có từ nào đã lưu | `saved_empty_title` | No saved words | `headlineMedium` |
 | empty | Dòng dưới tiêu đề | Gặp từ muốn nhớ trong bài học thì lưu lại. Từ đó vào lịch ôn và nằm ở đây. | `saved_empty_message` | Save words you want to remember during a lesson. They join your review schedule and appear here. | `bodyLarge` |
 | empty | `HowToSave`, số bước | 1, 2 | (số thường) | | `labelMedium` |
 | empty | `HowToSave`, bước 1 | Chạm vào từ trong câu | `saved_how_tap_word` | Tap a word in a sentence | `titleSmall` |
@@ -341,6 +343,7 @@ Bảng chữ ở mục 2.1 đã ghi chữ theo cột bên phải. Screenshot tes
 | `MistakesScreen_list` | "Luyện lại 8 câu" gồm cả câu nói và câu viết | Nút chỉ đếm câu app làm được (KB-14): với dữ liệu trên ảnh, ở lát 4 là "Luyện lại 5 câu" |
 | `MistakesScreen_empty` | "Chưa có câu sai" | "Không có câu sai nào", đúng cả với người vừa luyện hết sổ |
 | `SavedWordsScreen_list` | "4 từ trong lịch ôn, mới lưu ở trên cùng" | "4 từ đã lưu, mới lưu ở trên cùng" |
+| `SavedWordsScreen_empty` | "Chưa lưu từ nào" | "Không có từ nào đã lưu", đúng cả với người đã bỏ lưu hết (KB-15) |
 
 Năm chỗ tìm thấy khi lập gói, chưa có ở mục 4 của spec: câu "Giờ bạn có thể học bài mới." khi kết quả chưa gửi được, câu "Máy chủ chưa trả lời.", thẻ viết thiếu nút bỏ qua, dòng nghe thiếu dạng bài, số câu trên nút luyện lại ở lát 4.
 
@@ -390,7 +393,7 @@ Lát 1 cần `ic_translate`, `ic_record_voice_over`, `ic_schedule`. Nguồn, gi�
 - `ReviewScreen_due`: "Ôn 12 từ" tải lượt rồi vào thẻ đầu; hai dòng lối vào sang `MistakesScreen`, `SavedWordsScreen`. `ReviewScreen_empty`: nút chính vào bài học.
 - Thẻ: "Lật thẻ" hay chạm thẻ sang mặt sau; "Quên", "Nhớ" sang thẻ sau ngay. Hết thẻ thì hỏi lại từ quên một lần, rồi sang `_done`. Nút đóng hỏi lại khi đã trả lời ít nhất một thẻ và chưa vào phần hỏi lại.
 - `ReviewScreen_done`: nút chính vào bài học hay lượt kế tiếp; nút phụ và nút quay lại của máy về trang Ôn tập, lượt từ đã lưu thì nút phụ về `SavedWordsScreen`.
-- `MistakesScreen_list`: "Luyện lại" vào khung câu hỏi của bài học, xong thì sang màn kết quả.
+- `MistakesScreen_list`: "Luyện lại" vào khung câu hỏi của bài học, xong thì sang màn kết quả; nút "Về sổ lỗi sai" và nút quay lại của máy về `MistakesScreen`.
 - `SavedWordsScreen_list`: dấu lưu đổi ngay tại chỗ; "Ôn từ đã lưu" vào một lượt thẻ.
 
 ## 5. Vị trí quảng cáo

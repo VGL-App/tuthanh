@@ -160,7 +160,7 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | chưa có bài kiểm tra | `StateMessage` | Bạn học từ bài 1 nhé. | `placement_unavailable_message` | Start with lesson 1 for now. | `bodyLarge` |
 | chưa có bài kiểm tra, có thi vượt | `StateMessage` | Bạn học từ bài 1, thấy dễ thì thi vượt chặng. | `placement_unavailable_message_checkpoint` | Start with lesson 1. If it feels easy, take a test to skip the stage. | `bodyLarge` |
 
-Câu lý do ở hai dòng "chặng đạt" và "chặng được xếp" của KB-11 bắt đầu bằng "Đúng 5/6 câu."; phần đó đã nằm ở góc phải của thẻ, nên câu dưới không lặp lại. TalkBack đọc cả thẻ thành một câu: "Chặng 1. Đúng 5/6 câu. Bạn đã biết...". Số trong "Đúng 5/6 câu" chỉ đếm câu được tính; câu bỏ qua vì không có tiếng không nằm trong mẫu số.
+Số câu đúng nằm ở góc phải của thẻ, nên câu lý do không lặp lại "Đúng 5/6 câu." (KB-11). TalkBack đọc cả thẻ thành một câu: "Chặng 1. Đúng 5/6 câu. Bạn đã biết...". Số trong "Đúng 5/6 câu" chỉ đếm câu được tính; câu bỏ qua vì không có tiếng không nằm trong mẫu số.
 
 **Nhãn đọc cho trình đọc màn hình**
 
@@ -191,6 +191,7 @@ Bảng chữ ở mục 2.1 đã ghi chữ theo cột bên phải. Screenshot tes
 | `StartPointScreen` | "Vẫn chọn được chặng thấp hơn" | "Làm xong vẫn chọn học từ đầu được". Không có bảng chọn chặng |
 | `StartPointScreen` | Không nói có câu cần nghe | Thêm dòng chi tiết về bật tiếng (KB-3); thẻ cao thêm |
 | `StartPointScreen`, khung nhỏ | Bỏ hai dòng "Chỉ nghe, đọc và nghĩa" và "Vẫn chọn được chặng thấp hơn" | Giữ hai dòng, màn cuộn |
+| `StartPointScreen`, khung nhỏ | Nút "Học bài 1" nằm trong thẻ, cuộn theo thẻ | Ghim ở đáy khi nội dung không vừa khung (KB-13, mục 6) |
 | `StartPointScreen` | Dãy bốn ô chặng | Hình trang trí, không phải số chặng thật; TalkBack không đọc |
 | `PlacementScreen_loading` | "Đang tải 12 câu hỏi" | "Đang tải câu hỏi" |
 | `PlacementScreen_question` | "Không chắc thì chọn “Tôi chưa học”" | "Chưa học thì chọn “Tôi chưa học”", để người biết lờ mờ không tự hạ bậc |
@@ -250,7 +251,7 @@ Không có. Bản 1 không có quảng cáo (ADR-1006).
 
 Quy tắc chung (phải giống, được phép khác, trạng thái nhấn) như mục 6 của [lộ trình](../../path/design/README.md). Quy tắc chọn cỡ của từ hỏi lớn như mục 6 của [bài học](../../lesson/design/README.md). Riêng feature này:
 
-- **Khung nhỏ và chữ lớn:** vùng nút ghim đáy, phần trên cuộn. Phần cao thừa ở thẻ "Mới bắt đầu" (hàng bốn đường thanh) co về 0 trước, rồi màn mới cuộn. `StartPointScreen` không có vùng ghim: cả hai thẻ cùng cuộn, nên khung nhỏ phải có nút "Học bài 1" luôn thấy (KB-13): tách nút này ra ghim đáy trên nền `focus`.
+- **Khung nhỏ và chữ lớn:** vùng nút ghim đáy, phần trên cuộn. Phần cao thừa ở thẻ "Mới bắt đầu" (hàng bốn đường thanh) co về 0 trước, rồi màn mới cuộn. Ảnh `StartPointScreen` không có vùng ghim. Đã chốt (AI theo ADR-1008, 2027-01-02): khi nội dung không vừa khung thì nút chính "Học bài 1" tách khỏi thẻ "Mới bắt đầu", ghim ở đáy trên nền `focus`, hai thẻ cuộn phía trên; dòng báo chưa lưu được nằm ngay trên nút ghim (KB-6, KB-13). Khung vừa nội dung thì giữ như ảnh.
 - **Hai nút cạnh nhau** ở câu hỏi xếp chồng khi không đủ chỗ.
 - **Trang trí:** bốn đường thanh và dãy ô chặng không có ngữ nghĩa.
 
