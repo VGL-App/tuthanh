@@ -2496,6 +2496,8 @@ internal object LessonResultTestTags {
 - T-017, xem khung ngang trên máy: có cần cho thấy trọn điểm ngay khi mở không.
 - T-020, nghe TalkBack trên máy thật: lời đọc của dải kết quả là một `String`, nên chữ Hán trong tên bài mất đánh dấu ngôn ngữ của `HanziText`. Nghe xem giọng Việt đọc tên có chữ Hán thế nào.
 - Lát 2, hàng chờ: đổi câu của thẻ gửi lỗi về đúng chữ thiết kế ("Kết quả đã giữ trên máy này"), và xét lại việc chưa mời học lại khi gửi lỗi.
+- Lát 2, học lại bài đã đạt mà lần này điểm thấp: màn đang nói "Chưa đạt bài", trong khi KB-36 giữ bài là đã đạt. Ticket T-027 chọn chữ cho trường hợp này.
+- Hợp đồng dữ liệu, chưa có mã: kết quả máy chủ trả không có ngưỡng. Máy chủ đổi ngưỡng mà hai bên vẫn cùng kết luận thì màn còn ghi ngưỡng cũ của bài. Muốn hết hẳn thì máy chủ trả thêm `passScore`.
 - Lát 3 trở đi, mỗi dạng bài mới: thêm một khóa `lesson_result_type_*` và một nhánh trong `WrongQuestionRow`. `askedWordIds()` mới đọc câu của dạng đúng sai; dạng khác xếp từ theo `wordIds`.
 - Lát 6: câu sai của phần kiểu đề gộp một dòng. Lát 7 và 8: thẻ điểm nói nằm trên danh sách từ mới.
 
@@ -2512,6 +2514,7 @@ internal object LessonResultTestTags {
 3. Năm khóa đổi chữ dùng đúng cột "Làm theo spec" của `design/README.md`, mục 2.3? Đề xuất: đồng ý. Mục 2.1 của file đó giữ chữ trên ảnh cho năm khóa này, và đã có đủ tám khóa mới.
 4. Câu bị máy chủ từ chối vẫn hiện trong danh sách câu sai? Đề xuất: đồng ý ở lát 1.
 5. Khung ngang phải cuộn để thấy hết điểm? Đề xuất: đồng ý, KB-43 chỉ đòi cuộn được tới hết.
+6. Khi kết luận của máy chủ trái với ngưỡng trên máy thì bỏ dòng ngưỡng, thước và "Cần thêm", dù KB-37 ghi "thấy điểm, ngưỡng và còn thiếu bao nhiêu"? Đề xuất: đồng ý, như `design/README.md`, mục 2.3: nói số sai còn tệ hơn không nói.
 
 ## 9. Quyết định duyệt
 
