@@ -1,16 +1,16 @@
 ---
 ticket: T-022
 title: Đúng sai
-status: draft
+status: approved
 version: 1
 risk_score: 9
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -3432,8 +3432,8 @@ internal interface TrueFalseModule {
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Hai lượt rà soát độc lập, ghi ở `docs/runs/RUN-20270102-07.md`, mục 1. Các câu ở mục 8: theo đề xuất. Câu 7: đồng ý; người rà soát đã tự đối chiếu ảnh thiết kế `LessonScreen_true-false_light` với mục 3.2 và với test cùng tên, thay cho quy tắc 4 của `plan-check.py`; chỗ hở của script đã báo dev. Ba ảnh mới hay đổi ở mục 4.1 đã được phiên chính và người rà soát mở xem.
 
 ## 10. Nhật ký thực hiện
