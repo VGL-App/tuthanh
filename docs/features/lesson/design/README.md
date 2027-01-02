@@ -422,7 +422,7 @@ Ghi chú cho các khóa trên:
 - `exercise_write_direction_down` là câu cho một hướng. Plan thêm một khóa cho mỗi hướng nét cần nói (trái sang phải, dưới lên...), không ghép câu từ các mảnh.
 - `lesson_exam_submit_unanswered`: `%2$s` là danh sách số câu, ví dụ "câu 4" hay "câu 2, câu 4". Đã làm đủ câu thì bỏ khóa này, chỉ còn `lesson_exam_submit_final`.
 - `lesson_result_exam_detail`: chỉ có câu sai hoặc chỉ có câu trống thì dùng `lesson_result_exam_wrong_only` ("Câu %1$s chọn sai" / "Wrong: %1$s") hoặc `lesson_result_exam_blank_only` ("Câu %1$s bỏ trống" / "Left blank: %1$s").
-- `lesson_result_mistake_source`: `%2$s` là tên dạng bài `lesson_type_*`, viết thường chữ đầu. Các dạng chưa có trên ảnh cần thêm khóa cùng kiểu: chọn hình, chọn pinyin, phân biệt thanh, ghép cặp, đúng hay sai, điền chỗ trống, bỏ từ thừa, gõ pinyin, viết chữ.
+- `lesson_result_mistake_source`: `%2$s` là tên dạng bài `lesson_result_type_*`, viết thường chữ đầu, khác nhãn `lesson_type_*` của màn ôn câu sai. Các dạng chưa có trên ảnh cần thêm khóa cùng kiểu: chọn hình, chọn pinyin, phân biệt thanh, ghép cặp, đúng hay sai, điền chỗ trống, bỏ từ thừa, gõ pinyin, viết chữ.
 - Số 1, 2, 3 trước các bước của `reminder-denied`, và chữ A, B, C của `ExamOption`, là ký hiệu thứ tự, không cần khóa. Giờ (7:00, 12:00, 20:00, 21:30, 0:00) định dạng theo cài đặt giờ của máy.
 
 **Nhãn đọc cho trình đọc màn hình**, lấy từ HTML nguồn:
@@ -503,11 +503,14 @@ Các chữ này là dữ liệu do máy chủ trả (ADR-1001) hay nội dung so
 
 ### 2.3. Chỗ thiết kế lệch spec, làm theo spec
 
-Bảng chữ ở mục 2.1 đã ghi chữ theo spec.
+Bảng chữ ở mục 2.1 đã ghi chữ theo spec, trừ các dòng của `LessonResultScreen_passed`, `_failed`, `_submit-error`: mục 2.1 giữ chữ trên ảnh, code theo cột bên phải dưới đây.
 
 | Màn | Thiết kế | Làm theo spec |
 | --- | --- | --- |
 | `LessonScreen_mic-rationale` | "File ghi âm được gửi tới dịch vụ chấm phát âm, chấm xong là xóa." | "File ghi âm được gửi tới máy chủ của app và một dịch vụ chấm bên ngoài, chấm xong là xóa." (ADR-1002, KB-27). Câu dài hơn, thẻ cao thêm |
+| `LessonResultScreen_passed`, `_failed`, `_submit-error` | "Đạt bài 3", "Chưa đạt bài 3", "Học lại bài 3", "Học bài 4: Người Trung Quốc" | Hợp đồng dữ liệu không có số bài, nên dùng tên bài: "Đạt bài: %1$s" / "Lesson passed: %1$s"; "Chưa đạt bài: %1$s" / "Lesson not passed yet: %1$s"; "Học lại bài" / "Retake lesson"; "Học bài tiếp: %1$s" / "Next lesson: %1$s" (KB-36, KB-37) |
+| `LessonResultScreen_submit-error` | "Kết quả đã giữ trên máy này. Gửi được thì bài 4 mở." | Tới khi có hàng chờ kết quả (lát 2): "Hãy gửi lại trước khi rời màn này, nếu không kết quả lượt này sẽ mất." / "Resend it before you leave this screen, or this result will be lost." (spec, mục 9, lát 1). Lát 2 đổi về chữ theo ảnh |
+| `LessonResultScreen_passed`, `_failed` | Luôn có dòng ngưỡng hay thước điểm | Điểm của máy chủ trái với ngưỡng của bài trên máy thì bỏ dòng ngưỡng, thước và "Cần thêm", vì số sẽ mâu thuẫn với kết luận đạt hay chưa đạt |
 | `LessonResultScreen_reminder-prompt` | "Bật nhắc lúc 20:00" | "Bật nhắc khoảng 20:00" (ADR-1005, KB-42) |
 | `LessonResultScreen_reminder-denied` | "Quay lại app. Lời nhắc lúc 20:00 tự bật."; "Giờ nhắc vẫn là 20:00" | "Lời nhắc khoảng 20:00 tự bật."; "Giờ nhắc vẫn là khoảng 20:00" (KB-42) |
 | `LessonScreen_wrong-first` | Luôn có dòng giải thích vì sao sai | Lựa chọn sai không có lời giải thích riêng thì bỏ dòng này và khoảng cách của nó, chỉ còn tiêu đề "Chưa đúng, thử lại nhé" và nút "Làm lại" (KB-4) |
