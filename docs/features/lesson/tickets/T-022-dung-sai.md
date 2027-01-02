@@ -28,6 +28,7 @@ Làm dạng câu đúng sai trong khung câu hỏi. Người học đọc và ng
 - Nghĩa của từng lượt thoại chỉ hiện khi câu đã xong.
 - Thành phần `AudioRow`, `Waveform`, `DialogueTurn`.
 - Trình đọc màn hình, phần của dạng này: từng lượt thoại kèm người nói, câu cần xét và hai lựa chọn.
+- Thêm test câu đúng sai kiểu nghe tự phát một lần qua `rememberQuestionAudio`; T-021 mới kiểm đường này bằng câu chọn nghĩa.
 
 **Không bao gồm:**
 

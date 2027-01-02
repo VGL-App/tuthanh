@@ -28,6 +28,7 @@ Ghép khung câu hỏi, phần xử lý và màn kết quả thành một màn b
 - Hộp hỏi khi thoát (`AppDialog`), dùng một phần của KB-5. Lát này chưa lưu chỗ dở nên hộp nói thoát thì mất phần đang làm, không nói "đã lưu"; plan ghi chỗ lệch với ảnh.
 - Đích điều hướng `@Serializable` và hàm mở rộng `NavGraphBuilder`, trả ra ngoài: về lộ trình, mở bài tiếp theo.
 - Giữ câu và lựa chọn khi xoay máy; có mạng lại thì vẫn ở đúng câu.
+- Sửa kèm test ở `LessonSounds.rejectBrokenFile()`: câu đã tự phát trọn rồi "Nghe chậm" báo file hỏng, hay người học ở lại sau `stop()` rồi chạm loa gặp file hỏng, thì "Thử lại" không được làm câu tự phát lần nữa (KB-2: tự phát một lần; rà soát PR #28).
 
 **Không bao gồm:**
 
