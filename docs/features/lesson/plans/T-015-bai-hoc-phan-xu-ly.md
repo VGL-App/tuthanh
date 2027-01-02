@@ -3,7 +3,7 @@ ticket: T-015
 title: Bài học, phần xử lý
 status: draft
 version: 1
-risk_score:
+risk_score: 8
 risk_level: high
 token_estimate: 15M
 blocking_points: [analytics, core]
@@ -92,7 +92,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write: mỗi khối co
 | --- | --- | --- |
 | `lesson_started` | Vào câu đầu, mỗi lượt học một lần, gồm cả "Học lại". "Tải lại bài" không ghi lại | `lesson_id` |
 | `lesson_completed` | Ở màn kết quả và lượt gửi đầu đã có kết cục. Rời màn hay học lại sớm hơn thì ghi lúc đó, theo máy chủ nếu đã trả lời, chưa thì theo điểm app. Gửi lại không ghi thêm, không sửa | `lesson_id`, `passed`, `score` (số nguyên làm tròn xuống, không có khóa khi không có điểm), `speaking_skipped` (lát 1 luôn là 0) |
-| `lesson_exited` | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` |
+| `lesson_exited` | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` (lấy từ `progress.current`: đếm từ 1, không tính câu bị bỏ vì thiếu file) |
 
 - Chờ lượt gửi đầu vì chỉ máy chủ biết mọi câu có bị từ chối không. `onCleared` là lưới an toàn cho cách rời màn không qua `onExitClick()`.
 - Cả ba dùng `lessonId` của đích điều hướng, không dùng mã trong nội dung bài. Tín hiệu `recorded` và log của lượt gửi dùng mã trong nội dung bài, vì đó là mã máy chủ nhận.
@@ -2943,9 +2943,9 @@ class LessonViewModel @Inject constructor(
 ### 4.1. Chạy thử
 
 - **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `96439cc`.
-- **Nền:** `origin/main` lúc viết plan là `0f1227b`, chỉ thêm tài liệu so với `96439cc` (`git diff --stat 96439cc origin/main` chỉ có file trong `docs/`), nên không chạy lại trên `0f1227b`.
+- **Nền:** `origin/main` lúc viết plan là `0f1227b`, chỉ thêm tài liệu so với `96439cc` (`git diff --stat 96439cc origin/main` chỉ có file trong `docs/`), nên không chạy lại trên `0f1227b`. Hai lần merge tài liệu sau đó (tới `223fd9c`) cũng không đổi code. T-014 merge trước task này; hai plan không sửa chung file nào và hai nhánh thử merge không xung đột, nhưng chưa chạy test trên bản gộp: bước 1 của mục 4 và `check.sh` của task kiểm việc đó.
 - **Khác với bản thử trước:** bản đầu chạy trên bản thử của T-021, chưa phải bản đã merge. Bản merge thêm `LessonSounds.silence()` (nội bộ `:core:exercise`) cho lần chạm loa đang phát; `stop()` giữ nguyên chữ ký và nghĩa. Code và test của T-015 không phải đổi dòng nào.
-- **Phải chạy lại** cả mục 4 khi bắt đầu task.
+- **Phải chạy lại** các bước của mục 4 khi làm task; đột biến thì chỉ các dòng ghi "chạy lại".
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
@@ -3013,7 +3013,8 @@ T-017, màn bài học và điều hướng:
 - Mở bài tiếp theo phải `popUpTo` bài cũ với `inclusive = true`, không chỉ `launchSingleTop`: cùng một đích với tham số khác vẫn có thể giữ ViewModel của bài cũ, hay để bài cũ lại trong ngăn xếp. Có test.
 - Route đọc `closed` để rời màn. Nút thoát, nút back và "Về lộ trình" đều gọi `onExitClick()`.
 - `files` trong `Learning` truyền cho cả `QuestionFrame` và `rememberQuestionAudio`; `exerciseTypes` lấy từ ViewModel.
-- ViewModel gọi `stop()` khi thoát, nhưng chạm loa sau đó vẫn phát. T-017 chặn chạm trong lúc màn trượt đi, như plan T-021 đã dặn.
+- Thoát bài thì ViewModel dừng tiếng và hủy scope của lượt, nên chạm loa trong lúc màn trượt đi không phát thêm (`LessonSilenceTest.exitWithoutAsking_stopsTheSound_andNoneStartsLater`). Lời dặn chặn chạm của plan T-021 đã xong ở đây; T-017 chỉ giữ hành vi này.
+- Ticket nối backend: `loadLesson` phải đưa mọi lỗi về `ApiResult`, vì ViewModel không bắt ngoại lệ ở đó; `submit` phải có hạn chờ, vì `LessonResultSender` không tự đặt, thiếu thì màn đứng ở "Đang gửi".
 - `NoScore` với `BROKEN_CONTENT` vẽ như màn lỗi tải.
 - `LoadFailed` có thể đứng trong khoảnh khắc trước `Loading` khi có mạng lại. Không đặt hiệu ứng hay lời đọc riêng lúc vào màn lỗi.
 
