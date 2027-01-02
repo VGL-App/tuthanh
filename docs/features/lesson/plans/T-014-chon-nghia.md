@@ -1,16 +1,16 @@
 ---
 ticket: T-014
 title: Module core:exercise, câu chọn nghĩa
-status: draft
+status: approved
 version: 1
 risk_score: 9
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -99,7 +99,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 | `SyllableFlow` (nội bộ, `ToneWord.kt`) | Ngắt dòng giữa hai từ. Trước đây ngắt giữa hai âm tiết bất kỳ, nên 东西 có thể bị tách làm hai dòng. Từ rộng hơn cả dòng vẫn ngắt trong từ | `ToneWord`, `SentenceLine` |
 | `ToneWord`, `ToneWordHeadline` | Tham số `wordLengths`, mặc định một từ. Nơi gọi cũ không phải sửa | `ToneWordCatalog`, `SentenceCatalog`, `ChooseMeaning` |
 | `SentenceLine` | Tự tính `wordLengths` từ các mảnh. Hành vi đổi cho mọi nơi gọi: ngắt giữa từ, dấu câu đi cùng từ trước nó | `SentenceCatalog`, `ChooseMeaning` |
-| `AnswerOption` | Nhãn kết quả xuống dưới chữ khi để cạnh nhau làm một từ bị ngắt ở giữa. Đã thấy với "đường nghiêng" và với `出租车` cạnh "Your answer", chữ 200%, khung 360. Ở cỡ chữ thường, từ 3 tới 6 chữ Hán vẫn có nhãn ở bên phải; từ 7 chữ Hán liền trong `HanziText` thì nhãn xuống dưới | `QuestionParts` (mọi dạng có lựa chọn), `AnswerCatalog` |
+| `AnswerOption` | Nhãn kết quả xuống dưới chữ khi để cạnh nhau làm một từ bị ngắt ở giữa. Đã thấy với "đường nghiêng" và với `出租车` cạnh "Your answer", chữ 200%, khung 360. Ở cỡ chữ thường (đo với lựa chọn rộng 328 dp, nhãn "Your answer", cỡ chữ Hán thường), từ 3 tới 6 chữ Hán vẫn có nhãn ở bên phải; từ 7 chữ Hán liền trong `HanziText` thì nhãn xuống dưới | `QuestionParts` (mọi dạng có lựa chọn), `AnswerCatalog` |
 | `HanziText`, và mỗi từ trong `SyllableFlow` | Khi nơi chứa hỏi bề rộng nhỏ nhất thì trả lời bằng bề rộng của cả từ (`Modifier.keptWhole`). Chữ Hán ngắt được giữa hai chữ bất kỳ, nên trước đây câu trả lời là một chữ, và `AnswerOption` tưởng còn đủ chỗ. Cách đo và cách vẽ không đổi; chữ dài hơn cả lựa chọn vẫn xuống dòng | `AnswerOption` là nơi duy nhất hỏi bề rộng nhỏ nhất của chữ Hán |
 | `AudioButton` | Tham số `large`, mặc định `false`: 140 x 140, bo `Radius.lg`, hình `Sizes.iconXl` (`LessonScreen_tone-contrast_light.md`) | `QuestionAudio`, `TopBarCatalog` |
 
@@ -1816,13 +1816,14 @@ Một test mới khác mà xanh trên khung, hay một trong 45 test kia xanh, t
 | KB-13, KB-4, lời giải thích của lựa chọn đã chọn; đáp án khi sai lần cuối | Compose UI test | `ChooseMeaningTest.wrongAnswer_saysWhyOfTheChosenOption`, `text_canOnlyBeHeardOnceItIsOver` |
 | KB-3, trả lời đúng: ô đã chọn được đánh dấu, bảng có Hán Việt và lời giải thích | Screenshot test vẽ bằng dạng thật của task này; Compose UI test có sẵn của khung, từ T-012, không đổi | `LessonScreen_correct_light`, `LessonScreen_correct_dark`, `LessonScreen_correct-two-words_light`. Có sẵn: `FeedbackPanelTest.correct_explains`, `sameMeaning_onlyShowsTheReading`, `twoWordsWithAReading_eachSaysWhoseItIs`, `withoutReadingAndExplanation_onlySaysRight`, `LessonRunTest.rightAnswer_hasNoSecondTry` |
 | KB-4, sai lần đầu không có lời giải thích | Compose UI test và screenshot test | `ChooseMeaningTest.wrongAnswer_saysWhyOfTheChosenOption`, `LessonScreen_wrong-first-no-reason_light` |
+| KB-4, KB-43, tiêu chí của khung | Test có sẵn từ T-011, T-012, T-021, không đổi | `LessonRunTest.retry_movesEveryOption_forEverySeed`, `FeedbackPanelTest.wrongFinal_withoutAnExplanation_saysWhyTheChoiceIsWrong`, `PanelSpeechTest.panel_isReadByItself` |
 | KB-1, loa lỗi có dòng chữ | Compose UI test | `ChooseMeaningTest.missingSound_isSaidInWords`, `listen_missingSound_isSaidInTheMiddle` |
 | Vị trí các phần như thiết kế | Compose UI test; số lấy từ `LessonScreen_choose-meaning_light.md` và `LessonScreen_correct_light.md`, trừ chỗ lệch ở mục 3.1 | `ChooseMeaningTest.parts_standWhereTheDesignHasThem`, `hanzi_onALowWindow_isSmallerWhileThePanelIsOpen` |
 | Đề dài vẫn thấy lựa chọn, không tách từ | Compose UI test | `ChooseMeaningTest.twoWords_leaveTheOptionsInSight`, `sentence_leavesTheOptionsInSight`, `sentence_breaksBetweenWords`, `twoWords_breakBetweenWords` |
 | Ngắt dòng ở `:core:designsystem` | Compose UI test | `SentenceLineTest.aLine_breaksBetweenWords_notInsideOne`, `SentenceLineTest.marks_stayWithTheirWord`, `SentenceLineTest.charactersWithoutAWord_breakAnywhere`, `SentenceLineTest.aWordWiderThanTheLine_breaksBetweenSyllables`, `ToneWordTest.severalWords_breakBetweenWords` |
 | Lựa chọn: nhãn kết quả không làm vỡ từ, tiếng Việt hay chữ Hán; chữ dài vẫn xuống dòng | Compose UI test | `AnswerOptionTest.fontScale2_markThatWouldBreakAWord_goesUnder`, `AnswerOptionTest.fontScale2_markThatWouldSplitAChineseWord_goesUnder`, `AnswerOptionTest.fontScale2_chineseWiderThanTheOption_wraps`, `AnswerOptionTest.contentThatComposesWhileItIsMeasured_isNotAllowed` |
 | KB-43, chữ Hán đọc bằng giọng tiếng Trung | Compose UI test | `ChooseMeaningTest.text_optionsAreReadAsChinese` |
-| KB-43, 360 x 640 và xoay ngang, chữ 200% cùng cỡ chữ Hán lớn nhất (`MAX_HANZI_SCALE`): cuộn tới được mọi phần, không chữ nào bị cắt, không từ nào bị tách, kể cả từ chữ Hán trong lựa chọn | Compose UI test | `ChooseMeaningSmallScreenTest`: `hanzi`, `hanzi_wrongFinal`, `twoWords`, `sentence`, `listen`, `listen_turned`, `text`, `text_wrongFinal`, `english_wrongFinal`, `english_text_wrongFinal`, `english_text_wordOfThreeCharacters`, `english_text_wordOfThreeCharacters_largestHanzi`. Riêng `english_text_wordOfThreeCharacters` chạy ở cỡ chữ Hán thường |
+| KB-43, 360 x 640 và xoay ngang, chữ 200% cùng cỡ chữ Hán lớn nhất (`MAX_HANZI_SCALE`): cuộn tới được mọi phần, không chữ nào bị cắt, không từ nào bị tách, kể cả từ chữ Hán trong lựa chọn | Compose UI test | `ChooseMeaningSmallScreenTest`: `hanzi`, `hanzi_wrongFinal`, `twoWords`, `sentence`, `listen`, `listen_turned`, `text`, `text_wrongFinal`, `english_wrongFinal`, `english_text_wrongFinal`, `english_text_wordOfThreeCharacters`, `english_text_wordOfThreeCharacters_largestHanzi`. Riêng `english_text_wordOfThreeCharacters` chạy ở cỡ chữ Hán thường; hai test của từ ba chữ đều tắt pinyin |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, trạng thái nhiều nội dung nhất | `LessonScreen_choose-meaning_small.png`, `LessonScreen_choose-meaning-listen_small.png`, `LessonScreen_choose-meaning-text-wrong-final_small-large-text.png` |
 | Đúng thiết kế | Screenshot test cùng tên từng ảnh thiết kế | `LessonScreen_choose-meaning_light`, `LessonScreen_correct_light`, `LessonScreen_correct_dark`, `LessonScreen_wrong-first_light`, `LessonScreen_wrong-final_light`, `LessonScreen_wrong-final_dark`. Lệnh so ở dưới bảng |
 | Ảnh đúng ý | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 13 ảnh của mục 3.2, và sáu ảnh ghép của lệnh so ảnh |
@@ -4877,8 +4878,8 @@ Cả sáu ảnh còn khác ở giờ, pin và vạch điều hướng của hệ
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập hai lượt cho plan và một lượt cho cả danh sách, ghi ở `docs/runs/RUN-20270102-05.md`, mục 1. Các câu ở mục 8: theo đề xuất.
 
 ## 10. Nhật ký thực hiện

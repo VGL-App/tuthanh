@@ -266,7 +266,7 @@ Ba kiểu đề phân biệt bằng trường `promptMode` ([hợp đồng dữ 
 - [ ] Khi đề là chữ Hán (`hanzi`) thì có loa và các lựa chọn là nghĩa tiếng Việt.
 - [ ] Khi đề là nghe (`listen`) thì tiếng tự phát một lần lúc vào câu, chỉ thấy loa, các lựa chọn là nghĩa tiếng Việt; chữ Hán hiện khi câu đã xong.
 - [ ] Khi đề là tiếng Việt (`text`) thì các lựa chọn là chữ Hán kèm pinyin; pinyin ẩn hay hiện theo nút "Pinyin" (KB-2).
-- [ ] Khi đề gồm từ hai từ trở lên thì tiêu đề gọi là "câu" ("Câu này nghĩa là gì?", "Câu bạn nghe có nghĩa là gì?"), không gọi là "từ".
+- [ ] Khi đề chữ Hán hay đề chỉ nghe gồm từ hai từ trở lên thì tiêu đề gọi là "câu" ("Câu này nghĩa là gì?", "Câu bạn nghe có nghĩa là gì?"), không gọi là "từ".
 - [ ] Khi chọn 东西 là "đông và tây" thì lời giải thích nói đây là nghĩa của từng chữ, ghép lại là từ khác.
 
 ### KB-14. Chọn hình
