@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: [KB-3, KB-4, KB-13, KB-43]
 owner: Nhật
-status: backlog
+status: planned
 risk: high
 size: M
 depends_on: [T-012, T-021]
 sprint:
-plan:
+plan: features/lesson/plans/T-014-chon-nghia.md
 auto_run:
 created: 2027-01-02
 ---
