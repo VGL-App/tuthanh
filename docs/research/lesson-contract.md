@@ -487,7 +487,7 @@ Mẫu gửi và mẫu trả lời dưới đây là một cặp của cùng mộ
 | Bài kiểm tra đầu vào, thi vượt | Cùng định dạng bài học, trả thêm chỗ bắt đầu |
 | Gửi kết quả | Mục 5 |
 | Chấm phát âm | Mục 4; backend đếm lượt mỗi ngày và giữ trần tổng chi |
-| Lấy phiên ôn tập | Cùng định dạng bài học, có thêm `flashcard`, kèm lý do ôn; lịch tính riêng theo từ và kỹ năng (nghĩa, đọc, viết) |
+| Lấy phiên ôn tập | Thẻ theo từ và kỹ năng (nghĩa, cách đọc, viết); mẫu dữ liệu ở mục 8.4 |
 | Lưu từ, bỏ lưu, lấy từ đã lưu | Nút Lưu ở bảng nghĩa nhỏ trong bài |
 | Báo lỗi một câu | Mã bài, phiên bản, mã câu, loại lỗi |
 | Đăng nhập Google, chuyển tiến độ khách | Bản 1 chỉ có khách hoặc Google. Khách có mã riêng từ lần mở đầu |
@@ -618,3 +618,18 @@ Mẫu lộ trình. `courseId`, `unitId`, `lessonId`, `title`, `hskLevel` là tê
 | Lấy lại đề theo `attemptSetId` | Để thi tiếp khi hệ thống đóng app: trả đúng bộ câu cũ, không đổi bộ. App cho thi tiếp trong 30 phút từ câu trả lời cuối; máy chủ không biết giờ đó nên giữ bộ câu ít nhất 24 giờ từ lúc lấy đề. Không còn bộ đó thì trả mã lỗi riêng, app coi lần thi như đã mất |
 | Gửi kết quả bài thi, cả lần vượt lẫn lần chưa vượt | Dạng ở mục 5, thay `lessonId`, `lessonVersion` bằng `unitId`, `attemptSetId`. Chỉ gồm câu đã trả lời: bài thi dừng khi sai quá `maxWrong`, nên lần chưa vượt có ít câu hơn `questionCount`. Trạng thái từng `attemptId` và cách gửi lại như mục 5 |
 | Máy chủ xử lý lần chưa vượt | Đưa câu có `outcome` là `wrong` vào ôn tập và sổ lỗi sai như câu sai trong bài. Không đổi `state`, `bestScore` của bài hay `state` của chặng. Kết quả tới muộn, sau khi chặng đã vượt, thì vẫn ghi câu sai và không làm mất trạng thái đã vượt |
+
+### 8.4. Mở đầu, ôn tập, sổ lỗi sai, từ đã lưu
+
+Mẫu dữ liệu của hai phần này nằm trong spec, là bản gốc; không chép lại ở đây để khỏi lệch:
+
+- Mở đầu và bài kiểm tra đầu vào, năm lời gọi: [spec `onboarding`](../features/onboarding/spec.md), mục 6.
+- Ôn tập, sổ lỗi sai, từ đã lưu, tám lời gọi: [spec `review`](../features/review/spec.md), mục 6.
+
+Hai phần đó kéo theo các thay đổi ở hợp đồng bài học và lộ trình, làm cùng ticket đầu tiên cần tới:
+
+- Lời gọi lấy lộ trình và gửi kết quả bài gửi thêm `skills`: các kỹ năng ôn mà bản app này hỏi được. Máy chủ chỉ đếm từ đến hạn theo các kỹ năng đó, để lộ trình và tab Ôn tập cùng một số.
+- Nội dung bài trả thêm `savedWordIds`, để bảng nghĩa biết từ nào đã lưu từ trước.
+- Kết quả bài trả thêm `passScore`, ngưỡng mà máy chủ đã dùng để xét đạt.
+- Câu nói đã bỏ qua mà gửi bổ sung sau thì cũng rời sổ lỗi sai.
+- Câu trả lời đăng nhập Google thêm `onboardingCompleted`.
