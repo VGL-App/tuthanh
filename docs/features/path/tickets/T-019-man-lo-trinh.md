@@ -5,12 +5,12 @@ feature: path
 spec: features/path/spec.md
 scenarios: [KB-1, KB-3, KB-7, KB-12]
 owner: Nhật
-status: backlog
+status: planned
 risk: medium
 size: M
 depends_on: [T-010, T-018]
 sprint:
-plan:
+plan: features/path/plans/T-019-man-lo-trinh.md
 auto_run:
 created: 2027-01-02
 ---
