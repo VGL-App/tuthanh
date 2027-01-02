@@ -222,6 +222,19 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+// LocalAssetSourcesSourceTest reads the sources of every module, also src/production, which the staging tests do not
+// compile. Without them as inputs, a cached result hides a change there. Same folders as the scan of the test.
+tasks.withType<Test>().configureEach {
+    val scanned = listOf("app", "core", "feature").map { group ->
+        rootProject.fileTree(group) {
+            val sources = if (group == "app") "src" else "*/src"
+            include("$sources/**")
+            exclude("$sources/test*/**", "$sources/androidTest/**")
+        }
+    }
+    inputs.files(scanned).withPropertyName("scannedSources").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // Screenshot tests of the app shell, such as the network dialog over a screen (ADR-0020).
 roborazzi {
     outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
