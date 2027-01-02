@@ -614,11 +614,11 @@ Không có. Bản 1 không có quảng cáo (ADR-1006).
 
   Ẩn pinyin (`showPinyin = false`) thì đường thanh cũng ẩn và bề rộng của từ chỉ tính theo chữ Hán, nên từ có thể vừa ở cỡ lớn hơn; khoảng cách và bề rộng tối thiểu khi đó ở components.md, mục ToneWord.
 
-  Chữ hệ thống 200% theo đúng thứ tự này. Compose phóng chữ không tuyến tính trên mọi bản Android. Ví dụ từ có nút loa, pinyin dài nhất; hàng còn 315 cho từ ở khung 411, 264 ở khung 360:
+  Chữ hệ thống 200% theo đúng thứ tự này. Compose phóng chữ không tuyến tính trên mọi bản Android. Ví dụ từ có nút loa; hàng còn 315 cho từ ở khung 411, 264 ở khung 360:
 
   | Từ | Khung 411 x 891 | Khung 360 x 640 |
   | --- | --- | --- |
-  | Hai chữ | Cách 1: `hanziDisplay` rộng 294, nút loa cùng hàng | Cách 2: `hanziDisplayCompact` rộng khoảng 254 (ước tính, chưa đo), nút loa cùng hàng |
+  | Hai chữ, pinyin dài nhất (`zhuāng` hai lần) | Cách 1: `hanziDisplay` rộng 294, nút loa cùng hàng | Cách 2: `hanziDisplayCompact` rộng khoảng 254 (ước tính, chưa đo), nút loa cùng hàng |
   | Ba chữ (`zhuāng`, `dōng`, `xi`) | Chưa đo | Cách 4: `hanziLarge` rộng 291, nút loa xuống dòng dưới |
 
   Code luôn đo bề rộng thật, không chọn theo phiên bản Android hay theo bảng này. Test đặt cỡ chữ bằng `Density(density, fontScale = 2f)`: cách này cũng phóng không tuyến tính, đúng cỡ người dùng thấy.

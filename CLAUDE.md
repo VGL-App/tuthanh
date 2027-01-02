@@ -32,6 +32,8 @@
 | `:feature:lesson` | Bài học, dùng `:core:exercise` và `:core:audio` |
 | `build-logic` | Convention plugin dùng chung cho mọi module |
 
+Cột Vai trò ghi việc của module, không ghi phần nào đã làm xong: module mới tạo có thể chưa có code hay chưa nối vào `AppNavHost`. Tiến độ xem ở trạng thái ticket.
+
 Quy tắc phụ thuộc (ADR-0001, kiểm tra tự động bằng `checkModuleDependencies` cho mọi module): feature chỉ phụ thuộc core, không bao giờ phụ thuộc feature khác; core chỉ phụ thuộc core; không module nào phụ thuộc `:app`. Cần dùng chung giữa các feature thì đề xuất đưa vào một module core.
 
 ## Lệnh
