@@ -18,12 +18,12 @@ lane:
 
 ## 1. Tóm tắt
 
-Thêm dạng bài `TrueFalse` vào `:core:exercise`: đoạn hội thoại nghe được ở hai tốc độ, câu cần xét, hai lựa chọn "Đúng" và "Sai" cạnh nhau. Kèm ba thành phần `DialogueTurn`, `AudioRow`, `Waveform`, và một sửa đổi nhỏ ở `AnswerOption` để hai lựa chọn cạnh nhau cao bằng nhau. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 60 test mới, trong đó có 9 ảnh chuẩn mới.
+Thêm dạng bài `TrueFalse` vào `:core:exercise`: đoạn hội thoại nghe được ở hai tốc độ, câu cần xét, hai lựa chọn "Đúng" và "Sai" cạnh nhau. Kèm ba thành phần `DialogueTurn`, `AudioRow`, `Waveform`, và sửa đổi nhỏ ở `AnswerOption` và khung câu hỏi: hai lựa chọn cạnh nhau cao bằng nhau, và trả lời đúng thì không chỗ nào dùng chữ "Đúng" để nói kết quả, vì "Đúng" là tên một lựa chọn. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 67 test mới, trong đó có 11 ảnh chuẩn mới.
 
 **Nền: nhánh chính ở `b478376`,** là commit merge của T-014 (PR #32). Plan được thử trên chính commit đó:
 
 - Plan dùng `centeredPart`, `ListenPrompt`, tham số `types` và `pinyinShown` của các file test, và cách ngắt dòng giữa hai từ của `SentenceLine`. Cả bốn đều do T-014 thêm.
-- Plan sửa tiếp bốn file mà T-014 sửa: `AnswerOption.kt`, `AnswerOptionTest.kt`, `QuestionAudio.kt`, `FrameFixture.kt`. Khối code của bốn file này đã gồm phần của T-014.
+- Plan sửa tiếp năm file mà T-014 sửa: `AnswerOption.kt`, `AnswerOptionTest.kt`, `ExerciseType.kt`, `QuestionAudio.kt`, `FrameFixture.kt`. Khối code của năm file này đã gồm phần của T-014.
 
 ## 2. Hiểu yêu cầu
 
@@ -56,6 +56,8 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 | File "Sửa" | Mã nội dung ở `b478376` | T-014 |
 | --- | --- | --- |
 | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/AnswerOption.kt` | `b75ed6a15d` | T-014 đã sửa |
+| `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/ExerciseType.kt` | `d15496a072` | T-014 đã sửa |
+| `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/FeedbackPanel.kt` | `e62d241041` | T-014 không chạm |
 | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionAudio.kt` | `eb34ad344a` | T-014 đã sửa |
 | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt` | `8d3ee441cb` | T-014 không chạm |
 | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/FrameFixture.kt` | `0ec90fb462` | T-014 đã sửa |
@@ -68,7 +70,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 - Câu cần xét tiếng Việt vẽ bằng `titleLarge` qua `withChinese`, để chữ Hán trong câu được đọc bằng giọng tiếng Trung. Câu tiếng Trung vẽ bằng `SentenceLine` cỡ Medium, pinyin theo công tắc.
 - Mảnh câu dựng thẳng từ `tokens` của dữ liệu. Từ có trong `words` và viết giống `token.text` thì có pinyin; không thì vẫn hiện chữ, không có pinyin, không đoán.
 
-**Tiêu đề theo nội dung.** Chữ lấy nguyên từ `design/README.md`, mục 2.1. File `strings_true_false.xml`, sáu khóa:
+**Tiêu đề theo nội dung.** Chữ lấy nguyên từ `design/README.md`, mục 2.1. File `strings_true_false.xml`, bảy khóa: bốn tiêu đề, hai lựa chọn, và tiêu đề bảng phản hồi:
 
 | Khóa | en | vi | Khi nào |
 | --- | --- | --- | --- |
@@ -78,6 +80,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 | `exercise_true_false_statement_title` | Is this statement true or false? | Câu này đúng hay sai? | Không có `context` |
 | `exercise_answer_true` | True | Đúng | Lựa chọn và đáp án |
 | `exercise_answer_false` | False | Sai | Lựa chọn và đáp án |
+| `exercise_true_false_correct` | Correct | Chính xác | Tiêu đề bảng phản hồi khi trả lời đúng |
 
 **Người nói (`DialogueTurn.kt`).** Hai điều đã chọn, vì thiết kế và hợp đồng dữ liệu không nói:
 
@@ -95,12 +98,17 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 
 **Hai lựa chọn.** Cạnh nhau, mỗi bên một nửa, cao bằng nhau. Một lựa chọn cần rộng hơn nửa màn (chữ rất lớn, hay nhãn kết quả) thì cả hai xếp dọc, hết bề rộng. Thứ tự lấy từ `question.optionIds`.
 
+- **Trả lời đúng (C1).** Các dạng khác ghi "Đúng" ở lựa chọn và ở tiêu đề bảng phản hồi. Ở dạng này "Đúng" là tên một lựa chọn: chọn đúng đáp án "Sai" thì màn hình đọc thành "Sai, Đúng". Vì vậy, chỉ ở dạng này, lựa chọn đúng dùng nhãn "Đáp án" (khóa có sẵn `exercise_answer_correct`) kèm dấu tích, và tiêu đề bảng là "Chính xác" (`exercise_true_false_correct`; `design/README.md`, mục 2.1 và bảng chỗ thiết kế khác spec). Khóa chung `exercise_feedback_correct` giữ nguyên.
+- **Nhãn kết quả nằm dưới chữ (S1).** Ở 360 chữ thường, hay 411 chữ 115%, nhãn không đứng vừa cạnh chữ nên xuống dưới. Chữ của dạng này căn giữa nên nhãn cũng căn giữa. Hai lựa chọn vẫn cao bằng nhau; lựa chọn có nhãn vừa cạnh chữ thì chữ và nhãn đứng giữa theo chiều dọc.
+
 **Sửa code có sẵn.**
 
 | Thành phần | Đổi gì | Nơi đang dùng |
 | --- | --- | --- |
-| `AnswerOption` (`:core:designsystem`) | Trả lời đúng khi nơi chứa hỏi trước chiều cao và bề rộng (bốn hàm đo trước, intrinsic). Trước đây Compose tự suy ra và sai: báo 72 cho lựa chọn cao 56, vì không biết nhãn kết quả đứng được bên cạnh. Cách đo thật và hình vẽ không đổi | `QuestionParts` (mọi dạng có lựa chọn), `AnswerCatalog`. Trước T-022 không nơi nào hỏi trước |
-| `QuestionParts.kt` | Tách phần vẽ một lựa chọn thành `QuestionOption`; `AnswerOptions` gọi lại nó | `ChooseMeaning`, dạng giả của test khung |
+| `AnswerOption` (`:core:designsystem`) | Trả lời đúng khi nơi chứa hỏi trước chiều cao và bề rộng (bốn hàm đo trước, intrinsic). Trước đây Compose tự suy ra và sai: báo 72 cho lựa chọn cao 56, vì không biết nhãn kết quả đứng được bên cạnh. Cách đo thật không đổi. Thêm hai tham số: `correctLabel` là chữ của nhãn ở trạng thái `Correct`, mặc định `exercise_feedback_correct`; `markAlignmentUnder` là chỗ đứng theo chiều ngang của nhãn khi nó nằm dưới chữ, mặc định `Alignment.Start`. Không truyền thì hình như cũ | `QuestionParts` (mọi dạng có lựa chọn), `AnswerCatalog`. Trước T-022 không nơi nào hỏi trước |
+| `QuestionParts.kt` | Tách phần vẽ một lựa chọn thành `QuestionOption`, có hai tham số trên với cùng mặc định; `AnswerOptions` gọi lại nó, không truyền hai tham số đó | `ChooseMeaning`, dạng giả của test khung |
+| `ExerciseType.kt` | Thêm `correctTitle`, tiêu đề bảng khi trả lời đúng, mặc định `exercise_feedback_correct`. Chỉ `TrueFalse` đặt khác | Mọi dạng bài |
+| `FeedbackPanel.kt` | Lấy tiêu đề khi trả lời đúng từ `type.correctTitle` | `QuestionFrame` |
 | `QuestionAudio.kt` | Thêm `SoundIconButton`; phần chọn hình theo trạng thái thành hàm `iconFor`, `SoundTextButton` gọi lại nó | `ListenPrompt`, `AudioRow` |
 
 Giới hạn của T-014 còn nguyên: nội dung của `AnswerOption` không được chứa `SubcomposeLayout`.
@@ -203,6 +211,10 @@ fun AnswerOption(
  * The option asks how narrow its content can get before it measures it, and Compose stops the app when such a layout is
  * asked. [HanziText], [ToneWord] and [SentenceLine] are fine, and keep a Chinese word whole beside the mark; a plain
  * `Text` with Chinese does not.
+ *
+ * [correctLabel] is the word beside the tick in [AnswerState.Correct], for a question where "Đúng" is the name of an
+ * answer. [markAlignmentUnder] is where the mark stands when it has no room beside [content] and goes under it: pass
+ * the alignment of the content.
  */
 @Composable
 fun AnswerOption(
@@ -210,6 +222,8 @@ fun AnswerOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = state.canBeChosen,
+    @StringRes correctLabel: Int = R.string.exercise_feedback_correct,
+    markAlignmentUnder: Alignment.Horizontal = Alignment.Start,
     content: @Composable () -> Unit,
 ) {
     val look = state.look()
@@ -231,19 +245,21 @@ fun AnswerOption(
                 // Compose draws the border inside the option; the design adds it to the padding.
                 .padding(horizontal = Spacing.md + look.borderWidth, vertical = Spacing.sm + look.borderWidth),
             content = { ProvideTextStyle(MaterialTheme.typography.titleSmall, content) },
-            mark = { state.mark?.let { ResultMark(it) } },
+            mark = { state.mark(correctLabel)?.let { ResultMark(it) } },
+            markAlignment = markAlignmentUnder,
         )
     }
 }
 
 /**
  * [mark] at the right of [content]. With large text a mark can leave so little room that a word of the content would
- * break in the middle; then it goes under the content, which gets the whole width.
+ * break in the middle; then it goes under the content, which gets the whole width, and stands at [markAlignment].
  */
 @Composable
 private fun BesideOrAbove(
     content: @Composable () -> Unit,
     mark: @Composable () -> Unit,
+    markAlignment: Alignment.Horizontal,
     modifier: Modifier = Modifier,
 ) {
     Layout(
@@ -252,7 +268,7 @@ private fun BesideOrAbove(
             Box { mark() }
         },
         modifier = modifier,
-        measurePolicy = BesideOrAbovePolicy,
+        measurePolicy = BesideOrAbovePolicy(markAlignment),
     )
 }
 
@@ -260,7 +276,7 @@ private fun BesideOrAbove(
  * Says how high and how narrow it can be without being measured, so a parent can give two options beside each other the
  * same height. What Compose works out by itself is too high: it does not know that the mark can stand beside.
  */
-private object BesideOrAbovePolicy : MeasurePolicy {
+private data class BesideOrAbovePolicy(private val markAlignment: Alignment.Horizontal) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val (contentPart, markPart) = measurables
         val side = markPart.measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -276,7 +292,9 @@ private object BesideOrAbovePolicy : MeasurePolicy {
                 side.placeRelative(sideLeft, Alignment.CenterVertically.align(side.height, height))
             } else {
                 main.placeRelative(0, 0)
-                side.placeRelative(0, topOfMarkUnder(main.height))
+                // Already turned around for a language written from right to left.
+                val sideLeft = markAlignment.align(side.width, constraints.maxWidth, layoutDirection)
+                side.place(sideLeft, topOfMarkUnder(main.height))
             }
         }
     }
@@ -341,13 +359,12 @@ private val AnswerState.canBeChosen: Boolean
 private val AnswerState.isChosen: Boolean
     get() = this == AnswerState.Selected || this == AnswerState.Correct || this == AnswerState.Wrong
 
-private val AnswerState.mark: Mark?
-    get() = when (this) {
-        AnswerState.Correct -> Mark(R.string.exercise_feedback_correct, right = true)
-        AnswerState.Solution -> Mark(R.string.exercise_answer_correct, right = true)
-        AnswerState.Wrong -> Mark(R.string.exercise_answer_yours, right = false)
-        AnswerState.Default, AnswerState.Selected, AnswerState.Faded -> null
-    }
+private fun AnswerState.mark(@StringRes correctLabel: Int): Mark? = when (this) {
+    AnswerState.Correct -> Mark(correctLabel, right = true)
+    AnswerState.Solution -> Mark(R.string.exercise_answer_correct, right = true)
+    AnswerState.Wrong -> Mark(R.string.exercise_answer_yours, right = false)
+    AnswerState.Default, AnswerState.Selected, AnswerState.Faded -> null
+}
 
 @Composable
 private fun AnswerState.look(): AnswerLook {
@@ -563,6 +580,132 @@ private fun Face() {
 }
 ```
 
+`core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/ExerciseType.kt`:
+
+```kotlin
+package com.vglstudio.tuthanh.core.exercise.question
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import com.vglstudio.tuthanh.core.api.Exercise
+import com.vglstudio.tuthanh.core.designsystem.R as DesignR
+
+/**
+ * How one type of question looks. Each type is one file of its own, added to the app with `@Binds @IntoSet`, so a new
+ * type never touches the file of another one. What is right, which files a question needs and whether it has a second
+ * try are rules, not looks: they are in `ExerciseRules.kt`.
+ */
+interface ExerciseType<E : Exercise> {
+    /** One of `ExerciseTypes`. Questions of this type are always an [E]. */
+    val type: String
+
+    /**
+     * The part of [Content], counted from 0, that stands in the middle of the height left over while the learner can
+     * still choose. The parts after it then stand at the bottom, near the thumb. Null keeps every part at the top, as
+     * all of them are while the panel is open.
+     */
+    val centeredPart: Int? get() = null
+
+    /** What the panel opens with after a right answer. Not "Đúng" for a type where that is the name of an answer. */
+    @get:StringRes
+    val correctTitle: Int get() = DesignR.string.exercise_feedback_correct
+
+    /**
+     * The question, without the bar above it and the main button below it. Its parts go under each other in a column
+     * that scrolls and sets the space between them.
+     */
+    @Composable
+    fun Content(question: Question<E>)
+
+    /**
+     * The right answer in words, for "Đáp án: ..." after the last wrong try. Chinese needs no mark here. Null for a
+     * type that has no single answer: then the panel only says that the answer is wrong.
+     */
+    @Composable
+    fun rightAnswer(exercise: E): String? = null
+
+    /** Why [answer] is wrong, without telling the right one. Null when the lesson does not say. */
+    fun whyWrong(exercise: E, answer: List<String>): String? = null
+}
+```
+
+`core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/FeedbackPanel.kt`:
+
+```kotlin
+package com.vglstudio.tuthanh.core.exercise.question
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.vglstudio.tuthanh.core.api.Exercise
+import com.vglstudio.tuthanh.core.api.SinoVietnamese
+import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.designsystem.R as DesignR
+import com.vglstudio.tuthanh.core.designsystem.component.BottomSheetPanel
+import com.vglstudio.tuthanh.core.designsystem.component.HanVietNote
+import com.vglstudio.tuthanh.core.exercise.R
+import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+
+/** Right or wrong, and why. After a first wrong try it keeps back everything that would tell the right answer. */
+@Composable
+internal fun FeedbackPanel(
+    question: Question<Exercise>,
+    feedback: AnswerFeedback,
+    type: ExerciseType<Exercise>,
+    action: @Composable () -> Unit,
+    windowInsets: WindowInsets,
+    modifier: Modifier = Modifier,
+) {
+    val exercise = question.exercise
+    val whyWrong = type.whyWrong(exercise, question.chosen)
+    val explanation = when (feedback) {
+        AnswerFeedback.CORRECT -> exercise.explanation
+        AnswerFeedback.WRONG_FIRST -> whyWrong
+        AnswerFeedback.WRONG_FINAL -> exercise.explanation?.takeIf { it.isNotBlank() } ?: whyWrong
+    }?.takeIf { it.isNotBlank() }
+    val readings = if (question.isOver) {
+        exercise.wordIds.distinct().mapNotNull { question.words[it]?.withReading() }
+    } else {
+        emptyList()
+    }
+    BottomSheetPanel(
+        title = withChinese(feedbackTitle(feedback, type.correctTitle, type.rightAnswer(exercise))),
+        correct = feedback == AnswerFeedback.CORRECT,
+        action = action,
+        modifier = modifier,
+        windowInsets = windowInsets,
+        body = if (explanation == null && readings.isEmpty()) {
+            null
+        } else {
+            {
+                readings.forEach { (word, reading) ->
+                    HanVietNote(
+                        reading = reading.reading,
+                        misleadingMeaning = word.meaning.takeUnless { reading.sameMeaning },
+                        note = reading.note?.let { withChinese(it, inlineSize = true) },
+                        word = word.hanzi.takeIf { readings.size > 1 },
+                    )
+                }
+                if (explanation != null) Text(withChinese(explanation, inlineSize = true))
+            }
+        },
+    )
+}
+
+@Composable
+private fun feedbackTitle(feedback: AnswerFeedback, @StringRes correctTitle: Int, rightAnswer: String?): String = when {
+    feedback == AnswerFeedback.CORRECT -> stringResource(correctTitle)
+    feedback == AnswerFeedback.WRONG_FIRST -> stringResource(R.string.exercise_feedback_wrong_first)
+    rightAnswer == null -> stringResource(DesignR.string.exercise_answer_wrong_description)
+    else -> stringResource(R.string.exercise_feedback_wrong_final, rightAnswer)
+}
+
+private fun Word.withReading(): Pair<Word, SinoVietnamese>? = sinoVietnamese?.let { this to it }
+```
+
 `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionAudio.kt`:
 
 ```kotlin
@@ -748,6 +891,7 @@ private fun Sound.iconFor(state: AudioButtonState): Int = when (state) {
 ```kotlin
 package com.vglstudio.tuthanh.core.exercise.question
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -756,10 +900,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.designsystem.R as DesignR
 import com.vglstudio.tuthanh.core.designsystem.component.AnswerOption
 import com.vglstudio.tuthanh.core.designsystem.component.Tone
 import com.vglstudio.tuthanh.core.designsystem.component.ToneSyllable
@@ -792,13 +938,24 @@ internal fun AnswerOptions(
     }
 }
 
-/** One of the options of [question], for a type that does not put them under each other as [AnswerOptions] does. */
+/**
+ * One of the options of [question], for a type that does not put them under each other as [AnswerOptions] does.
+ * [correctLabel] and [markAlignmentUnder] are those of [AnswerOption].
+ */
 @Composable
-internal fun QuestionOption(question: Question<*>, optionId: String, content: @Composable () -> Unit) {
+internal fun QuestionOption(
+    question: Question<*>,
+    optionId: String,
+    @StringRes correctLabel: Int = DesignR.string.exercise_feedback_correct,
+    markAlignmentUnder: Alignment.Horizontal = Alignment.Start,
+    content: @Composable () -> Unit,
+) {
     AnswerOption(
         state = question.stateOf(optionId),
         onClick = { question.onChoose(listOf(optionId)) },
         enabled = question.feedback == null,
+        correctLabel = correctLabel,
+        markAlignmentUnder = markAlignmentUnder,
         content = content,
     )
 }
@@ -821,6 +978,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
@@ -832,6 +990,7 @@ import com.vglstudio.tuthanh.core.api.SentenceToken
 import com.vglstudio.tuthanh.core.api.Statement
 import com.vglstudio.tuthanh.core.api.TrueFalseContext
 import com.vglstudio.tuthanh.core.api.TrueFalseExercise
+import com.vglstudio.tuthanh.core.designsystem.R as DesignR
 import com.vglstudio.tuthanh.core.designsystem.component.SentenceLine
 import com.vglstudio.tuthanh.core.designsystem.component.SentencePiece
 import com.vglstudio.tuthanh.core.designsystem.component.ToneWordSize
@@ -850,6 +1009,8 @@ internal class TrueFalse @Inject constructor() : ExerciseType<TrueFalseExercise>
 
     /** What the statement is about, or the statement itself when it is about nothing. */
     override val centeredPart = 1
+
+    override val correctTitle = R.string.exercise_true_false_correct
 
     @Composable
     override fun Content(question: Question<TrueFalseExercise>) {
@@ -943,7 +1104,14 @@ private fun BothAnswers(question: Question<*>) {
         content = {
             question.optionIds.forEach { optionId ->
                 key(optionId) {
-                    QuestionOption(question, optionId) {
+                    QuestionOption(
+                        question = question,
+                        optionId = optionId,
+                        // "Đúng" is the name of an answer here: "Sai Đúng" would say the opposite of what is right.
+                        correctLabel = DesignR.string.exercise_answer_correct,
+                        // The names are centered too.
+                        markAlignmentUnder = Alignment.CenterHorizontally,
+                    ) {
                         Text(
                             text = stringResource(nameOf(optionId.toBoolean())),
                             modifier = Modifier.fillMaxWidth(),
@@ -991,6 +1159,7 @@ private fun BothAnswers(question: Question<*>) {
     <string name="exercise_true_false_statement_title">Câu này đúng hay sai?</string>
     <string name="exercise_answer_true">Đúng</string>
     <string name="exercise_answer_false">Sai</string>
+    <string name="exercise_true_false_correct">Chính xác</string>
 </resources>
 ```
 
@@ -1005,6 +1174,7 @@ private fun BothAnswers(question: Question<*>) {
     <string name="exercise_true_false_statement_title">Is this statement true or false?</string>
     <string name="exercise_answer_true">True</string>
     <string name="exercise_answer_false">False</string>
+    <string name="exercise_true_false_correct">Correct</string>
 </resources>
 ```
 
@@ -1014,11 +1184,13 @@ private fun BothAnswers(question: Question<*>) {
 
 | Thao tác | Đường dẫn | Nội dung thay đổi |
 | --- | --- | --- |
-| Sửa | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/AnswerOption.kt` | Bốn hàm đo trước của `BesideOrAbove`; cách đo và hình không đổi |
+| Sửa | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/AnswerOption.kt` | Bốn hàm đo trước của `BesideOrAbove`; tham số `correctLabel`, `markAlignmentUnder`, mặc định giữ hình cũ |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/AudioRow.kt` | `AudioRow`, `Waveform` |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/DialogueTurn.kt` | Một lượt thoại: mặt, bong bóng, nghĩa |
+| Sửa | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/ExerciseType.kt` | `correctTitle`, mặc định "Đúng" |
+| Sửa | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/FeedbackPanel.kt` | Lấy tiêu đề khi đúng từ dạng bài |
 | Sửa | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionAudio.kt` | `SoundIconButton`, hàm `iconFor` dùng chung |
-| Sửa | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt` | Tách `QuestionOption` khỏi `AnswerOptions` |
+| Sửa | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt` | Tách `QuestionOption` khỏi `AnswerOptions`, có hai tham số trên |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/TrueFalse.kt` | Dạng bài, module Hilt, tiêu đề, bên của người nói, hai lựa chọn cạnh nhau |
 | Tạo | `core/exercise/src/main/res/values-vi/strings_true_false.xml` | Chữ tiếng Việt |
 | Tạo | `core/exercise/src/main/res/values/strings_true_false.xml` | Chữ tiếng Anh |
@@ -1031,11 +1203,13 @@ private fun BothAnswers(question: Question<*>) {
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/TrueFalseTest.kt` | Test ở mục 4 |
 | Sửa | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/AnswerOptionTest.kt` | Test ở mục 4 |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-chinese_light.png` | Ảnh chuẩn mới |
+| Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-correct_light.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-listen_light.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-missing_light.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-wrong-final_dark.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-wrong-final_light.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-wrong-final_small-large-text.png` | Ảnh chuẩn mới: 360 x 640, chữ 200% |
+| Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false-wrong-final_small.png` | Ảnh chuẩn mới: 360 x 640 |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false_dark.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false_light.png` | Ảnh chuẩn mới |
 | Tạo | `core/exercise/src/test/screenshots/LessonScreen_true-false_small.png` | Ảnh chuẩn mới: 360 x 640 |
@@ -1052,23 +1226,24 @@ private fun BothAnswers(question: Question<*>) {
 ### 3.4. Phương án dự phòng
 
 - **Điểm chưa chắc:** ảnh chuẩn vẽ trên macOS có thể lệch ảnh do CI Linux vẽ. Không ảnh nào có bóng mờ nên không dự kiến lệch, nhưng chưa kiểm trên Linux.
-- **Điều kiện chuyển:** `pr-check` đỏ ở một trong 9 ảnh của mục 3.2, mọi test khác xanh.
+- **Điều kiện chuyển:** `pr-check` đỏ ở một trong 11 ảnh của mục 3.2, mọi test khác xanh.
 - **Cách làm thay:** lấy `core/exercise/build/outputs/roborazzi/<Tên>_actual.png` trong artifact `build-and-test-reports` của lần chạy trên commit code (không phải commit test), chép về `core/exercise/src/test/screenshots/<Tên>.png`, bỏ hậu tố `_actual`. Chỉ làm khi đã mở ảnh `_compare.png` và thấy mép chữ hay nét lệch không quá 1 điểm ảnh. Lệch nhiều hơn thì là lỗi, sửa code.
 
 ### 3.5. Hành vi đã có bị đổi
 
-Từ `scripts/existing-tests.py`, chạy trên bản sao có sẵn T-014 và code của plan: 35 test (chạy trước khi thêm `slowButton_showsWhatATapDoes`), gồm cả test mới của plan. Các test có từ trước mà script xếp lên đầu đều giữ nguyên, không câu nào đổi:
+Từ `scripts/existing-tests.py`, chạy trên bản sao có sẵn T-014 và code của plan: 39 test, gồm cả test mới của plan. Các test có từ trước mà script xếp lên đầu đều giữ nguyên, không câu nào đổi:
 
-- `AnswerOptionTest.fontScale2_longAnswerWrapsBesideItsMark`, `AnswerOptionTest.fontScale2_markThatWouldBreakAWord_goesUnder`, `AnswerOptionTest.fontScale2_markThatWouldSplitAChineseWord_goesUnder`, `AnswerOptionTest.fontScale2_chineseWiderThanTheOption_wraps`: đo chỗ của nhãn kết quả khi vẽ thật. Hàm `measure` giữ nguyên phép tính, chỉ chuyển vào `BesideOrAbovePolicy`.
+- `AnswerOptionTest.fontScale2_longAnswerWrapsBesideItsMark`, `AnswerOptionTest.fontScale2_markThatWouldBreakAWord_goesUnder`, `AnswerOptionTest.fontScale2_markThatWouldSplitAChineseWord_goesUnder`, `AnswerOptionTest.fontScale2_chineseWiderThanTheOption_wraps`: đo chỗ của nhãn kết quả khi vẽ thật. Phép tính cỡ trong `measure` giữ nguyên, chỉ chuyển vào `BesideOrAbovePolicy`; nhãn nằm dưới vẫn ở bên trái khi nơi gọi không truyền `markAlignmentUnder`.
 - `AnswerOptionTest.contentThatComposesWhileItIsMeasured_isNotAllowed`: giới hạn còn nguyên.
 - `AnswerOptionTest.enabledFalse_keepsTheLookButTakesNoTaps`, `AnswerOptionTest.hanziContent_takesTheColorOfTheState`: không đo cỡ.
 - `ChooseMeaningScreenshotTest.listen_missing_light`: dùng `SoundTextButton` ở trạng thái lỗi; `iconFor` trả cùng hình, ảnh không đổi.
 
-14 test khác chỉ trùng tên chung. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
+17 test khác chỉ trùng tên chung. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
 
 | Hành vi cũ | Hành vi mới (câu của mục 3.1) | Test có sẵn khẳng định hành vi cũ | Giữ, hay câu khẳng định mới |
 | --- | --- | --- | --- |
 | Nơi chứa hỏi trước chiều cao của `AnswerOption` thì nhận số quá cao | Nhận đúng chiều cao sẽ vẽ | Không có test nào hỏi trước. Các test đo lựa chọn: `AnswerOptionTest` (T-009, T-014) | Giữ nguyên mọi câu: cách đo thật không đổi. Chỉ thêm hai test |
+| Lựa chọn đúng ghi "Đúng", bảng mở bằng "Đúng", ở mọi dạng | Dạng đúng sai ghi "Đáp án" và "Chính xác"; mọi dạng khác như cũ | `AnswerOptionTest`, `QuestionFrameTest`, `FeedbackPanelTest` (T-009, T-012) | Giữ nguyên: chúng dùng giá trị mặc định |
 | `AnswerOptions` tự vẽ từng lựa chọn | Gọi `QuestionOption`, tham số như cũ | `QuestionFrameTest`, `ChooseMeaningTest` (T-012, T-014) | Giữ nguyên |
 | `SoundTextButton` tự chọn hình | Gọi `iconFor`, hình như cũ | `ChooseMeaningTest.listen_hasTheSoundAtTwoSpeeds` (T-014) và ảnh `LessonScreen_choose-meaning-listen_small` | Giữ nguyên, ảnh không đổi |
 | `StillFrame` luôn vẽ câu 6 trên 14 | Nhận `current`, mặc định 6 | Mọi test dùng `StillFrame` (T-012, T-014) | Giữ nguyên |
@@ -1080,22 +1255,23 @@ Không ảnh chuẩn có sẵn nào đổi, ở cả hai module.
 Thứ tự làm:
 
 1. So các file "Sửa" với bảng mã ở mục 3.1.
-2. Viết các file test và khung (cuối mục này). Chưa sửa `AnswerOption.kt`, `QuestionParts.kt`, `QuestionAudio.kt`. Chạy lệnh test bên dưới, phải thấy: 531 test, 51 đỏ (2 ở `:core:designsystem`, 49 ở `:core:exercise`), không có lỗi biên dịch. Lỗi là câu khẳng định hay không thấy node, trừ `AnswerOptionTest.widestOption_hasRoomForItsMark`: test này đỏ vì `IllegalArgumentException` ("Can't represent a width of 2147483283"), do `AnswerOption` chưa trả lời được bề rộng lớn nhất. Commit test gồm các file đó.
+2. Viết các file test và khung (cuối mục này). Chưa sửa `AnswerOption.kt`, `ExerciseType.kt`, `FeedbackPanel.kt`, `QuestionParts.kt`, `QuestionAudio.kt`. Chạy lệnh test bên dưới, phải thấy: 538 test, 58 đỏ (2 ở `:core:designsystem`, 56 ở `:core:exercise`), không có lỗi biên dịch. 56 test đỏ vì câu khẳng định hay không thấy node. Hai test đỏ vì ngoại lệ, đúng như mong đợi trên khung: `AnswerOptionTest.widestOption_hasRoomForItsMark` với `IllegalArgumentException` ("Can't represent a width of 2147483283"), do `AnswerOption` chưa trả lời được bề rộng lớn nhất; `AudioRowTest.slowButton_showsWhatATapDoes` với `NoSuchElementException` ("List is empty."), do khung chưa vẽ nút nên không có hình nào để lấy. Một test thứ ba đỏ vì ngoại lệ thì dừng và tìm nguyên nhân. Commit test gồm các file đó.
 3. Viết các file của mục 3.1, đè lên khung. Chạy lại: mọi test xanh.
-4. Ghi ảnh, mở xem cả 9 ảnh, chạy lệnh so ảnh với thiết kế (dưới bảng), rồi chạy `scripts/check.sh`. Commit code gồm code và 9 ảnh.
+4. Ghi ảnh, mở xem cả 11 ảnh, chạy lệnh so ảnh với thiết kế (dưới bảng), rồi chạy `scripts/check.sh`. Commit code gồm code và 11 ảnh.
 
 ```bash
 ./gradlew :core:designsystem:testDebugUnitTest :core:exercise:testDebugUnitTest --continue
 ./gradlew :core:designsystem:ktlintCheck :core:exercise:ktlintCheck
 ```
 
-**Xanh ngay trên khung.** 9 trong 60 test mới, là 9 test của `TrueFalseScreenshotTest`: lệnh test không so ảnh, và commit test chưa có ảnh chuẩn. Một test mới khác mà xanh trên khung thì dừng và tìm nguyên nhân.
+**Xanh ngay trên khung.** 9 trong 67 test mới, đều của `TrueFalseScreenshotTest`: lệnh test không so ảnh, và commit test chưa có ảnh chuẩn. Hai test chụp còn lại của lớp đó (`wrongFinal_small`, `wrongFinal_smallWithLargeText`) đỏ trên khung vì không có lựa chọn nào để cuộn tới. Một test mới khác mà xanh trên khung thì dừng và tìm nguyên nhân.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
 | KB-18, thấy đoạn hội thoại và câu cần xét | Compose UI test | `TrueFalseTest.dialogue_showsTheTurnsTheStatementAndBothAnswers`, `TrueFalseTest.speakers_keepTheirSides`, `TrueFalseTest.aTextWithoutSpeaker_hasNoFace`, `TrueFalseTest.aTokenWithoutItsWord_stillShows` |
 | KB-18, nghe ở tốc độ thường hoặc chậm | Compose UI test; test thứ hai dùng `LessonRun`, `LessonFiles`, `LessonSounds` thật | `TrueFalseTest.dialogue_canBeHeardAtTwoSpeeds`, `TrueFalseLessonTest.dialogue_isSilentUntilTapped_atEitherSpeed`, `TrueFalseTest.loadingSound_takesNoTaps` |
 | KB-18, phải bấm "Kiểm tra"; KB-4, sai là thấy đáp án và giải thích, không có làm lại | Compose UI test với `LessonRun` thật | `TrueFalseLessonTest.wrongAnswer_endsTheQuestionAtOnce`, `TrueFalseLessonTest.rightAnswer_isRight`, `TrueFalseTest.wrongAnswer_tellsTheRightOneAndWhy`, `TrueFalseTest.aTrueStatement_isCalledTrue` |
+| KB-18, trả lời đúng thì không chữ nào đọc ngược nghĩa: lựa chọn đọc là "Sai, Đáp án", bảng mở bằng "Chính xác", chữ "Đúng" chỉ còn là tên lựa chọn | Compose UI test đọc mọi chữ của cả cây, tiếng Việt và tiếng Anh; screenshot test | `TrueFalseTest.rightAnswer_whenItIsFalse_isNotCalledTrue`, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice`, `TrueFalseTest.rightAnswer_inEnglish_isCalledTheAnswer`, `LessonScreen_true-false-correct_light.png` |
 | Nghĩa của lượt thoại chỉ hiện khi câu đã xong, kể cả với trình đọc màn hình | Compose UI test, đọc mọi chữ, nhãn, trạng thái của cả cây | `TrueFalseTest.meanings_waitUntilTheQuestionIsOver`, `TrueFalseTest.aTurnWithoutMeaning_staysAsItIs` |
 | Câu không có đoạn hội thoại | Compose UI test | `TrueFalseTest.withoutDialogue_onlyTheStatementAndBothAnswersShow`, `TrueFalseTest.withoutDialogue_theStatementIsInTheMiddle` |
 | Câu cần xét là tiếng Trung | Compose UI test và screenshot test | `TrueFalseTest.chineseStatement_isOneChineseSentence`, `LessonScreen_true-false-chinese_light.png` |
@@ -1103,15 +1279,17 @@ Thứ tự làm:
 | Tiêu đề đúng bảng chữ của thiết kế | Compose UI test, bốn kiểu nội dung | `TrueFalseTest.title_saysWhatToDo` |
 | Pinyin theo công tắc, nằm trên chữ của nó | Compose UI test | `TrueFalseTest.pinyin_followsTheSwitch`, `TrueFalseTest.pinyin_isAboveEveryCharacter` |
 | KB-1, thiếu file tiếng: có dòng chữ, vẫn trả lời được | Compose UI test | `TrueFalseTest.missingSound_isSaidOnceInWords_andLoadsAgain`, `TrueFalseTest.missingSlowSound_isSaidToo`, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered`, `TrueFalseTest.dialogueWithoutSound_hasNoButtons`, `TrueFalseTest.soundThatIsNotOffered_leavesNoRow` |
+| Câu chỉ nghe mà thiếu file tiếng: "Kiểm tra" khóa, tải lại được, thiếu tiếp thì bỏ qua được | Dựa vào test khung của T-021, chạy trên dạng giả: phần này nằm trong `QuestionFrame` và `LessonFiles`, `TrueFalse` không có code riêng. Task này chỉ kiểm rằng câu chỉ nghe của dạng thật có khóa "Kiểm tra" tới khi file về | T-021: `MissingFileTest.loading_isShownAndLocksCheck`, `MissingFileTest.missing_canBeLoadedAgain`, `MissingFileTest.missingAgain_canBeSkipped`. Dạng thật: `TrueFalseLessonTest.listening_playsByItselfOnce` |
 | KB-43, trình đọc màn hình: lượt thoại kèm người nói, chữ Hán đọc giọng tiếng Trung, hai lựa chọn là một nhóm | Compose UI test | `TrueFalseTest.aTurn_isReadAsOne_withItsSpeaker`, `TrueFalseTest.chineseInsideAVietnameseStatement_isReadAsChinese`, `TrueFalseTest.answers_areOneGroup`, `TrueFalseTest.slowButton_saysItsNameOnce_andWhatItIsDoing` |
 | `AudioRow`, `Waveform` | Compose UI test đo màu và khung từng vạch trên ảnh vẽ ra | `AudioRowTest.waveform_hasTheBarsOfTheDesign`, `AudioRowTest.waveform_colorsThePartThatWasPlayed`, `AudioRowTest.row_isGreyWhileSilent`, `AudioRowTest.row_isColoredWhilePlaying`, `AudioRowTest.row_isColoredWhilePlayingSlowly`; hình của nút chậm lúc im, lúc phát, lúc lỗi: `AudioRowTest.slowButton_showsWhatATapDoes` |
 | Vị trí các phần như thiết kế | Compose UI test; số lấy từ `LessonScreen_true-false_light.md`, trừ chỗ lệch ở mục 3.1 | `TrueFalseTest.dialogue_standsWhereTheDesignHasIt`, `TrueFalseTest.answers_standSideBySideAtTheBottom`, `TrueFalseTest.aLongTurn_breaksBetweenWords` |
 | Hai lựa chọn cạnh nhau, cao bằng nhau | Compose UI test | `TrueFalseTest.answers_staySideBySideAndEquallyHigh`, `AnswerOptionTest.optionsInARow_canShareTheirHeight`, `AnswerOptionTest.widestOption_hasRoomForItsMark` |
-| KB-43, 360 x 640 và xoay ngang, chữ 200% cùng cỡ chữ Hán lớn nhất (`MAX_HANZI_SCALE`), và chữ thường: cuộn tới được mọi phần, không chữ nào bị cắt, không từ nào bị tách, nút giữ cỡ | Compose UI test | `TrueFalseSmallScreenTest`: `dialogue`, `dialogue_normalText`, `dialogue_wrongFinal`, `dialogue_wrongFinal_normalText`, `english_wrongFinal`, `chineseStatement_besideNoDialogue`, `listening`, `dialogue_turned`, `dialogue_turned_wrongFinal` |
-| Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, trạng thái nhiều nội dung nhất | `LessonScreen_true-false_small.png`, `LessonScreen_true-false-wrong-final_small-large-text.png` |
+| Nhãn kết quả nằm dưới chữ thì căn giữa như chữ, ở 360 chữ thường (vi, en) và 411 chữ 115%; hai lựa chọn cao bằng nhau, chữ giữa theo chiều dọc | Compose UI test đo mép nét chữ (`getLineLeft`, `getLineRight`), không đo hộp chữ vì hộp rộng bằng lựa chọn | `TrueFalseSmallScreenTest.dialogue_wrongFinal_normalText`, `TrueFalseSmallScreenTest.english_wrongFinal_normalText`, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| KB-43, 360 x 640 và xoay ngang, chữ 200% cùng cỡ chữ Hán lớn nhất (`MAX_HANZI_SCALE`), và chữ thường: cuộn tới được mọi phần, không chữ nào bị cắt, không từ nào bị tách, nút giữ cỡ | Compose UI test | `TrueFalseSmallScreenTest`: `dialogue`, `dialogue_normalText`, `dialogue_wrongFinal`, `dialogue_wrongFinal_normalText`, `english_wrongFinal_normalText`, `dialogue_wrongFinal_slightlyLargerText`, `english_wrongFinal`, `chineseStatement_besideNoDialogue`, `listening`, `dialogue_turned`, `dialogue_turned_wrongFinal` |
+| Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, trạng thái nhiều nội dung nhất | `LessonScreen_true-false_small.png`; đã trả lời, cuộn tới hai lựa chọn: `LessonScreen_true-false-wrong-final_small.png` (chữ thường), `LessonScreen_true-false-wrong-final_small-large-text.png` (chữ 200%) |
 | Chế độ tối | Screenshot test | `LessonScreen_true-false_dark.png`, `LessonScreen_true-false-wrong-final_dark.png` |
 | Đúng thiết kế | Screenshot test cùng tên ảnh thiết kế | `LessonScreen_true-false_light`. Lệnh so ở dưới bảng |
-| Ảnh đúng ý | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 9 ảnh của mục 3.2, và ảnh ghép của lệnh so ảnh |
+| Ảnh đúng ý | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 11 ảnh của mục 3.2, và ảnh ghép của lệnh so ảnh |
 | Trình đọc thật, tiếng thật | Kiểm tra thủ công (máy thật: TalkBack) | Chưa làm được ở task này vì chưa màn nào mở được dạng bài. Danh sách ở mục 6, phần T-020 |
 
 **So ảnh với thiết kế.** Ảnh của dạng bài nằm ở `core/exercise/src/test/screenshots/`, mà script shell so ảnh của quy trình chỉ đọc `feature/lesson/src/test/screenshots/`, thư mục chưa có. Vì vậy phiên gọi thẳng chương trình lõi của script đó, kết quả ghi ra ngoài repo:
@@ -1139,7 +1317,7 @@ Các ảnh còn lại trong `design/screens/` không thuộc task này:
 - Ảnh thiết kế của ticket khác (T-035): `LessonScreen_write-character-hint-0_light`, `LessonScreen_write-character-hint-1_light`, `LessonScreen_write-character-hint-2_light`, `LessonScreen_write-character-hint-3_light`, `LessonScreen_write-character-wrong-direction_light`, `LessonScreen_write-character-wrong-order_light`
 - Ảnh thiết kế của ticket khác (T-036): `LessonResultScreen_reminder-denied_light`, `LessonResultScreen_reminder-prompt_light`, `LessonResultScreen_signup-prompt_light`, `LessonResultScreen_streak_light`
 
-Ghi ảnh, rồi trả mọi ảnh ngoài mục 3.2 bằng `git checkout -- <ảnh>`. Chỉ 9 ảnh được thêm, không ảnh nào được đổi:
+Ghi ảnh, rồi trả mọi ảnh ngoài mục 3.2 bằng `git checkout -- <ảnh>`. Chỉ 11 ảnh được thêm, không ảnh nào được đổi:
 
 ```bash
 ./gradlew :core:exercise:recordRoborazziDebug :core:exercise:testDebugUnitTest --rerun
@@ -1147,15 +1325,15 @@ git status --short -- '*/src/test/screenshots/*'
 ./gradlew :core:designsystem:verifyRoborazziDebug :core:exercise:verifyRoborazziDebug
 ```
 
-**Ngoại lệ viết test trước:** 9 screenshot test mới. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung: không commit các ảnh đó, xóa trước khi làm tiếp.
+**Ngoại lệ viết test trước:** 11 screenshot test mới, trong đó 9 test xanh trên khung (trên đây). Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Đã thử 58 đột biến, tất cả có test đỏ, trên code cuối và nền của mục 1. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Lệnh chạy là `./gradlew :core:designsystem:testDebugUnitTest :core:exercise:verifyRoborazziDebug --continue`: các dòng ghi "chỉ ảnh chuẩn" (m32, m33, m37, m38, m39) chỉ làm đỏ `TrueFalseScreenshotTest`, không câu khẳng định nào bắt, nên xanh với lệnh không so ảnh. Cả năm là hình của lượt trả lời hay mặt người nói (thứ tự, màu, căn); `verifyRoborazziDebug` trong `scripts/check.sh` giữ chúng. Cột cuối là số test đỏ đã thấy và một test trong số đó.
+**Đột biến đối chứng.** Đã thử 71 đột biến, tất cả có test đỏ, trên code cuối và nền của mục 1. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Lệnh chạy là `./gradlew :core:designsystem:testDebugUnitTest :core:exercise:verifyRoborazziDebug --continue`: các dòng ghi "chỉ ảnh chuẩn" (m32, m33, m37, m38, m39) chỉ làm đỏ `TrueFalseScreenshotTest`, không câu khẳng định nào bắt, nên xanh với lệnh không so ảnh. Cả năm là hình của lượt trả lời hay mặt người nói (thứ tự, màu, căn); `verifyRoborazziDebug` trong `scripts/check.sh` giữ chúng. Cột cuối là số test đỏ đã thấy và một test trong số đó.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
 | m01, chạy lại | `TrueFalse.kt` | `override val centeredPart = 1` | bỏ | 8, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
 | m02 | `TrueFalse.kt` | `centeredPart = 1` | `centeredPart = 2` | 9, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
-| m03, chạy lại | `TrueFalse.kt` | `nameOf(exercise.answer)` | `nameOf(!exercise.answer)` | 6, `TrueFalseLessonTest.wrongAnswer_endsTheQuestionAtOnce` |
+| m03, chạy lại | `TrueFalse.kt` | `nameOf(exercise.answer)` | `nameOf(!exercise.answer)` | 7, `TrueFalseLessonTest.wrongAnswer_endsTheQuestionAtOnce` |
 | m04 | `TrueFalse.kt` | `this == null -> R.string.exercise_true_false_statement_title` | `this == null -> R.string.exercise_true_false_title` | 3, `TrueFalseTest.title_saysWhatToDo` |
 | m05 | `TrueFalse.kt` | `lines.isEmpty() -> R.string.exercise_true_false_listen_title` | `lines.isEmpty() -> R.string.exercise_true_false_title` | 2, `TrueFalseTest.title_saysWhatToDo` |
 | m06, chạy lại | `TrueFalse.kt` | `lines.all {` | `lines.any {` | 1, `TrueFalseTest.title_saysWhatToDo` |
@@ -1165,52 +1343,65 @@ git status --short -- '*/src/test/screenshots/*'
 | m10 | `TrueFalse.kt` | `size = ToneWordSize.Medium,`<br>`showPinyin = question.showPinyin` | `size = ToneWordSize.Medium,`<br>`showPinyin = true` | 1, `TrueFalseTest.pinyin_followsTheSwitch` |
 | m11 | `TrueFalse.kt` | `showPinyin = question.showPinyin,`<br>`)`<br>`}`<br>`}`<br>`if` | `showPinyin = true,`<br>`)`<br>`}`<br>`}`<br>`if` | 1, `TrueFalseTest.pinyin_followsTheSwitch` |
 | m12, chạy lại | `TrueFalse.kt` | `ListenPrompt(question.audio, file)` | `AudioRow(question.audio, file)` | 3, `TrueFalseSmallScreenTest.listening` |
-| m13, chạy lại | `TrueFalse.kt` | `if (file != null) AudioRow(question.audio, file)` | bỏ | 17, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered` |
+| m13, chạy lại | `TrueFalse.kt` | `if (file != null) AudioRow(question.audio, file)` | bỏ | 19, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered` |
 | m14, chạy lại | `TrueFalse.kt` | `speakers.indexOf(line.speakerName) % 2` | `context.lines.indexOf(line) % 2` | 1, `TrueFalseTest.speakers_keepTheirSides` |
 | m15 | `TrueFalse.kt` | `speakers.indexOf(line.speakerName) % 2 == 1` | `speakers.indexOf(line.speakerName) >= 1` | 1, `TrueFalseTest.speakers_keepTheirSides` |
-| m16 | `TrueFalse.kt` | `% 2 == 1` | `% 2 == 7` | 8, `TrueFalseTest.speakers_keepTheirSides` |
+| m16 | `TrueFalse.kt` | `% 2 == 1` | `% 2 == 7` | 10, `TrueFalseTest.speakers_keepTheirSides` |
 | m17, chạy lại | `TrueFalse.kt` | `question.isOver && it.isNotBlank()` | `it.isNotBlank()` | 9, `TrueFalseSmallScreenTest.dialogue_normalText` |
 | m18 | `TrueFalse.kt` | `question.isOver && it.isNotBlank()` | `question.isOver` | 1, `TrueFalseTest.aTurnWithoutMeaning_staysAsItIs` |
 | m19, chạy lại | `TrueFalse.kt` | `?.takeIf { it.hanzi == token.text }` | bỏ | 1, `TrueFalseTest.aTokenWithoutItsWord_stillShows` |
-| m20 | `TrueFalse.kt` | `it.hanzi == token.text` | `false` | 9, `TrueFalseTest.pinyin_isAboveEveryCharacter` |
-| m21 | `TrueFalse.kt` | `spacedBy(Spacing.smd)` | `spacedBy(Spacing.md)` | 7, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
-| m22 | `TrueFalse.kt` | `spacedBy(Spacing.md)` | `spacedBy(Spacing.sm)` | 7, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
-| m23 | `TrueFalse.kt` | `modifier = Modifier.fillMaxWidth(),`<br>`textAlign` | `textAlign` | 9, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
-| m24, chạy lại | `TrueFalse.kt` | `options.all { it.minIntrinsicWidth(Constraints.Infinity) <= half }` | `true` | 1, `TrueFalseSmallScreenTest.dialogue_wrongFinal` |
-| m25 | `TrueFalse.kt` | `options.all { it.minIntrinsicWidth(Constraints.Infinity) <= half }` | `false` | 13, `TrueFalseSmallScreenTest.dialogue_normalText` |
-| m26, chạy lại | `TrueFalse.kt` | `if (areBeside) options.maxOf { it.maxIntrinsicHeight(half) } else 0` | `0` | 2, `TrueFalseSmallScreenTest.dialogue_wrongFinal_normalText` |
-| m27 | `TrueFalse.kt` | `Spacing.sm.roundToPx()` | `0` | 9, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
+| m20 | `TrueFalse.kt` | `it.hanzi == token.text` | `false` | 11, `TrueFalseTest.pinyin_isAboveEveryCharacter` |
+| m21 | `TrueFalse.kt` | `spacedBy(Spacing.smd)` | `spacedBy(Spacing.md)` | 8, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
+| m22 | `TrueFalse.kt` | `spacedBy(Spacing.md)` | `spacedBy(Spacing.sm)` | 9, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
+| m23 | `TrueFalse.kt` | `modifier = Modifier.fillMaxWidth(),`<br>`textAlign` | `textAlign` | 12, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
+| m24, chạy lại | `TrueFalse.kt` | `options.all { it.minIntrinsicWidth(Constraints.Infinity) <= half }` | `true` | 2, `TrueFalseSmallScreenTest.dialogue_wrongFinal` |
+| m25 | `TrueFalse.kt` | `options.all { it.minIntrinsicWidth(Constraints.Infinity) <= half }` | `false` | 17, `TrueFalseSmallScreenTest.dialogue_normalText` |
+| m26, chạy lại | `TrueFalse.kt` | `if (areBeside) options.maxOf { it.maxIntrinsicHeight(half) } else 0` | `0` | 4, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| m27 | `TrueFalse.kt` | `Spacing.sm.roundToPx()` | `0` | 12, `TrueFalseTest.answers_standSideBySideAtTheBottom` |
 | m28, chạy lại | `TrueFalse.kt` | `modifier = Modifier.selectableGroup(),` | bỏ | 1, `TrueFalseTest.answers_areOneGroup` |
-| m29 | `TrueFalse.kt` | `nameOf(optionId.toBoolean())` | `nameOf(!optionId.toBoolean())` | 15, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered` |
+| m29 | `TrueFalse.kt` | `nameOf(optionId.toBoolean())` | `nameOf(!optionId.toBoolean())` | 24, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered` |
 | m30, chạy lại | `DialogueTurn.kt` | `.semantics(mergeDescendants = true) {}` | bỏ | 6, `TrueFalseTest.aTurnWithoutMeaning_staysAsItIs` |
-| m31 | `DialogueTurn.kt` | `if (isReply) Alignment.End else Alignment.Start` | `Alignment.Start` | 8, `TrueFalseTest.speakers_keepTheirSides` |
-| m32 | `DialogueTurn.kt` | `if (speaker != null && !isReply) Face()` | `if (speaker != null) Face()` | 6, chỉ ảnh chuẩn |
-| m33 | `DialogueTurn.kt` | `if (speaker != null && isReply) Face()` | bỏ | 6, chỉ ảnh chuẩn |
+| m31 | `DialogueTurn.kt` | `if (isReply) Alignment.End else Alignment.Start` | `Alignment.Start` | 10, `TrueFalseTest.speakers_keepTheirSides` |
+| m32 | `DialogueTurn.kt` | `if (speaker != null && !isReply) Face()` | `if (speaker != null) Face()` | 8, chỉ ảnh chuẩn |
+| m33 | `DialogueTurn.kt` | `if (speaker != null && isReply) Face()` | bỏ | 8, chỉ ảnh chuẩn |
 | m34, chạy lại | `DialogueTurn.kt` | `if (speaker != null && !isReply) Face()` | `if (!isReply) Face()` | 1, `TrueFalseTest.aTextWithoutSpeaker_hasNoFace` |
-| m35 | `DialogueTurn.kt` | `weight(1f, fill = false)` | `weight(1f)` | 9, `TrueFalseTest.speakers_keepTheirSides` |
+| m35 | `DialogueTurn.kt` | `weight(1f, fill = false)` | `weight(1f)` | 10, `TrueFalseTest.speakers_keepTheirSides` |
 | m36 | `DialogueTurn.kt` | `if (speaker != null) {` | `if (speaker != null && speaker == "") {` | 12, `TrueFalseTest.speakers_keepTheirSides` |
-| m37 | `DialogueTurn.kt` | `Alignment.Bottom` | `Alignment.Top` | 7, chỉ ảnh chuẩn |
-| m38 | `DialogueTurn.kt` | `if (isReply) scheme.primaryContainer else scheme.surface` | `scheme.surface` | 6, chỉ ảnh chuẩn |
-| m39 | `DialogueTurn.kt` | `if (isReply) scheme.onPrimaryContainer else scheme.onSurfaceVariant` | `scheme.onSurfaceVariant` | 6, chỉ ảnh chuẩn |
-| m40 | `DialogueTurn.kt` | `ToneWordSize.Small` | `ToneWordSize.Medium` | 8, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
+| m37 | `DialogueTurn.kt` | `Alignment.Bottom` | `Alignment.Top` | 8, chỉ ảnh chuẩn |
+| m38 | `DialogueTurn.kt` | `if (isReply) scheme.primaryContainer else scheme.surface` | `scheme.surface` | 8, chỉ ảnh chuẩn |
+| m39 | `DialogueTurn.kt` | `if (isReply) scheme.onPrimaryContainer else scheme.onSurfaceVariant` | `scheme.onSurfaceVariant` | 8, chỉ ảnh chuẩn |
+| m40 | `DialogueTurn.kt` | `ToneWordSize.Small` | `ToneWordSize.Medium` | 9, `TrueFalseTest.dialogue_standsWhereTheDesignHasIt` |
 | m41, chạy lại | `AudioRow.kt` | `if (states.isEmpty()) return` | bỏ | 1, `TrueFalseTest.soundThatIsNotOffered_leavesNoRow` |
 | m42 | `AudioRow.kt` | `AudioButtonState.Playing in states` | `false` | 2, `AudioRowTest.row_isColoredWhilePlaying` |
 | m43, chạy lại | `AudioRow.kt` | `AudioButtonState.Playing in states` | `states.first() == AudioButtonState.Playing` | 1, `AudioRowTest.row_isColoredWhilePlayingSlowly` |
-| m44, chạy lại | `AudioRow.kt` | `SoundIconButton(audio, sounds.last())` | `SoundIconButton(audio, sounds.first())` | 16, `AudioRowTest.slowButton_showsWhatATapDoes` |
+| m44, chạy lại | `AudioRow.kt` | `SoundIconButton(audio, sounds.last())` | `SoundIconButton(audio, sounds.first())` | 18, `AudioRowTest.slowButton_showsWhatATapDoes` |
 | m45, chạy lại | `AudioRow.kt` | `SoundsWithNotice(audio, sounds, modifier)` | `SoundsWithNotice(audio, sounds.take(1), modifier)` | 1, `TrueFalseTest.missingSlowSound_isSaidToo` |
 | m46, chạy lại | `AudioRow.kt` | `SoundsWithNotice(audio, sounds, modifier)` | `SoundsWithNotice(audio, emptyList(), modifier)` | 4, `TrueFalseLessonTest.dialogueWithoutItsFile_canBeAnswered` |
-| m47 | `AudioRow.kt` | `(size.height - barHeight) / 2` | `0f` | 11, `AudioRowTest.waveform_hasTheBarsOfTheDesign` |
-| m48 | `AudioRow.kt` | `(size.width - barWidth) / (WaveformBars.size - 1)` | `size.width / WaveformBars.size` | 7, `AudioRowTest.waveform_hasTheBarsOfTheDesign` |
+| m47 | `AudioRow.kt` | `(size.height - barHeight) / 2` | `0f` | 13, `AudioRowTest.waveform_hasTheBarsOfTheDesign` |
+| m48 | `AudioRow.kt` | `(size.width - barWidth) / (WaveformBars.size - 1)` | `size.width / WaveformBars.size` | 9, `AudioRowTest.waveform_hasTheBarsOfTheDesign` |
 | m49 | `AudioRow.kt` | `index < playedBars` | `index < playedBars - 1` | 3, `AudioRowTest.row_isColoredWhilePlaying` |
 | m50, chạy lại | `QuestionAudio.kt` | `enabled = state != AudioButtonState.Loading,`<br>`) {` | `enabled = true,`<br>`) {` | 1, `TrueFalseTest.loadingSound_takesNoTaps` |
 | m51 | `QuestionAudio.kt` | `size(Sizes.touch).audioSemantics(state, sound.defaultName, failureInView = true)` | `size(Sizes.touch)` | 7, `TrueFalseLessonTest.dialogue_isSilentUntilTapped_atEitherSpeed` |
 | m52 | `QuestionAudio.kt` | `contentDescription = null,`<br>`modifier = Modifier.size(Sizes.icon)` | `contentDescription = sound.defaultName,`<br>`modifier = Modifier.size(Sizes.icon)` | 1, `TrueFalseTest.slowButton_saysItsNameOnce_andWhatItIsDoing` |
 | m53, chạy lại | `QuestionAudio.kt` | `AudioButtonState.Failed -> DesignR.drawable.ic_replay` | `AudioButtonState.Failed -> DesignR.drawable.ic_speed` | 7, `AudioRowTest.slowButton_showsWhatATapDoes` |
-| m54, chạy lại | `AnswerOption.kt` | `return maxOf(`<br>`contentPart.minIntrinsicWidth(Constraints.Infinity),`<br>`markPart.maxIntrinsicWidth(Constraints.Infinity),`<br>`)` | `return contentPart.minIntrinsicWidth(Constraints.Infinity)` | 1, `TrueFalseSmallScreenTest.dialogue_wrongFinal` |
-| m55 | `AnswerOption.kt` | `return maxOf(`<br>`contentPart.minIntrinsicWidth(Constraints.Infinity),`<br>`markPart.maxIntrinsicWidth(Constraints.Infinity),`<br>`)` | `return contentPart.minIntrinsicWidth(Constraints.Infinity) + widthOfSide(markPart.maxIntrinsicWidth(Constraints.Infinity))` | 2, `TrueFalseSmallScreenTest.dialogue_wrongFinal_normalText` |
-| m56, chạy lại | `AnswerOption.kt` | `return heightOf(main, markPart.minIntrinsicHeight(side), isBeside)` | `return heightOf(main, markPart.minIntrinsicHeight(side), false)` | 3, `AnswerOptionTest.optionsInARow_canShareTheirHeight` |
-| m57 | `AnswerOption.kt` | `return heightOf(main, markPart.minIntrinsicHeight(side), isBeside)` | `return heightOf(main, markPart.minIntrinsicHeight(side), true)` | 3, `AnswerOptionTest.optionsInARow_canShareTheirHeight` |
+| m54, chạy lại | `AnswerOption.kt` | `return maxOf(`<br>`contentPart.minIntrinsicWidth(Constraints.Infinity),`<br>`markPart.maxIntrinsicWidth(Constraints.Infinity),`<br>`)` | `return contentPart.minIntrinsicWidth(Constraints.Infinity)` | 2, `TrueFalseSmallScreenTest.dialogue_wrongFinal` |
+| m55 | `AnswerOption.kt` | `return maxOf(`<br>`contentPart.minIntrinsicWidth(Constraints.Infinity),`<br>`markPart.maxIntrinsicWidth(Constraints.Infinity),`<br>`)` | `return contentPart.minIntrinsicWidth(Constraints.Infinity) + widthOfSide(markPart.maxIntrinsicWidth(Constraints.Infinity))` | 5, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| m56, chạy lại | `AnswerOption.kt` | `return heightOf(main, markPart.minIntrinsicHeight(side), isBeside)` | `return heightOf(main, markPart.minIntrinsicHeight(side), false)` | 4, `AnswerOptionTest.optionsInARow_canShareTheirHeight` |
+| m57 | `AnswerOption.kt` | `return heightOf(main, markPart.minIntrinsicHeight(side), isBeside)` | `return heightOf(main, markPart.minIntrinsicHeight(side), true)` | 5, `AnswerOptionTest.optionsInARow_canShareTheirHeight` |
 | m58, chạy lại | `AnswerOption.kt` | `contentPart.maxIntrinsicWidth(Constraints.Infinity) + widthOfSide(side)` | `contentPart.maxIntrinsicWidth(Constraints.Infinity)` | 1, `AnswerOptionTest.widestOption_hasRoomForItsMark` |
+| m59, chạy lại | `TrueFalse.kt` | `correctLabel = DesignR.string.exercise_answer_correct,` | bỏ | 4, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice` |
+| m60, chạy lại | `TrueFalse.kt` | `R.string.exercise_true_false_correct` | `DesignR.string.exercise_feedback_correct` | 3, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice` |
+| m61, chạy lại | `TrueFalse.kt` | `markAlignmentUnder = Alignment.CenterHorizontally` | `markAlignmentUnder = Alignment.Start` | 4, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| m62 | `QuestionParts.kt` | `correctLabel = correctLabel,` | bỏ | 4, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice` |
+| m63 | `QuestionParts.kt` | `markAlignmentUnder = markAlignmentUnder,` | bỏ | 4, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| m64 | `QuestionParts.kt` | `enabled = question.feedback == null,` | bỏ | 1, `QuestionFrameTest.firstWrongTry_marksOnlyTheChoice` |
+| m65 | `QuestionParts.kt` | `@StringRes correctLabel: Int = DesignR.string.exercise_feedback_correct` | `@StringRes correctLabel: Int = DesignR.string.exercise_answer_correct` | 4, `QuestionFrameTest.question_goesFromChoosingToTheNextOne` |
+| m66, chạy lại | `AnswerOption.kt` | `AnswerState.Correct -> Mark(correctLabel, right = true)` | `AnswerState.Correct -> Mark(R.string.exercise_feedback_correct, right = true)` | 4, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice` |
+| m67 | `AnswerOption.kt` | `@StringRes correctLabel: Int = R.string.exercise_feedback_correct` | `@StringRes correctLabel: Int = R.string.exercise_answer_correct` | 2, `AnswerCatalogLayoutTest.answerCatalog_fitsFrame` |
+| m68, chạy lại | `AnswerOption.kt` | `markAlignmentUnder: Alignment.Horizontal = Alignment.Start` | `markAlignmentUnder: Alignment.Horizontal = Alignment.CenterHorizontally` | 1, `AnswerOptionTest.fontScale2_markThatWouldBreakAWord_goesUnder` |
+| m69, chạy lại | `AnswerOption.kt` | `markAlignment.align(side.width, constraints.maxWidth, layoutDirection)` | `0` | 4, `TrueFalseSmallScreenTest.dialogue_wrongFinal_slightlyLargerText` |
+| m70, chạy lại | `FeedbackPanel.kt` | `stringResource(correctTitle)` | `stringResource(DesignR.string.exercise_feedback_correct)` | 3, `TrueFalseTest.rightAnswer_whenItIsTrue_isNotCalledTrueTwice` |
+| m71, chạy lại | `ExerciseType.kt` | `get() = DesignR.string.exercise_feedback_correct` | `get() = com.vglstudio.tuthanh.core.exercise.R.string.exercise_true_false_correct` | 9, `FeedbackPanelTest.withoutReadingAndExplanation_onlySaysRight` |
 
 **Test.** `TrueFalseFixture.kt` có câu mẫu của thiết kế và ba biến thể (chỉ nghe, không có đoạn, câu tiếng Trung), `StatementFrame` vẽ một thời điểm của câu, `option` tìm nút lựa chọn khi bảng cũng có chữ đó.
 
@@ -1927,6 +2118,12 @@ class TrueFalseLessonTest : SoundTestBase() {
 ```kotlin
 package com.vglstudio.tuthanh.core.exercise.question
 
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.runComposeUiTest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
@@ -1937,6 +2134,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** `LessonScreen_true-false_light` of the design, and the moments and kinds of question it does not draw. */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "vi-w411dp-h891dp-xxhdpi")
@@ -1975,12 +2173,30 @@ class TrueFalseScreenshotTest {
         }
     }
 
+    /** The answer is "Sai", so neither its mark nor the panel may say "Đúng". */
+    @Test
+    fun correct_light() {
+        captureRoboImage("src/test/screenshots/LessonScreen_true-false-correct_light.png") {
+            StatementFrame(judging(feedback = AnswerFeedback.CORRECT, answer = FALSE))
+        }
+    }
+
+    /** Scrolled down to both answers. The marks go under them. */
+    @Test
+    @Config(qualifiers = "vi-w360dp-h640dp-xxhdpi")
+    fun wrongFinal_small() = runComposeUiTest {
+        setContent { StatementFrame(wrong) }
+        onNode(isSelectable() and hasText("Sai")).performScrollTo()
+        onRoot().captureRoboImage("src/test/screenshots/LessonScreen_true-false-wrong-final_small.png")
+    }
+
+    /** Scrolled down to both answers, which go under each other. */
     @Test
     @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
-    fun wrongFinal_smallWithLargeText() {
-        captureRoboImage("src/test/screenshots/LessonScreen_true-false-wrong-final_small-large-text.png") {
-            StatementFrame(wrong, fontScale = 2f)
-        }
+    fun wrongFinal_smallWithLargeText() = runComposeUiTest {
+        setContent { StatementFrame(wrong, fontScale = 2f) }
+        onNode(isSelectable() and hasText("False")).performScrollTo()
+        onRoot().captureRoboImage("src/test/screenshots/LessonScreen_true-false-wrong-final_small-large-text.png")
     }
 
     @Test
@@ -2017,20 +2233,29 @@ class TrueFalseScreenshotTest {
 package com.vglstudio.tuthanh.core.exercise.question
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.api.TrueFalseExercise
 import com.vglstudio.tuthanh.core.designsystem.theme.LocalHanziScale
 import com.vglstudio.tuthanh.core.designsystem.theme.MAX_HANZI_SCALE
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
+import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -2086,6 +2311,42 @@ class TrueFalseSmallScreenTest {
 
     private fun boundsOf(option: String) = composeRule.option(option).getUnclippedBoundsInRoot()
 
+    /** Where the letters of [text] in [option] are drawn. Its box can be wider than they are. */
+    private fun lettersOf(option: String, text: String): DpRect {
+        val node = composeRule.onNode(
+            hasText(text) and hasAnyAncestor(isSelectable() and hasAnyDescendant(hasText(option))),
+            useUnmergedTree = true,
+        )
+        val results = mutableListOf<TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val line = results.single()
+        assertEquals("$text is on one line", 1, line.lineCount)
+        val box = node.getUnclippedBoundsInRoot()
+        return with(composeRule.density) {
+            DpRect(box.left + line.getLineLeft(0).toDp(), box.top, box.left + line.getLineRight(0).toDp(), box.bottom)
+        }
+    }
+
+    private fun assertMarkIsInTheMiddleUnder(option: String, mark: String) {
+        val box = boundsOf(option)
+        val word = lettersOf(option, option)
+        val label = lettersOf(option, mark)
+        assertTrue("$mark is under $option", label.top >= word.bottom)
+        val middle = (box.left + box.right).value / 2
+        assertEquals("the middle of $option", middle, (word.left + word.right).value / 2, 0.5f)
+        val iconRight = label.right + Spacing.sm + Sizes.icon
+        assertEquals("the middle of $mark and its icon", middle, (label.left + iconRight).value / 2, 0.5f)
+        // The icon is higher than the label beside it.
+        val markBottom = (label.top + label.bottom + Sizes.icon) / 2
+        assertEquals("as much room above as below", (word.top - box.top).value, (box.bottom - markBottom).value, 0.5f)
+    }
+
+    private fun assertWordIsHalfwayDown(option: String) {
+        val box = boundsOf(option)
+        val word = lettersOf(option, option)
+        assertEquals("$option", (word.top - box.top).value, (box.bottom - word.bottom).value, 0.5f)
+    }
+
     @Test
     fun dialogue() {
         show()
@@ -2125,6 +2386,29 @@ class TrueFalseSmallScreenTest {
         assertAllCanBeRead(ASKED, ANSWERED, MEANING_ASKED, MEANING_ANSWERED, STATEMENT, button = "Tiếp tục")
         assertEquals("side by side", boundsOf("Đúng").top, boundsOf("Sai").top)
         assertEquals(boundsOf("Đúng").bottom, boundsOf("Sai").bottom)
+        assertMarkIsInTheMiddleUnder("Đúng", "Bạn chọn")
+        assertWordIsHalfwayDown("Sai")
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun english_wrongFinal_normalText() {
+        show(feedback = AnswerFeedback.WRONG_FINAL, answer = TRUE, fontScale = 1f, hanziScale = 1f)
+        assertEquals("side by side", boundsOf("True").top, boundsOf("False").top)
+        assertEquals(boundsOf("True").bottom, boundsOf("False").bottom)
+        assertMarkIsInTheMiddleUnder("True", "Your answer")
+        assertMarkIsInTheMiddleUnder("False", "Answer")
+    }
+
+    /** The screen of the design, with the text a little larger. */
+    @Test
+    @Config(qualifiers = "vi-w411dp-h891dp-xxhdpi")
+    fun dialogue_wrongFinal_slightlyLargerText() {
+        show(feedback = AnswerFeedback.WRONG_FINAL, answer = TRUE, fontScale = 1.15f, hanziScale = 1f)
+        assertEquals("side by side", boundsOf("Đúng").top, boundsOf("Sai").top)
+        assertEquals(boundsOf("Đúng").bottom, boundsOf("Sai").bottom)
+        assertMarkIsInTheMiddleUnder("Đúng", "Bạn chọn")
+        assertWordIsHalfwayDown("Sai")
     }
 
     @Test
@@ -2321,6 +2605,44 @@ class TrueFalseTest {
         goOn(AnswerFeedback.WRONG_FINAL, FALSE)
 
         composeRule.onNodeWithText("Chưa đúng. Đáp án: Đúng").assertIsDisplayed()
+    }
+
+    /** The chosen option is read as [texts], the panel opens with [title], and nothing but an answer says [nameOfTrue]. */
+    private fun assertRightAnswerSays(vararg texts: String, title: String, nameOfTrue: String) {
+        val option = composeRule.option(texts.first()).assertIsSelected().assertIsNotEnabled()
+        assertEquals(texts.toList(), option.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
+        val said = composeRule.everythingSaid().lines()
+        assertEquals("the panel", 1, said.count { it == title })
+        assertEquals("only the name of the answer", listOf(nameOfTrue), said.filter { nameOfTrue in it })
+    }
+
+    /** "Sai Đúng" would say the opposite of what the learner did. */
+    @Test
+    fun rightAnswer_whenItIsFalse_isNotCalledTrue() {
+        val goOn = show()
+
+        goOn(AnswerFeedback.CORRECT, FALSE)
+
+        assertRightAnswerSays("Sai", "Đáp án", title = "Chính xác", nameOfTrue = "Đúng")
+    }
+
+    @Test
+    fun rightAnswer_whenItIsTrue_isNotCalledTrueTwice() {
+        val goOn = show(aboutDialogue().copy(answer = true))
+
+        goOn(AnswerFeedback.CORRECT, TRUE)
+
+        assertRightAnswerSays("Đúng", "Đáp án", title = "Chính xác", nameOfTrue = "Đúng")
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
+    fun rightAnswer_inEnglish_isCalledTheAnswer() {
+        val goOn = show()
+
+        goOn(AnswerFeedback.CORRECT, FALSE)
+
+        assertRightAnswerSays("False", "Answer", title = "Correct", nameOfTrue = "True")
     }
 
     @Test
@@ -3010,6 +3332,7 @@ internal interface TrueFalseModule {
     <string name="exercise_true_false_statement_title">Câu này đúng hay sai?</string>
     <string name="exercise_answer_true">Đúng</string>
     <string name="exercise_answer_false">Sai</string>
+    <string name="exercise_true_false_correct">Chính xác</string>
 </resources>
 ```
 
@@ -3024,27 +3347,35 @@ internal interface TrueFalseModule {
     <string name="exercise_true_false_statement_title">Is this statement true or false?</string>
     <string name="exercise_answer_true">True</string>
     <string name="exercise_answer_false">False</string>
+    <string name="exercise_true_false_correct">Correct</string>
 </resources>
 ```
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên `b478376`. Bản release và Hilt chạy trước khi thêm `AudioRowTest.slowButton_showsWhatATapDoes`, trên bản thử cuối của T-014; code chính của bản đó giống hệt từng byte, nhánh chính từ đó chỉ thêm tài liệu.
+- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên `b478376`. Bảng dưới là số của lượt chạy cuối, sau khi sửa C1 và S1: mọi lệnh và mọi đột biến đều chạy lại trên code cuối.
 - **Phải chạy lại:** mục 4 theo đúng thứ tự khi làm task.
 - **Chưa kiểm:** ảnh vẽ trên CI Linux; TalkBack và tiếng thật; R8 với dạng bài thật. Bản release qua được, nhưng `mapping.txt` không có lớp nào của `core.exercise`: chưa màn nào dùng module nên R8 bỏ hết. Bản release này không chứng minh gì về dạng bài.
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| `:core:designsystem:testDebugUnitTest :core:exercise:testDebugUnitTest` | Khung, trước khi có code | 531 test, 51 đỏ (2 và 49). Biên dịch qua |
+| `:core:designsystem:testDebugUnitTest :core:exercise:testDebugUnitTest` | Khung, trước khi có code | 538 test, 58 đỏ (2 và 56). Biên dịch qua |
 | `:core:designsystem:ktlintCheck :core:exercise:ktlintCheck` | Khung, rồi code cuối | Qua |
-| `testDebugUnitTest`, `verifyRoborazziDebug` của hai module | Code cuối | 270 và 261 test, 0 đỏ; ảnh khớp. Ghi lại ảnh không đổi byte nào |
-| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3326 test, 0 lỗi, 180 ảnh |
+| `testDebugUnitTest`, `verifyRoborazziDebug` của hai module | Code cuối | 270 và 268 test, 0 đỏ; ảnh khớp. Ghi lại ảnh không đổi byte nào |
+| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3333 test, 0 lỗi, 182 ảnh |
 | `:app:assembleStagingRelease` | Code cuối | Qua; xem "Chưa kiểm" |
 | `:app:hiltJavaCompileStagingDebug`, `:app` phụ thuộc tạm `:core:exercise` và một `@EntryPoint` lấy `ExerciseTypeRegistry` | Code cuối | Qua; code sinh ra có `ImmutableSet.<ExerciseType<?>>of(new ChooseMeaning(), new TrueFalse())`. Đã gỡ |
-| `DesignCompare.java`, như mục 4 | Ảnh của code cuối | `LessonScreen_true-false_light` khác 3,9% điểm ảnh, chỉ ở các chỗ của mục 3.1, viền chữ, thanh trạng thái và vạch điều hướng. Sáu ảnh của T-014 như cũ. Phiên chính đã xem cả 9 ảnh ngày 2027-01-02, và từ đó không ảnh nào đổi |
-| 58 đột biến của mục 4 | Code cuối | Cả 58 có test đỏ, không lỗi biên dịch: 53 có câu khẳng định bắt, 5 chỉ có ảnh chuẩn bắt. Sau khi thêm `slowButton_showsWhatATapDoes` đã chạy lại 17 dòng (m32, m33, m37, m38, m39, m42 tới m53); 41 dòng kia là số của lượt trước, ở các file mà test này không đo |
+| `DesignCompare.java`, như mục 4 | Ảnh của code cuối | `LessonScreen_true-false_light` khác 3,9% điểm ảnh, chỉ ở các chỗ của mục 3.1, viền chữ, thanh trạng thái và vạch điều hướng. Sáu ảnh của T-014 như cũ |
+| Xem ảnh | 11 ảnh của code cuối | Phiên chính đã xem 9 ảnh của bản thử trước ngày 2027-01-02; 8 ảnh trong đó không đổi byte nào. Ba ảnh mới hay đổi (`LessonScreen_true-false-correct_light`, `LessonScreen_true-false-wrong-final_small`, `LessonScreen_true-false-wrong-final_small-large-text`) đã mở xem khi chạy thử, chờ người duyệt xem |
+| 71 đột biến của mục 4 | Code cuối | Cả 71 có test đỏ, không lỗi biên dịch: 66 có câu khẳng định bắt, 5 chỉ có ảnh chuẩn bắt |
 
 **Tương phản.** Pinyin 12 sp trên bong bóng bên phải, thanh 1 tới 5: bản sáng 4,88 / 5,11 / 5,31 / 5,21 / 5,72; bản tối 6,38 / 6,72 / 5,39 / 5,42 / 5,50. Bong bóng bên trái từ 6,15. Đều qua 4,5:1. Số tính từ mã màu, không đo trên ảnh.
+
+**Lỗi tìm ra khi chạy thử.** Cả hai do rà soát độc lập thấy trên ảnh của bản thử trước; test viết trước, đỏ trên code của bản đó, xanh sau khi sửa (cách sửa ở mục 3.1):
+
+- **C1, chặn:** chọn đúng đáp án "Sai" thì lựa chọn đọc "Sai, Đúng" và bảng mở bằng "Đúng", ngược nghĩa. Không test nào của bản trước đọc nhãn ở trạng thái trả lời đúng của dạng này, và không ảnh nào chụp trạng thái đó. Ba test `rightAnswer_...` của `TrueFalseTest` và ảnh `LessonScreen_true-false-correct_light.png` giữ chỗ này.
+- **S1:** nhãn rơi xuống dưới chữ thì nằm sát trái trong khi chữ căn giữa. Tâm nhãn lệch tâm lựa chọn 17 dp ở 360 (vi), 7,5 dp ở 360 (en), 25 dp ở 411 chữ 115%. Ba test ở dòng "Nhãn kết quả nằm dưới chữ" của bảng mục 4 giữ chỗ này, tới 0,5 dp.
+- Ảnh `LessonScreen_true-false-wrong-final_small-large-text.png` của bản trước chụp đầu câu nên không thấy lựa chọn nào. Test chụp giờ cuộn tới hai lựa chọn.
 
 **Số trong test đã chỉnh khi có code thật:**
 
@@ -3067,14 +3398,14 @@ internal interface TrueFalseModule {
 
 ## 6. Ảnh hưởng chéo
 
-- File hoặc thành phần dùng chung bị chạm: `AnswerOption.kt` và `AnswerOptionTest.kt` của `:core:designsystem`; `QuestionParts.kt`, `QuestionAudio.kt`, `FrameFixture.kt` của `:core:exercise`.
+- File hoặc thành phần dùng chung bị chạm: `AnswerOption.kt` và `AnswerOptionTest.kt` của `:core:designsystem`; `ExerciseType.kt`, `FeedbackPanel.kt`, `QuestionParts.kt`, `QuestionAudio.kt`, `FrameFixture.kt` của `:core:exercise`.
 - **T-014** đã merge (mục 1).
-- **T-013** không chạy cùng đợt song song với task này: hai task cùng dựng trên khung và cùng các file test dùng chung. Task merge sau thì so lại bảng mã ở mục 3.1 của plan mình.
-- Thứ tự chạy: T-022, rồi T-013 (`depends_on` của ticket T-013 đã ghi T-022).
+- **T-022 chạy trước T-013.** Plan T-013 dựng trên code của T-022 (`depends_on` của ticket T-013 đã ghi T-022), nên hai task không chạy song song: T-022 merge xong, phiên T-013 mới so bảng mã của plan mình rồi bắt đầu. T-022 merge khác plan này thì T-013 phải ghép lại.
 
 **Cho ticket sau:**
 
 - T-013: muốn một nút nghe chỉ có hình, không có nền riêng thì dùng `SoundIconButton`; muốn vẽ lựa chọn theo bố cục khác hàng dọc thì dùng `QuestionOption`.
+- Dạng bài sau này có lựa chọn tên "Đúng", hay có chữ lựa chọn căn giữa: đặt `correctTitle` của `ExerciseType`, `correctLabel` và `markAlignmentUnder` của `QuestionOption`, như `TrueFalse`. Dạng khác không đặt gì.
 - T-015, người soạn nội dung: `speaker` hiện đúng như dữ liệu ghi. Bài mẫu của hợp đồng ghi "A", "B"; muốn người học thấy "Người hỏi" như thiết kế thì dữ liệu phải ghi như vậy. Người nói đầu tiên đứng bên trái. Một người phải ghi cùng một tên ở mọi lượt, không thì đổi bên.
 - T-020: **kiểm lại R8.** Khi `:app` mở được màn bài học, chạy `:app:assembleStagingRelease`, tìm `core.exercise.question.TrueFalse` trong `app/build/outputs/mapping/stagingRelease/mapping.txt`, rồi mở bản release trên máy và làm một câu đúng sai.
 - T-020: kiểm trên máy thật với TalkBack: mỗi lượt thoại đọc tên, câu, rồi nghĩa; tên đọc bằng giọng tiếng Việt, câu bằng giọng tiếng Trung; hai lựa chọn đọc là một nhóm; nút chậm chỉ đọc tên một lần.
@@ -3094,8 +3425,10 @@ internal interface TrueFalseModule {
 3. Mặt người nói là một biểu tượng chung. Đề xuất: đồng ý, tới khi hợp đồng dữ liệu có ảnh người nói.
 4. Sóng âm đổi màu cả hàng khi đang phát, không chạy theo tiếng. Đề xuất: đồng ý. Muốn chạy theo tiếng thì `:core:audio` phải báo vị trí đang phát, là ticket khác.
 5. Đoạn có chữ thì tiếng không tự phát; chỉ câu không có chữ mới tự phát một lần. Đề xuất: đồng ý, theo T-021.
-6. Hai lựa chọn xếp dọc khi chữ rất lớn. Thiết kế không vẽ trường hợp này. Đề xuất: đồng ý.
+6. Với chữ rất lớn, bố cục hai lựa chọn đổi giữa chừng: lúc đang chọn thì cạnh nhau, tới khi có nhãn kết quả thì chuyển sang xếp dọc, vì nhãn cần rộng hơn nửa màn. Ví dụ 360 x 640, chữ 200%: `TrueFalseSmallScreenTest.dialogue` thấy cạnh nhau, `TrueFalseSmallScreenTest.dialogue_wrongFinal` thấy xếp dọc. Thiết kế không vẽ trường hợp này. Đề xuất: đồng ý. Lúc đổi thì câu đã khóa nên không chạm nhầm được; cách khác là xếp dọc ngay từ đầu, hai lựa chọn khi đó tốn thêm một hàng trên màn thấp.
 7. **`scripts/plan-check.py` không kiểm phần ảnh thiết kế của plan này.** Quy tắc 4 của nó chỉ chạy khi plan nhắc tên script shell so ảnh, và khi chạy thì chỉ nhận ảnh chuẩn ở `feature/lesson/src/test/screenshots/`. Ảnh `LessonScreen_true-false_light` nằm ở `core/exercise/src/test/screenshots/`, nên quy tắc sẽ báo thiếu dù ảnh có thật. Plan không nhắc tên script đó, nên "plan-check qua" không nói gì về ảnh này. Ảnh được kiểm bằng: screenshot test cùng tên trong `:core:exercise` (`verifyRoborazziDebug`, chạy trong `check.sh` và CI); lệnh `DesignCompare.java` ở mục 4, tỉ lệ ở mục 4.1; và người duyệt mở cặp ảnh. Đồng ý cách kiểm này không? Đề xuất: đồng ý.
+8. Trả lời đúng ở dạng này: lựa chọn ghi "Đáp án" kèm dấu tích, bảng mở bằng "Chính xác", khác các dạng còn lại (đều ghi "Đúng"). Đề xuất: đồng ý. Giữ "Đúng" thì chọn đúng đáp án "Sai" sẽ đọc thành "Sai, Đúng". Chữ đã có trong `design/README.md`, mục 2.1.
+9. Nhãn kết quả nằm dưới chữ thì căn giữa, chỉ ở dạng này. Các dạng khác vẫn căn trái, như chữ lựa chọn của chúng. Đề xuất: đồng ý.
 
 ## 9. Quyết định duyệt
 
