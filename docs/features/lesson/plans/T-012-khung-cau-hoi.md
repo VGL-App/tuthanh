@@ -70,7 +70,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Gói mới `com
 **Khác thiết kế, biết trước, không phải lỗi của task này:**
 
 1. Không có nút cờ báo lỗi ở tiêu đề bảng (KB-7, lát sau).
-2. Phần đã qua của thanh tiến độ dài hơn một ít và có khấc; T-010 sửa `ProgressBar`.
+2. Phần đã qua của thanh tiến độ dài hơn một ít và có khấc; T-010 sửa `ProgressBar`. T-010 đã merge (như thứ tự ở `RUN-20270102-03`) thì không còn khác biệt này, và cả chín ảnh phải có thanh mới.
 3. Pinyin trong lời giải thích ("dōngxi") vẽ bằng `bodyMedium`, thiết kế dùng `pinyinSmall`: dữ liệu không đánh dấu đoạn nào là pinyin.
 4. Chữ Hán lớn cao hơn khoảng 7 px ảnh so với ảnh thiết kế; đây là hình của T-008.
 
@@ -2558,7 +2558,7 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 - File hoặc thành phần dùng chung bị chạm: không sửa file nào, chỉ thêm vào `:core:exercise`.
 - **T-009 và T-011** phải merge trước: khung dùng các thành phần của T-009 và `LessonStage`, `LessonProgress`, `AnswerFeedback`, `isRight` của T-011; test dùng `LessonRunFixture.kt`.
 - **T-010** sửa `ProgressBar`, nên đổi hình thanh trên của cả chín ảnh. Ticket nào merge sau thì ghi lại chín ảnh đó: T-010 chạy sau thì chín ảnh phải có trong mục 3.2 của nó.
-- T-010 có hàm `hanziInText` trong `:core:designsystem`, `internal`, làm gần giống `markChinese`. Bản của T-012 gắn thêm dấu câu toàn khổ, xử lý chữ ngoài BMP và có cỡ `hanziInline`. Không gộp ở task này.
+- T-010 có hàm `hanziInText` trong `:core:designsystem`, công khai, làm gần giống `markChinese`. Bản của T-012 gắn thêm dấu câu toàn khổ, xử lý chữ ngoài BMP và có cỡ `hanziInline`. Không gộp ở task này.
 - Đề xuất thứ tự chạy: T-009 và T-011, rồi T-010 nếu kịp, rồi T-012; sau đó T-021, T-013, T-014, T-022.
 - Chưa đề xuất về dự án mẫu: khung này là của màn bài học.
 

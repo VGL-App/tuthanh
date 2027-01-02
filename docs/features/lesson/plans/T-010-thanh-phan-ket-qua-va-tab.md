@@ -3622,7 +3622,7 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 
 - T-009 chưa merge: không bắt đầu. T-012 đã merge: cập nhật mục 3.2 trước khi bắt đầu (mục 6).
 - Một số đo ở mục 3.1 chỉ đạt được bằng cách đổi số trong test hay đổi token: dừng. Hàm phụ trợ của T-007, T-008 đổi tên hay chữ ký thì chỉ sửa lời gọi, không dừng.
-- Một ảnh chuẩn có sẵn, trong hay ngoài mục 3.2, đổi ở chỗ không phải thanh tiến độ và không phải nhiễu vẽ dưới ngưỡng so ảnh: dừng.
+- Một ảnh chuẩn có sẵn, trong hay ngoài mục 3.2, đổi ở chỗ không phải thanh tiến độ và không phải nhiễu vẽ dưới ngưỡng so ảnh: dừng. Ngoại lệ: ba ảnh của T-009 mà T-009 đã lấy từ CI Linux, nay ghi trên macOS chỉ lệch thêm ở mép chữ, không quá 1 điểm ảnh, thì không dừng; lấy ảnh CI theo mục 3.4.
 - Giá trị hay vùng của `ProgressBarRangeInfo` phải đổi để test của T-009 hay `:feature:loading` xanh: dừng.
 
 ## 8. Câu hỏi cho người duyệt
