@@ -1,16 +1,16 @@
 ---
 ticket: T-021
 title: Module core:exercise, loa, thiếu file và công tắc Pinyin
-status: draft
+status: approved
 version: 1
 risk_score:
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -4204,8 +4204,8 @@ private const val PANEL_MAX_SHARE = 2f / 3
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-04.md`, mục 1.
 
 ## 10. Nhật ký thực hiện

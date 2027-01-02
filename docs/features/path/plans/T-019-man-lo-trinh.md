@@ -1,16 +1,16 @@
 ---
 ticket: T-019
 title: Màn lộ trình
-status: draft
+status: approved
 version: 1
 risk_score: 7
 risk_level: medium
 token_estimate: 15M
 blocking_points: []
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -3440,8 +3440,8 @@ Không ảnh chuẩn nào đổi sau lần sửa này.
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-04.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
