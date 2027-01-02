@@ -20,7 +20,7 @@ lane:
 
 Vẽ trang Học trong `:feature:path` từ các trạng thái mà `PathViewModel` của T-018 đã có: khung chờ, đã tải, lỗi, trống, lộ trình cũ kèm dòng báo, lý do khóa. Thêm `PathRoute` nối màn với ViewModel và `pathScreen(onOpenLesson)` để T-020 đăng ký. Toàn bộ code, test và khung rỗng nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 80 test mới, trong đó 17 screenshot test.
 
-**Nền.** Nhánh chính ở `408b343` đã có T-018. **T-009 và T-010 chưa merge**; màn dùng thành phần của T-010, và T-010 dựng trên T-009. Lần chạy thử dùng bản ghép của cả đợt 3, có cả hai. Sau khi cả hai merge phải chạy lại mục 4 trên nhánh chính.
+**Nền.** Nhánh chính ở `b5d7986`, đã có mọi ticket mà màn cần: T-018 (`PathViewModel`) và T-010 (thành phần giao diện). Lần chạy thử ở mục 4.1 làm trên đúng nền này.
 
 ## 2. Hiểu yêu cầu
 
@@ -1418,6 +1418,11 @@ private val Syllable =
 | Tạo | `feature/path/src/test/screenshots/PathScreen_refresh-failed_light.png` | Ảnh chuẩn mới |
 | Tạo | `feature/path/src/test/screenshots/PathScreen_refresh-retrying_dark.png` | Ảnh chuẩn mới |
 | Tạo | `feature/path/src/test/screenshots/PathScreen_retake_light.png` | Ảnh chuẩn mới |
+| Tạo | `docs/features/path/design/review/summary.md` | Do `scripts/design-compare.sh path` sinh ra |
+| Tạo | `docs/features/path/design/review/PathScreen_default_dark_compare.png` | Do `scripts/design-compare.sh path` sinh ra |
+| Tạo | `docs/features/path/design/review/PathScreen_default_light_compare.png` | Do `scripts/design-compare.sh path` sinh ra |
+| Tạo | `docs/features/path/design/review/PathScreen_error_light_compare.png` | Do `scripts/design-compare.sh path` sinh ra |
+| Tạo | `docs/features/path/design/review/PathScreen_loading_light_compare.png` | Do `scripts/design-compare.sh path` sinh ra |
 
 Không sửa file có sẵn nào.
 
@@ -1444,10 +1449,10 @@ Không có. Plan chỉ tạo file mới, không sửa hay xóa file nào, nên 4
 
 Thứ tự làm:
 
-1. Chắc rằng T-009 và T-010 đã có trên nhánh đang làm.
-2. Viết 7 file test, `robolectric.properties`, 3 file khung (cuối mục này), và bản thật của hai file chữ cùng `PathNavigation.kt`. Chưa viết `Milestone.kt`, `PathList.kt`, `StageHeader.kt`, `HomeTopBar.kt`, `PathTexts.kt`, `RefreshNotice.kt`. Chạy lệnh test bên dưới, phải thấy 123 test, 61 đỏ, 62 xanh. Commit test gồm các file đó.
-3. Viết các file còn lại của mục 3.1, đè lên khung. Chạy lại: 123 test xanh.
-4. Ghi ảnh, mở xem cả 17 ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code và 17 ảnh.
+1. Viết 7 file test, `robolectric.properties`, 3 file khung (cuối mục này), và bản thật của hai file chữ cùng `PathNavigation.kt`. Chưa viết `Milestone.kt`, `PathList.kt`, `StageHeader.kt`, `HomeTopBar.kt`, `PathTexts.kt`, `RefreshNotice.kt`. Chạy lệnh test bên dưới, phải thấy 123 test, 61 đỏ, 62 xanh. Commit test gồm các file đó.
+2. Viết các file còn lại của mục 3.1, đè lên khung. Chạy lại: 123 test xanh.
+3. Ghi ảnh, mở xem cả 17 ảnh, rồi chạy `scripts/check.sh`.
+4. Chạy `scripts/design-compare.sh path`, mở xem bốn ảnh ghép. Commit code gồm code, 17 ảnh chuẩn và năm file của `docs/features/path/design/review/`; dán `summary.md` vào mô tả PR.
 
 ```bash
 ./gradlew :feature:path:testDebugUnitTest --rerun --continue
@@ -1482,10 +1487,23 @@ Thứ tự làm:
 | Ảnh cùng tên thiết kế | Screenshot test | `PathScreen_default_light`, `PathScreen_default_dark`, `PathScreen_loading_light`, `PathScreen_error_light` |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi` | `PathScreen_default_small`, `PathScreen_loading_small`; chữ 200%: `PathScreen_default_large-font_small`, `PathScreen_refresh-failed_large-font_small`, `PathScreen_error_large-font_small` |
 | Ảnh thêm, thiết kế không vẽ | Screenshot test | `PathScreen_retake_light`, `PathScreen_refresh-failed_light`, `PathScreen_refresh-retrying_dark`, `PathScreen_lock-reason_light`, `PathScreen_empty_light`, `PathScreen_default_en`; thẻ báo ở khung thấp: `PathScreen_refresh-failed_landscape`, `PathScreen_refresh-failed_large-font_short` |
-| Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 17 ảnh, so bốn ảnh cùng tên với `design/screens/`. Khác biệt được phép ở mục 3.1 |
+| Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 17 ảnh chuẩn và bốn ảnh ghép do `scripts/design-compare.sh path` sinh ra. Khác biệt được phép ở mục 3.1 |
 | Trình đọc màn hình thật | Kiểm tra thủ công (máy thật: TalkBack) | Làm khi T-020 đã nối màn vào app: nghe một bài đã xong, bài nổi bật, bài khóa, và `Snackbar` khi chạm bài khóa |
 
-Các ảnh `PathScreen_locked-*`, `PathScreen_review-due_light` và `CheckpointScreen_*` trong `design/screens/` thuộc lát sau, chưa có ticket.
+Tám ảnh còn lại của gói thiết kế do bốn ticket sau vẽ:
+
+- Ảnh thiết kế của ticket khác (T-023): `PathScreen_locked-previous_light`, `PathScreen_locked-score_light`
+- Ảnh thiết kế của ticket khác (T-024): `PathScreen_review-due_light`
+- Ảnh thiết kế của ticket khác (T-025): `PathScreen_locked-premium_light`
+- Ảnh thiết kế của ticket khác (T-026): `CheckpointScreen_failed_light`, `CheckpointScreen_intro_light`, `CheckpointScreen_passed_light`, `CheckpointScreen_question_light`
+
+So với thiết kế, sau `scripts/check.sh`:
+
+```bash
+scripts/design-compare.sh path
+```
+
+Script ghi bốn ảnh ghép và `summary.md` vào `docs/features/path/design/review/`, commit cùng PR (`docs/ops/design-workflow.md`, mục 6). Kết quả phải có: bốn ảnh của ticket này có tỉ lệ khác, gần với bảng ở mục 4.1; tám ảnh trên ghi "thiếu ảnh chuẩn screenshot", đúng như dự kiến. Tỉ lệ khác không chặn merge. Nó cao hơn mức lệch thật, vì ảnh thiết kế có thanh trạng thái 24 dp và thanh tab, còn ảnh của màn thì không.
 
 Ghi ảnh, rồi trả mọi ảnh ngoài mục 3.2 bằng `git checkout -- <ảnh>`. Chỉ 17 ảnh mới được thêm:
 
@@ -3208,19 +3226,23 @@ internal object PathTestTags {
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code, test và khung của plan, ngày 2027-01-02, máy macOS, trên **bản ghép**: nhánh chính `408b343` cộng code và ảnh của cả đợt 3, trong đó có T-009 và T-010. Hai ticket đó chưa merge, nên khi bắt đầu task vẫn chạy lại mục 4.
+- **Đã chạy thử** toàn bộ code, test và khung của plan, ngày 2027-01-02, máy macOS, trên nhánh chính `b5d7986` cộng đúng các file ở mục 3.2.
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
 | `./gradlew :feature:path:testDebugUnitTest --rerun --continue` | khung | 123 test, 61 đỏ, 62 xanh |
 | Lệnh trên | code | 123 test xanh |
-| `./gradlew` verifyRoborazziDebug, testDebugUnitTest, ktlintCheck, lintDebug của `:feature:path`; `checkModuleDependencies` | code, kèm 17 ảnh | xanh |
-| `bash scripts/check.sh` trọn bộ | code, kèm 17 ảnh | QUA: 3153 test, 0 lỗi, 154 ảnh; `:feature:path` 123 test |
+| `./gradlew :feature:path:verifyRoborazziDebug :feature:path:testDebugUnitTest --rerun --continue` | code, 17 ảnh ghi ở lần chạy trước | xanh, không ảnh nào phải ghi lại |
+| `./gradlew :feature:path:ktlintCheck` | code | xanh |
+| `bash scripts/check.sh` trọn bộ | code, kèm 17 ảnh | QUA: 3154 test, 0 lỗi, 154 ảnh; `:feature:path` 123 test |
 | `./gradlew :app:assembleStagingRelease` | code | xanh. Chưa nơi nào mở màn này, nên lúc chạy thật sau R8 chưa được kiểm |
+| `scripts/design-compare.sh path` | code, kèm 17 ảnh | chạy xong, kết quả ở cuối mục này |
 
 - **Test đỏ đúng lý do** trên khung: không thấy node, không có chữ, danh sách rỗng, chưa tải lộ trình (`expected 1 but was 0`). Không có lỗi biên dịch.
-- **Đột biến:** cả 46 dòng của bảng ở mục 4 đều đỏ trên code cuối. Một script chạy liền, mỗi đột biến một lượt riêng với đúng test của nó.
-- **Chưa chạy:** máy ảo, máy thật, Linux. 17 ảnh ghi trên macOS (mục 3.4).
+- **Đột biến:** mỗi đột biến chạy riêng một lượt với đúng test của nó. Code của màn giống hệt nhau ở hai nền.
+  - Trên `b5d7986`, 11 dòng đều đỏ: p18, p19, p21, p24, p26, p27, p30, p31, p35, p41, p46.
+  - Trên bản ghép trước đó (`408b343` cộng code của đợt 3, trước khi đợt 3 merge), cả 46 dòng đều đỏ. 35 dòng còn lại chưa chạy lại trên `b5d7986`.
+- **Chưa chạy:** máy ảo, máy thật, Linux. 17 ảnh ghi trên macOS (mục 3.4). Vì vậy `\p{IsHan}` của `hanziInText` chưa được thử với bộ regex của Android (mục 6, việc của T-020).
 
 **Lỗi tìm ra khi chạy thử, đã sửa trong plan:**
 
@@ -3246,14 +3268,17 @@ internal object PathTestTags {
 
 15 ảnh cũ không đổi sau các sửa này. Hai ảnh mới là `PathScreen_refresh-failed_landscape` và `PathScreen_refresh-failed_large-font_short`.
 
-**So với thiết kế.** Đã mở cả 17 ảnh và so bốn ảnh cùng tên, sau khi dời 24 dp của thanh trạng thái, bằng `python3 ~/.local/share/tuthanh/drafts/t019-tools/cmp.py`, một script tạm ngoài repo viết bằng Pillow: dời ảnh của app xuống 24 dp, tìm độ lệch dọc khớp nhất, đếm điểm ảnh lệch quá 40/255 ở từng vùng. Chưa chạy script so ảnh thiết kế của repo (`docs/ops/design-workflow.md`): script đó xét cả 12 ảnh của gói, mà 8 ảnh thuộc các lát chưa có ticket nên chưa có ảnh để so:
+**So với thiết kế.** `scripts/design-compare.sh path` cho kết quả dưới đây; đã mở cả bốn ảnh ghép. Tám ảnh của T-023 tới T-026 được ghi "thiếu ảnh chuẩn screenshot", đúng như dự kiến.
 
-| Ảnh | Kết quả |
-| --- | --- |
-| `PathScreen_default_light`, `PathScreen_default_dark` | Vị trí, cỡ, màu khớp; mỗi vùng lệch 1 tới 3% điểm ảnh, nhìn thấy là nét chữ mảnh hơn một chút. Chữ của thanh đầu thấp hơn 1 điểm ảnh |
-| `PathScreen_loading_light` | So bằng mắt thì khớp. Khung chờ nhạt hơn ngưỡng của script so ảnh, nên không có tỉ lệ lệch |
-| `PathScreen_error_light` | Phần thông báo lệch 1,36% sau khi dời thêm 56 dp, là phần chênh do ảnh không có thanh tab |
+| Ảnh | Điểm ảnh khác | Nhìn thấy trên ảnh ghép |
+| --- | --- | --- |
+| `PathScreen_default_light` | 20,6% | Cùng bố cục, chữ và màu. Lệch vì ảnh thiết kế thấp hơn 24 dp (thanh trạng thái), có thanh tab, và các khác biệt 1, 2 ở mục 3.1 |
+| `PathScreen_default_dark` | 22,3% | Như trên |
+| `PathScreen_loading_light` | 0,9% | Cùng bố cục, lệch 24 dp. Khung chờ nhạt hơn ngưỡng của script nên hầu như không được đếm |
+| `PathScreen_error_light` | 4,4% | Ảnh thiết kế có chuỗi ngày và số phút, màn thì ẩn (KB-7). Thông báo của màn thấp hơn 32 dp: 56 dp vì không có thanh tab, trừ 24 dp của thanh trạng thái |
 
+- Để bỏ phần lệch do hai thanh, một script tạm ngoài repo (`~/.local/share/tuthanh/drafts/t019-tools/cmp.py`) dời ảnh rồi so từng vùng: ở hai ảnh `default`, mỗi vùng lệch 1 tới 3% điểm ảnh, nhìn thấy là nét chữ mảnh hơn một chút; thông báo lỗi lệch 1,36%.
+- Câu "Máy chủ chưa trả lời. Tiến độ của bạn vẫn còn." nằm trọn một dòng ở khung 411 dp, như thiết kế (ảnh `PathScreen_error_light`).
 - Thẻ "Chưa cập nhật được lộ trình" so với thẻ "12 từ đến hạn ôn" ở `PathScreen_review-due_light`: lề, góc bo, cỡ biểu tượng và kiểu nút giống. Câu báo ngắt thành hai dòng ở khung 411 dp.
 
 ## 5. Chấm rủi ro
@@ -3272,9 +3297,9 @@ internal object PathTestTags {
 ## 6. Ảnh hưởng chéo
 
 - File hoặc thành phần dùng chung bị chạm: không sửa file nào, chỉ thêm vào `:feature:path`.
-- **T-010** phải merge trước: màn dùng `ToneMarker`, `Skeleton`, `StateMessage`, `hanziInText` và `ProgressBar` mới của ticket đó. **T-009** phải merge trước T-010; màn không dùng trực tiếp thành phần nào của T-009.
+- Màn dùng `ToneMarker`, `Skeleton`, `StateMessage`, `hanziInText` và `ProgressBar` của T-010, đã có trên nhánh chính.
 - Đổi sau này ở `ToneMarker`, `AppButton`, `ProgressBar`, `StateMessage` hay `Skeleton` làm lệch ảnh của màn này: ticket đổi chúng phải ghi lại ảnh và đưa ảnh vào mục 3.2 của mình.
-- Đề xuất thứ tự chạy: T-009, T-010, T-019, rồi T-020.
+- Đề xuất thứ tự chạy: T-019 trước T-020, và trước T-023 tới T-026.
 - Chưa đề xuất về dự án mẫu: màn này là của riêng app.
 
 **Cho ticket sau:**
@@ -3287,14 +3312,14 @@ internal object PathTestTags {
 - T-020, lý do khóa còn trong ViewModel khi rời tab giữa chừng, nên quay lại tab thì `Snackbar` hiện lại một lần. Không muốn vậy thì gọi `onLockNoticeDismissed()` khi đổi tab.
 - T-020, vị trí cuộn giữ bằng `rememberSaveable`: đổi tab phải dùng `saveState` và `restoreState`, không thì trang cuộn lại từ đầu.
 - T-020: thử trên bản staging release và nghe TalkBack trên máy thật (mục 4).
+- T-020, chữ Hán trong tên bài trên Android thật: `hanziInText` của T-010 tìm chữ Hán bằng `\p{IsHan}`, và tới nay chỉ chạy trên JVM của Robolectric, không phải bộ regex của Android. Mở thử trên emulator, hoặc đưa vào kịch bản máy của T-020: lộ trình có một tên bài lẫn chữ Hán hiện ra, app không dừng, chữ Hán đúng phông.
 - Ticket nào thêm `loading` cho `AppButton` hay chỗ đặt nút cho `InfoCard`: thay thẻ `RefreshNotice` tự dựng trong `RefreshNotice.kt`.
-- Lát 2: bảng giải thích lý do khóa thay cho `Snackbar`, và dòng bài đã xong bấm được.
-- Lát 5: hàng "Thi vượt chặng" đẩy chặng khóa xuống 68 dp, phải sửa số ở `rows_areWhereTheDesignHasThem`.
+- T-023 (lát 2): bảng giải thích lý do khóa thay cho `Snackbar`, và dòng bài đã xong bấm được.
+- T-026 (lát 5): hàng "Thi vượt chặng" đẩy chặng khóa xuống 68 dp, phải sửa số ở `rows_areWhereTheDesignHasThem`.
 
 ## 7. Điều kiện dừng riêng
 
-- T-009 hay T-010 chưa merge: không bắt đầu.
-- Trên code đã merge, số đo ở mục 3.1 chỉ đạt được bằng cách đổi số trong test: dừng. Hàm của T-009 hay T-010 chỉ đổi tên hay chữ ký thì sửa lời gọi, không dừng.
+- Số đo ở mục 3.1 chỉ đạt được bằng cách đổi số trong test: dừng. Hàm của `:core:designsystem` chỉ đổi tên hay chữ ký thì sửa lời gọi, không dừng.
 
 ## 8. Câu hỏi cho người duyệt
 
@@ -3305,7 +3330,6 @@ internal object PathTestTags {
 5. Thẻ "Chưa cập nhật được lộ trình" ghim dưới thanh đầu, không cuộn theo danh sách? Đề xuất: đồng ý, vì trang thường đang cuộn ở giữa. Trả lời (AI theo ADR-1008): đồng ý ở khung bình thường. Khung thấp hay chữ lớn thì thẻ thay chỗ thanh đầu, vẫn không đủ thì vào đầu danh sách (mục 3.1).
 6. Chỉ tự cuộn khi thẻ nổi bật chưa nằm trọn trong khung? Spec ghi trang tự cuộn tới bài nổi bật, còn ảnh thiết kế đứng ở đầu trang với thẻ nằm trọn trong khung. Đề xuất: đồng ý, hai bên khi đó cùng đúng. Trả lời (AI theo ADR-1008): đồng ý. Đây là cách duy nhất khớp cả spec lẫn ảnh thiết kế.
 7. Lộ trình không có bài nào thì hiện trang "Chưa có bài học" kèm nút thử lại? Đề xuất: đồng ý. Trả lời (AI theo ADR-1008): đồng ý, đã thêm tiêu chí vào spec `path`, KB-7.
-8. Tiêu chí E là 2 nên phải chạy thử bằng `scripts/check.sh` trước khi duyệt, mà T-009 và T-010 chưa merge. Đề xuất: duyệt theo kết quả trên bản ghép (mục 4.1), và chạy lại mục 4 khi bắt đầu task. Trả lời (AI theo ADR-1008): đồng ý.
 
 ## 9. Quyết định duyệt
 
