@@ -1,7 +1,7 @@
 ---
 ticket: T-019
 title: Màn lộ trình
-status: approved
+status: done
 version: 1
 risk_score: 7
 risk_level: medium
@@ -3445,3 +3445,15 @@ Không ảnh chuẩn nào đổi sau lần sửa này.
 - **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-04.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-04, phiên bản plan 1
+
+- **Kết quả:** đã merge (96439cc)
+- **Nhánh, PR:** `claude/T-019-man-lo-trinh`, PR #29
+- **Đã làm:** màn lộ trình với mọi trạng thái của lát 1, `PathRoute` và `pathScreen(onOpenLesson)`; chưa nối vào app (T-020). 42 file mới, đúng mục 3.2; các file chữ trùng từng byte khối code của plan
+- **Test viết trước:** 7432420, 127 test ở `:feature:path`, 65 đỏ đúng lý do. Code kèm 17 ảnh và `design/review` ở c408de1, không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 6 ghi chú
+- **Kết quả CI:** xanh ngay lần đầu, ảnh vẽ trên macOS khớp với Linux, gồm `PathScreen_lock-reason_light` có bóng; trên máy `scripts/check.sh` qua, 3205 test, 159 ảnh, `:app:assembleStagingRelease` qua; 44/44 đột biến mà mục 4 ghi chạy lại đều đỏ đúng test
+- **Lệch so với plan:** chỉ cách làm: chép file từ bản nháp rồi so với plan; `scripts/design-compare.sh path` chạy trước `check.sh` để `design/review` nằm cùng commit code
+- **Việc còn lại:** T-020 nối màn vào app và nghe TalkBack trên máy thật; T-023 cho chạm bài mở không nổi bật, và giữ "x/y bài" trong mép khi chặng nhiều bài (đã ghi vào ticket); máy chủ không được trả trùng mã bài, số phút 0 hay mục tiêu ngày 0
+- **Cần người xem:** 17 ảnh `PathScreen_*` ở `feature/path/src/test/screenshots/`, ảnh so với thiết kế ở `docs/features/path/design/review/`

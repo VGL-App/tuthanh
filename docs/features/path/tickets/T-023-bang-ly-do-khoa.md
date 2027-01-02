@@ -26,6 +26,8 @@ Làm `path` lát 2: chạm bài khóa thì hiện bảng nói rõ lý do và l�
 - Bảng lý do khóa vì chưa xong bài trước (KB-4, trừ nút thi vượt) và vì điểm chưa đủ (KB-5).
 - Phần còn lại của KB-1 và KB-3 thuộc lát 2: bài đang dở, số phút còn lại, kết quả chưa gửi, hai khóa trên một trang.
 - Chạm bài đã xong để học lại.
+- Chạm được cả bài đang mở mà không phải bài nổi bật (ví dụ bài trong chặng đã vượt), không chỉ bài đã xong (rà soát PR #29).
+- Thanh đoạn của chặng nhiều bài (từ khoảng 35 bài, khung 360 dp, chữ 200%): "x/y bài" không bị đẩy ra ngoài mép, có test.
 
 **Không bao gồm:**
 

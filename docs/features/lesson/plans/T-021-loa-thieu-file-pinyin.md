@@ -1,7 +1,7 @@
 ---
 ticket: T-021
 title: Module core:exercise, loa, thiếu file và công tắc Pinyin
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -4209,3 +4209,16 @@ private const val PANEL_MAX_SHARE = 2f / 3
 - **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-04.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-04, phiên bản plan 1
+
+- **Kết quả:** đã merge (66f9d6a)
+- **Nhánh, PR:** `claude/T-021-loa-thieu-file`, PR #28
+- **Đã làm:** loa phát được tiếng, tự phát một lần, dòng báo và thử lại khi thiếu file, bỏ qua câu, nhớ công tắc Pinyin. 35 file, đúng mục 3.2; các file chữ trùng từng byte khối code của plan
+- **Test viết trước:** 15c4882, 45 test đỏ đúng lý do (42 ở `:core:exercise`, 3 ở `:core:designsystem`). Code kèm 7 ảnh ở 0787c7b, không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
+- **Kết quả CI:** xanh ngay lần đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 3121 test, 142 ảnh, `:app:assembleStagingRelease` qua; 24/24 đột biến mà mục 4 ghi chạy lại đều đỏ đúng test
+- **Câu khẳng định cũ viết lại (ADR-0031):** `AudioButtonTest.everyState_takesTaps` thành `everyState_takesTaps_exceptLoading`, đúng mục 3.5
+- **Lệch so với plan:** chỉ cách làm: chép file từ bản nháp rồi so với plan; đột biến áp bằng bản vá trong một script, trả lại bằng `git checkout`
+- **Việc còn lại:** T-017 sửa ca câu tự phát thêm một lần khi "Nghe chậm" gặp file hỏng rồi "Thử lại"; T-022 thêm test tự phát cho câu đúng sai (cả hai đã ghi vào ticket); "Thử lại" không tải lại được file hỏng, chờ hàm mới của `:core:assets` ở dự án mẫu; T-014 căn giữa nút loa và nút "Nghe chậm"
+- **Cần người xem:** 5 ảnh mới `LessonScreen_sound-*` ở `core/exercise/src/test/screenshots/`, 2 ảnh ghi lại `DesignSystem_top_bars_*`; nghe trên máy thật khi có màn (T-017, T-020)

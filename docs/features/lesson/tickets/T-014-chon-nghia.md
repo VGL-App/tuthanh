@@ -27,6 +27,7 @@ Làm dạng câu chọn nghĩa trong khung câu hỏi. Người học chọn đ�
 - Thành phần `ListenPrompt`.
 - Phản hồi đúng, sai lần đầu, sai lần cuối với nội dung thật của dạng này.
 - Trình đọc màn hình, phần của dạng này: đề bài và các lựa chọn; kiểu `listen` không đọc chữ Hán trước khi câu xong.
+- Nút loa và nút "Nghe chậm" nằm cùng hàng thì căn giữa theo chiều dọc với nhau (rà soát PR #28).
 
 **Không bao gồm:**
 
