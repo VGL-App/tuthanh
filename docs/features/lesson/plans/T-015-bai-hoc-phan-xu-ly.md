@@ -20,7 +20,7 @@ lane:
 
 Viết `LessonViewModel` và `LessonUiState` cho một bài, từ lúc tải tới khi máy chủ trả kết quả, gồm học lại, gửi lại, tải lại bài, thoát và ba sự kiện phân tích. Lượt gửi nằm ở `LessonResultSender` của `:core:api`, chạy tiếp khi người học rời màn, rồi phát tín hiệu "kết quả đã ghi" cho lộ trình. Toàn bộ code, test và khung nằm trong plan, đã chạy thử trên nhánh chính (mục 4.1): 76 test mới, 76 đột biến đối chứng.
 
-**Nền.** Nhánh chính ở `96439cc`: T-003 tới T-012, T-018, T-019 và T-021 đã merge.
+**Nền.** Nhánh chính ở `96439cc`: T-003 tới T-012, T-018, T-019 và T-021 đã merge. T-014 merge sau đó (`b478376`), không chạm file nào của plan này.
 
 ## 2. Hiểu yêu cầu
 
@@ -2943,7 +2943,7 @@ class LessonViewModel @Inject constructor(
 ### 4.1. Chạy thử
 
 - **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `96439cc`.
-- **Nền:** `origin/main` lúc viết plan là `0f1227b`, chỉ thêm tài liệu so với `96439cc` (`git diff --stat 96439cc origin/main` chỉ có file trong `docs/`), nên không chạy lại trên `0f1227b`. Hai lần merge tài liệu sau đó (tới `223fd9c`) cũng không đổi code. T-014 merge trước task này; hai plan không sửa chung file nào và hai nhánh thử merge không xung đột, nhưng chưa chạy test trên bản gộp: bước 1 của mục 4 và `check.sh` của task kiểm việc đó.
+- **Nền:** `origin/main` lúc viết plan là `0f1227b`, chỉ thêm tài liệu so với `96439cc` (`git diff --stat 96439cc origin/main` chỉ có file trong `docs/`), nên không chạy lại trên `0f1227b`. Hai lần merge tài liệu sau đó (tới `223fd9c`) cũng không đổi code. T-014 merge trước task này; hai plan không sửa chung file nào và hai nhánh thử merge không xung đột, và một bản gộp có T-013, T-014, T-015, T-016, T-022 đã xanh ở `:core:exercise`, `:core:designsystem`, `:feature:lesson` (706 test). Bản gộp đó không chạy test của `:core:api`: bước 1 của mục 4 và `check.sh` của task kiểm việc đó.
 - **Khác với bản thử trước:** bản đầu chạy trên bản thử của T-021, chưa phải bản đã merge. Bản merge thêm `LessonSounds.silence()` (nội bộ `:core:exercise`) cho lần chạm loa đang phát; `stop()` giữ nguyên chữ ký và nghĩa. Code và test của T-015 không phải đổi dòng nào.
 - **Phải chạy lại** các bước của mục 4 khi làm task; đột biến thì chỉ các dòng ghi "chạy lại".
 
@@ -3014,9 +3014,12 @@ T-017, màn bài học và điều hướng:
 - Route đọc `closed` để rời màn. Nút thoát, nút back và "Về lộ trình" đều gọi `onExitClick()`.
 - `files` trong `Learning` truyền cho cả `QuestionFrame` và `rememberQuestionAudio`; `exerciseTypes` lấy từ ViewModel.
 - Thoát bài thì ViewModel dừng tiếng và hủy scope của lượt, nên chạm loa trong lúc màn trượt đi không phát thêm (`LessonSilenceTest.exitWithoutAsking_stopsTheSound_andNoneStartsLater`). Lời dặn chặn chạm của plan T-021 đã xong ở đây; T-017 chỉ giữ hành vi này.
-- Ticket nối backend: `loadLesson` phải đưa mọi lỗi về `ApiResult`, vì ViewModel không bắt ngoại lệ ở đó; `submit` phải có hạn chờ, vì `LessonResultSender` không tự đặt, thiếu thì màn đứng ở "Đang gửi".
 - `NoScore` với `BROKEN_CONTENT` vẽ như màn lỗi tải.
 - `LoadFailed` có thể đứng trong khoảnh khắc trước `Loading` khi có mạng lại. Không đặt hiệu ứng hay lời đọc riêng lúc vào màn lỗi.
+
+Ticket nối backend, chưa có mã:
+
+- `loadLesson` phải đưa mọi lỗi về `ApiResult`, vì ViewModel không bắt ngoại lệ ở đó; `submit` phải có hạn chờ, vì `LessonResultSender` không tự đặt, thiếu thì màn đứng ở "Đang gửi".
 
 T-020, nối lộ trình với bài học:
 

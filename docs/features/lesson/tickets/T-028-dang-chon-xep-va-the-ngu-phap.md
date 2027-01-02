@@ -3,12 +3,12 @@ id: T-028
 title: Các dạng chọn, xếp còn lại và thẻ ngữ pháp
 feature: lesson
 spec: features/lesson/spec.md
-scenarios: [KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21]
+scenarios: [KB-2, KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21, KB-43]
 owner: Nhật
 status: backlog
 risk: high
 size: L
-depends_on: [T-013, T-022]
+depends_on: [T-013, T-022, T-027]
 sprint:
 plan:
 auto_run:
@@ -37,7 +37,7 @@ Làm `lesson` lát 3. Tám dạng bài còn lại không cần bàn phím, micro
 
 ## Tài liệu cần đọc
 
-- Spec `lesson`, KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21 và bảng lát ở mục 9.
+- Spec `lesson`, KB-2, KB-12, KB-14, KB-15, KB-16, KB-17, KB-19, KB-20, KB-21, KB-43, bảng lát và bảng "Tiêu chí của lát 1 để lại" ở mục 9.
 - Ảnh thiết kế và số liệu cùng tên ở `docs/features/lesson/design/`: `LessonScreen_intro-grammar_light`, `LessonScreen_choose-image_light`, `LessonScreen_choose-pinyin_light`, `LessonScreen_tone-contrast_light`, `LessonScreen_match-pairs_light`, `LessonScreen_build-sentence_light`, `LessonScreen_fill-blank_light`, `LessonScreen_remove-extra_light`.
 
 ## Rủi ro sơ bộ

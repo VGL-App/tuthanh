@@ -3,12 +3,12 @@ id: T-034
 title: Đóng vai hội thoại
 feature: lesson
 spec: features/lesson/spec.md
-scenarios: [KB-26]
+scenarios: [KB-26, KB-43]
 owner: Nhật
 status: backlog
 risk: high
 size: L
-depends_on: [T-032]
+depends_on: [T-032, T-033]
 sprint:
 plan:
 auto_run:
@@ -37,7 +37,7 @@ Làm `lesson` lát 9. Người học đóng một vai trong hội thoại và n�
 
 ## Tài liệu cần đọc
 
-- Spec `lesson`, KB-26 và bảng lát ở mục 9.
+- Spec `lesson`, KB-26, KB-43, bảng lát và bảng "Tiêu chí của lát 1 để lại" ở mục 9.
 - Ảnh thiết kế và số liệu cùng tên ở `docs/features/lesson/design/`: `LessonScreen_dialogue-partner-turn_light`, `LessonScreen_dialogue-user-turn_light`, `LessonScreen_dialogue-scored_light`, `LessonScreen_dialogue-last-turn_light`.
 
 ## Rủi ro sơ bộ

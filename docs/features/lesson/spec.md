@@ -597,7 +597,7 @@ Tiêu chí chấp nhận:
 
 - [ ] Khi dưới ngưỡng thì thấy điểm, ngưỡng và còn thiếu bao nhiêu, ví dụ "Bạn được 69%", "Cần 80%", "Cần thêm 11%".
 - [ ] Khi xem màn này thì thấy các câu sai; câu của phần kiểu đề gộp một dòng, nói câu nào sai, câu nào bỏ trống.
-- [ ] Khi bấm "Học lại bài 3" thì bắt đầu lại từ câu 1; "Về lộ trình" thì về trang học, bài sau vẫn khóa.
+- [ ] Khi bấm "Học lại bài" thì bắt đầu lại từ câu 1; "Về lộ trình" thì về trang học, bài sau vẫn khóa.
 - [ ] Khi điểm là 79,9% thì bài chưa đạt và màn không ghi 80%.
 - [ ] Khi máy chủ trả `score` là `null` và `passed` là `false` (không còn câu tính điểm nào sau khi trừ câu bị bỏ và câu bị từ chối, và có ít nhất một câu bị từ chối) thì màn báo chưa tính được điểm, không ghi phần trăm, có nút làm lại bài; lượt này không đổi trạng thái và điểm cao nhất của bài, không mở bài sau ([hợp đồng dữ liệu](../../research/lesson-contract.md), mục 5).
 
@@ -767,7 +767,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | --- | --- | --- | --- |
 | `lesson_started` (đề xuất) | Vào câu đầu của bài, mỗi lượt học một lần, gồm cả lượt "Học lại"; học tiếp bài dở hay "Tải lại bài" thì không ghi lại | `lesson_id` | Bao nhiêu người bắt đầu từng bài |
 | `lesson_completed` (đề xuất) | Một lần mỗi lượt học đã chốt: khi đã ở màn kết quả và lượt gửi đầu có kết cục, theo điểm của máy chủ, gửi lỗi thì theo điểm app tính; rời màn hay học lại trước lúc đó thì ghi lúc ấy, theo điểm của máy chủ nếu máy chủ đã trả lời, chưa thì theo điểm app tính. Gửi lại sau đó không ghi thêm và không sửa | `lesson_id`, `passed`, `score` (bỏ trống khi bài không có câu tính điểm, hay khi chưa tính được điểm vì câu bị từ chối theo KB-37, lúc đó `passed` là `false`; là số nguyên làm tròn xuống, như số trên màn), `speaking_skipped` (số câu nói bị bỏ qua) | Bài nào quá khó, bao nhiêu người bỏ câu nói |
-| `lesson_exited` (đề xuất) | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` | Người học bỏ ở câu nào |
+| `lesson_exited` (đề xuất) | Xác nhận thoát khi bài chưa chốt | `lesson_id`, `exercise_index` (số thứ tự câu đang làm, đếm từ 1 như số trên thanh tiến độ, không tính câu bị bỏ vì thiếu file) | Người học bỏ ở câu nào |
 | `speech_scored` (đề xuất) | Có kết quả chấm hoặc lỗi | `lesson_id`, `status`, `wait_ms` | Chấm có nhanh và ổn định không |
 | `speech_quota_reached` (đề xuất) | Lần đầu hết lượt trong ngày | `lesson_id`, `is_premium` | 5 lượt miễn phí có đủ không, hết ở bài nào |
 | `word_saved` (đề xuất) | Lưu một từ trong bài | `lesson_id`, `hsk_level` | Nút Lưu có được dùng không |
@@ -951,6 +951,7 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed` vì chỉ làm khớp với ADR-1001, mục 6, không thêm yêu cầu: KB-11, màn cần cập nhật app có thêm nút "Thử lại". Hợp đồng dữ liệu, mục 5, nói rõ trường hợp mọi câu tính điểm bị máy chủ từ chối |
 | 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-37, giữ `confirmed` vì chỉ khớp với hợp đồng dữ liệu, mục 5: máy chủ trả `score` là `null` thì màn báo chưa tính được điểm, có nút làm lại, bài sau không mở. Tách 20 ticket của lát 0 và lát 1 |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát ticket, giữ `confirmed` vì chỉ làm rõ và khớp hợp đồng dữ liệu: điều kiện chưa tính được điểm ở KB-37, KB-39 và sự kiện `lesson_completed`; tiếng mẫu không dùng giọng hệ thống của Apple; điều kiện phát hành có màn giấy phép OFL. Tách thêm T-021 (từ T-012) và T-022 (từ T-014), tổng 22 ticket |
+| 2027-01-02 | AI theo ADR-1008 | Giữ `confirmed` vì chỉ làm rõ: nút "Học lại bài" không có số bài (hợp đồng dữ liệu không có số này); cách đếm `exercise_index` |
 | 2027-01-02 | AI theo ADR-1008 | Đổi một tiêu chí của KB-2 khi viết plan T-006: trước đây app khác phát tiếng là dừng, nay tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, không làm dừng. Lý do: các tiếng này ngắn, không nên cắt ngang từ đang đọc. KB-26 theo KB-2. Rà soát độc lập: không có điểm chặn. AI theo ADR-1008 xác nhận lại, trạng thái `confirmed` |
 | 2027-01-02 | AI theo ADR-1008 | Làm rõ ba chỗ khi viết plan T-011, sau rà soát độc lập của plan, giữ `confirmed`. KB-1: câu đã sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4). KB-5: thoát ngay không hỏi khi chưa trả lời câu nào và chưa qua thẻ nào, và khi đang ở một màn của KB-11. KB-11: chọn màn theo lý do của các câu tính điểm bị bỏ; bài vốn không có câu tính điểm thì xét mọi câu bị bỏ |
 | 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới khi soạn T-012, giữ `confirmed`: câu có nhiều từ có Hán Việt thì mỗi phần ghi rõ là của từ nào (KB-3); sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích của lựa chọn đã chọn (KB-4). Đã rà soát độc lập cùng plan T-012, không có điểm chặn |

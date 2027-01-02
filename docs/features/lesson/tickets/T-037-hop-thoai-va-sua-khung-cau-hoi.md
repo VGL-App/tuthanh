@@ -39,7 +39,7 @@ Làm trước các phần ở module core mà màn bài học (T-017) cần: h�
 
 ## Tài liệu cần đọc
 
-- `docs/features/lesson/design/context/LessonScreen_exit-dialog_light.md`; `components.md`, mục 4, phần `AppDialog`.
+- `docs/features/lesson/design/context/LessonScreen_exit-dialog_light.md`, chỉ để lấy số liệu cho `AppDialog`, ảnh cùng tên thuộc T-017; `components.md`, mục 4, phần `AppDialog`.
 - Plan `plans/T-010-thanh-phan-ket-qua-va-tab.md`, `plans/T-012-khung-cau-hoi.md`, `plans/T-021-loa-thieu-file-pinyin.md`, mục 6, phần "Cho ticket sau".
 - Spec `lesson`, KB-2, KB-13, KB-43.
 

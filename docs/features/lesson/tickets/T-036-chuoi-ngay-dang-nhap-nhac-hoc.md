@@ -3,12 +3,12 @@ id: T-036
 title: Chuỗi ngày, mời đăng nhập, mời nhắc học
 feature: lesson
 spec: features/lesson/spec.md
-scenarios: [KB-40, KB-41, KB-42]
+scenarios: [KB-40, KB-41, KB-42, KB-43]
 owner: Nhật
 status: backlog
 risk: high
 size: M
-depends_on: [T-016, T-017]
+depends_on: [T-016, T-017, T-027]
 sprint:
 plan:
 auto_run:
@@ -35,7 +35,7 @@ Làm `lesson` lát 11. Các lời mời sau màn kết quả.
 
 ## Tài liệu cần đọc
 
-- Spec `lesson`, KB-40, KB-41, KB-42 và bảng lát ở mục 9.
+- Spec `lesson`, KB-40, KB-41, KB-42, KB-43, bảng lát và bảng "Tiêu chí của lát 1 để lại" ở mục 9.
 - Ảnh thiết kế và số liệu cùng tên ở `docs/features/lesson/design/`: `LessonResultScreen_streak_light`, `LessonResultScreen_signup-prompt_light`, `LessonResultScreen_reminder-prompt_light`, `LessonResultScreen_reminder-denied_light`.
 
 ## Rủi ro sơ bộ

@@ -3,12 +3,12 @@ id: T-031
 title: Phần làm như đề thi
 feature: lesson
 spec: features/lesson/spec.md
-scenarios: [KB-8, KB-9]
+scenarios: [KB-8, KB-9, KB-36, KB-37, KB-43]
 owner: Nhật
 status: backlog
 risk: high
 size: M
-depends_on: [T-030]
+depends_on: [T-027, T-030]
 sprint:
 plan:
 auto_run:
@@ -25,6 +25,7 @@ Làm `lesson` lát 6. Phần cuối bài làm như đề: nộp cả bộ rồi 
 
 - Làm, sửa, nộp (KB-8) và xem lại (KB-9).
 - Dòng phần kiểu đề trên màn kết quả, đã để lại ở T-016.
+- Chốt khi nộp phần kiểu đề và gộp điểm phần này (KB-36); câu sai của phần này gộp một dòng ở màn kết quả (KB-37). Lát 1 để lại.
 
 **Không bao gồm:**
 
@@ -36,7 +37,7 @@ Làm `lesson` lát 6. Phần cuối bài làm như đề: nộp cả bộ rồi 
 
 ## Tài liệu cần đọc
 
-- Spec `lesson`, KB-8, KB-9 và bảng lát ở mục 9.
+- Spec `lesson`, KB-8, KB-9, KB-36, KB-37, KB-43, bảng lát và bảng "Tiêu chí của lát 1 để lại" ở mục 9.
 - Ảnh thiết kế và số liệu cùng tên ở `docs/features/lesson/design/`: `LessonScreen_exam-question_light`, `LessonScreen_exam-submit-dialog_light`, `LessonScreen_exam-review_light`.
 
 ## Rủi ro sơ bộ
