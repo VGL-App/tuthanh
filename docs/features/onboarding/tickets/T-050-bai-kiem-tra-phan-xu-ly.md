@@ -29,7 +29,7 @@ Làm toàn bộ phần xử lý của bài kiểm tra: tải, làm, thoát, nộ
 - Chọn chặng được xếp hay bắt đầu từ chặng 1. Còn lần lưu chưa rõ kết quả thì xác nhận lại chặng với máy chủ trước khi vào bài; giữ đủ danh sách `supersedes`.
 - Người học đã có tiến độ thì về trang Học, không qua màn kết quả.
 - `placement_expired` tạm xử như `incomplete_placement`: "Chưa xếp được chặng" với nút "Làm lại bài kiểm tra", không hỏi lại khi rời màn.
-- Hộp "Bỏ bài kiểm tra này?" (KB-12): hỏi khi đóng hay quay lại ở màn chờ xếp chặng, và khi đóng, quay lại hay bấm "Học từ bài 1" ở màn "Chưa xếp được chặng" mà bài còn gửi lại được. Xác nhận thì gọi lời gọi b, `supersedes` có `placementId` đang chờ, và bỏ qua kết quả xếp chặng về sau; lưu lỗi thì sang "Chưa xếp được chặng", bài vừa làm vẫn gửi lại được.
+- Hộp "Bỏ bài kiểm tra này?" (KB-12): hỏi khi đóng hay quay lại ở màn chờ xếp chặng, và khi đóng, quay lại hay bấm "Học từ bài 1" ở màn "Chưa xếp được chặng" mà bài còn gửi lại được. Xác nhận thì gọi lời gọi b, `supersedes` có `placementId` đang chờ, và bỏ qua kết quả xếp chặng về sau, trong lúc lưu không đóng được hộp; lưu lỗi thì sang "Chưa xếp được chặng", bài vừa làm vẫn gửi lại được.
 - Sự kiện `placement_started`, `placement_exited`, `placement_completed`; giá trị `placement`, `placement_from_start` của `onboarding_completed`.
 
 **Không bao gồm:**

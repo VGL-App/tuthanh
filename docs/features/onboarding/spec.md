@@ -253,13 +253,13 @@ Người học đã làm xong, app gửi bài mà chưa có kết quả.
 Tiêu chí chấp nhận:
 
 - [ ] Khi đang chờ thì thấy "Đang xếp chặng"; không có lối nào làm mất bài vừa làm nếu chưa hỏi lại.
-- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1, không được xếp chặng theo bài vừa làm.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong. Kết quả hay lỗi về trong lúc hộp đang mở thì hộp đóng và app hiện kết quả hay lỗi đó.
+- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1, không được xếp chặng theo bài vừa làm.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong. Kết quả hay lỗi về trong lúc hộp đang mở mà chưa bấm gì thì hộp đóng và app hiện kết quả hay lỗi đó.
 - [ ] Khi máy chủ lỗi thì thấy "Chưa xếp được chặng", nói các câu trả lời vẫn còn, nút "Gửi lại" và lối "Học từ bài 1". App không tự đưa ra chặng.
 - [ ] Khi bài còn gửi lại được mà bấm nút đóng, nút quay lại của máy hay "Học từ bài 1" ở màn "Chưa xếp được chặng" thì app hỏi bằng cùng hộp đó, nút ở lại ghi "Ở lại".
-- [ ] Khi bấm nút ở lại thì hộp đóng, bài vừa làm còn nguyên. Khi bấm "Học từ bài 1" trong hộp thì app lưu chỗ bắt đầu là bài 1 (lời gọi b, mục 6, `supersedes` có `placementId` đang chờ) rồi vào bài 1; từ lúc bấm, kết quả xếp chặng về sau bị bỏ qua, hộp giữ nguyên và nút hiện đang xử lý. Lưu lỗi thì hộp đóng, app ở màn "Chưa xếp được chặng" với dòng báo như KB-6, và bài vừa làm vẫn gửi lại được. Người học đã có tiến độ thì về trang Học như KB-6.
+- [ ] Khi bấm nút ở lại thì hộp đóng, bài vừa làm còn nguyên. Khi bấm "Học từ bài 1" trong hộp thì app lưu chỗ bắt đầu là bài 1 (lời gọi b, mục 6, `supersedes` có `placementId` đang chờ) rồi vào bài 1; từ lúc bấm, kết quả xếp chặng về sau bị bỏ qua, hộp giữ nguyên, nút hiện đang xử lý, nút ở lại và nút quay lại của máy không bấm được. Lưu lỗi thì hộp đóng, app ở màn "Chưa xếp được chặng" với dòng báo như KB-6 (nút vẫn ghi "Học từ bài 1", không đổi thành "Thử lại"), và bài vừa làm vẫn gửi lại được. Người học đã có tiến độ thì về trang Học như KB-6.
 - [ ] Khi chỉ còn cách làm lại (`incomplete_placement`, ở lát 2 cả `placement_expired`) thì màn "Chưa xếp được chặng" nói bài vừa làm không dùng được nữa, không nói câu trả lời vẫn còn; nút chính là "Làm lại bài kiểm tra", vẫn có lối "Học từ bài 1". Lúc này không hỏi lại, vì không còn gì để mất; bấm nút đóng hay quay lại thì về màn điểm bắt đầu.
 - [ ] Khi bấm "Gửi lại" thì gửi đúng bài đó, không phải làm lại; gửi nhiều lần cũng ra một kết quả.
-- [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần.
+- [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần. Chỉ áp cho lần nộp bài, không áp khi lỗi là của lần lưu "Học từ bài 1".
 - [ ] Khi máy chủ không còn bộ câu đó thì như "Bài kiểm tra đã hết hạn" ở KB-10; rời màn đó không hỏi lại.
 - [ ] Khi hệ thống đóng app lúc này rồi mở lại từ danh sách app gần đây thì vẫn gửi lại được.
 
