@@ -1,7 +1,7 @@
 ---
 ticket: T-003
 title: Module core:api, model, interface và đọc JSON
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -1882,8 +1882,20 @@ Chưa thử: phần sửa hợp đồng ở bước 6 (chỉ là tài liệu), v
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-02.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-02, phiên bản plan 1
+
+- **Kết quả:** đã merge (40669dc)
+- **Nhánh, PR:** `claude/T-003-core-api`, PR #13
+- **Đã làm:** model, interface và phần đọc JSON của `:core:api`; 29 file, đúng mục 3.2
+- **Test viết trước:** 41 test mới ở 4f09b68, 40 đỏ đúng lý do; `sentCodes_matchContract` xanh sẵn với khung như plan ghi. Code ở caec485 không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2613 test, `:app:assembleStagingRelease` và lệnh Hilt production của mục 4.1 qua; 17/17 đột biến đỏ
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** `forLog` không bỏ ký tự xuống dòng; nơi gọi phải tự cắt `AttemptStatus.Rejected.errorCode` trước khi ghi log; CI không build production
+- **Cần người xem:** Không có

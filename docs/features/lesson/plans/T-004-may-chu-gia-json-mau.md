@@ -1,7 +1,7 @@
 ---
 ticket: T-004
 title: Module core:api-fake, máy chủ giả và JSON mẫu
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -2200,8 +2200,20 @@ Chạy ngày 2027-01-02 trên máy dev (macOS), ở bản sao có đủ code c�
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-02.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-02, phiên bản plan 1
+
+- **Kết quả:** đã merge (0b8a5b4)
+- **Nhánh, PR:** `claude/T-004-may-chu-gia`, PR #16
+- **Đã làm:** máy chủ giả chỉ có ở staging, JSON mẫu của một lộ trình và hai bài; 13 file, đúng mục 3.2
+- **Test viết trước:** 52 test mới ở d6ae883, 52 đỏ đúng lý do. Code ở 3402474 không sửa test; `StagingApiModuleTest` đi cùng code theo ngoại lệ plan đã ghi
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 3 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2780 test, 113 ảnh không đổi, `:app:assembleStagingRelease` qua, `ProductionModulesTest` xanh; 24/24 đột biến đỏ
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** `FakeProgress.kt:84`, bài `SKIPPED` học lại mà chưa đạt thì thành `FAILED`; chốt khi làm thi vượt
+- **Cần người xem:** nội dung tiếng Trung và Hán Việt của bài mẫu do AI soạn, chưa có giáo viên duyệt
