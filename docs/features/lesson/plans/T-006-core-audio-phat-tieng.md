@@ -1,7 +1,7 @@
 ---
 ticket: T-006
 title: Module core:audio, phát tiếng
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

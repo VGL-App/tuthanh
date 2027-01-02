@@ -1,7 +1,7 @@
 ---
 ticket: T-004
 title: Module core:api-fake, máy chủ giả và JSON mẫu
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

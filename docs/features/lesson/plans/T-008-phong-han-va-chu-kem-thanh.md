@@ -1,7 +1,7 @@
 ---
 ticket: T-008
 title: Phông chữ Hán và chữ kèm thanh
-status: approved
+status: done
 version: 2
 risk_score:
 risk_level: high

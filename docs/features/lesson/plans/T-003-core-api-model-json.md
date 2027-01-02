@@ -1,7 +1,7 @@
 ---
 ticket: T-003
 title: Module core:api, model, interface và đọc JSON
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

@@ -1,7 +1,7 @@
 ---
 ticket: T-018
 title: Lộ trình, phần xử lý
-status: approved
+status: done
 version: 1
 risk_score: 5
 risk_level: medium
