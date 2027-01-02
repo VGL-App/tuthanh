@@ -1,16 +1,16 @@
 ---
 ticket: T-011
 title: Module core:exercise, xử lý lượt học
-status: draft
+status: approved
 version: 1
-risk_score:
+risk_score: 6
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
@@ -56,6 +56,8 @@ Code nằm ở gói `com.vglstudio.tuthanh.core.exercise.run`, thư mục `core/
 
 `LessonRun` có trạng thái bên trong và phát ra `LessonRunState` bất biến. Không chọn một `data class` có hàm trả bản sao, vì việc trả lời sinh mã và đọc đồng hồ: gọi trong `MutableStateFlow.update` có thể chạy lại và sinh mã hai lần. Hai lớp chỉ gọi từ luồng chính. Lời gọi không hợp với lúc đó, ví dụ chạm "Kiểm tra" hai lần, không làm gì.
 
+`answer`, `next` và `skipForMissingFile` nhận mã của câu mà nút đó được vẽ cho; khác câu hiện tại thì không làm gì. Lần chạm thứ hai có thể tới khi lượt đã sang câu sau mà màn chưa vẽ lại. Không so mã thì nó làm thẻ kế trôi qua, bỏ luôn câu nghe kế tiếp vào `omitted`, hay chấm câu sau bằng lựa chọn của câu trước. `retry()` không cần mã: nó chỉ chạy ở `WRONG_FIRST`, không rời câu, nên lần gọi thứ hai không còn gì để làm. Mã câu không chặn được lần chạm thứ hai khi màn đã vẽ lại: nút lúc đó là nút của trạng thái mới và mang đúng mã. Phần đó là việc của khung ở T-012.
+
 **Máy trạng thái của một lượt.**
 
 | Đang ở | Việc | Sang |
@@ -90,14 +92,16 @@ Code nằm ở gói `com.vglstudio.tuthanh.core.exercise.run`, thư mục `core/
 | Mọi câu tính điểm bị bỏ | Không chốt, `settled` là `null`, không có gì để gửi. Lý do theo thứ tự: thiếu file, dạng chưa biết, nội dung hỏng |
 | Lý do của câu không tính điểm | Không xét khi bài vốn có câu tính điểm. Nếu xét, "Tải lại bài" có thể hiện vì một câu mà tải về cũng không cho ra điểm |
 | Câu hỏng không có `id` | Không vào `omitted`, vẫn tính khi chọn màn |
-| Thiếu file ở lần làm lại | Câu đã có trong `results`, nên không thể vào `omitted`. Giữ là sai |
+| Thiếu file ở lần làm lại | Giữ là sai: điểm theo lần đầu (KB-4), thiếu file không xóa được một lần đã sai. Câu đã có trong `results` nên cũng không vào `omitted` |
+| Lần chạm tới khi màn chưa vẽ lại câu mới | Lời gọi mang mã câu cũ không làm gì, câu sau giữ nguyên |
 | Câu nào bị chặn khi thiếu file | Chỉ câu nghe, và câu đúng sai có tiếng mà không có lời thoại. Thẻ, câu có chữ trên màn thì học được không cần file, nên không có "Bỏ qua câu này" |
 | Hết 10 giây | Thôi chờ, không hủy tải. Tới câu thì nối vào lần tải đang chạy |
 | Mọi file lỗi sớm | Vào bài ngay, không chờ đủ 10 giây |
 | File đã lỗi lúc tải trước | Tới câu thì tự tải lại một lần; lần này chưa phải là "thử lại" của người học |
 | Thử lại | Tính theo câu. Hai câu cùng một file thì mỗi câu phải thử lại riêng |
 | Gửi lại | `settled` đặt một lần, cùng một đối tượng, nên cùng `sessionId` và `attemptId` |
-| Học lại | Tạo `LessonRun` mới, mọi mã mới |
+| Học lại | Tạo `LessonRun` và `LessonFiles` mới: mọi mã mới, và câu phải thử lại một lần ở lượt này rồi mới bỏ qua được |
+| Log | Mã câu, lần thử và kết quả của từng lần trả lời (ADR-0019); không có lựa chọn hay nội dung câu |
 | Đồng hồ máy bị chỉnh lùi | `durationMs` ít nhất là 0 |
 
 Câu nói, nút bỏ qua cho trình đọc màn hình và phần kiểu đề chưa có: model của T-003 chưa có dạng nào như vậy, và bảng ở mục 9 của spec để chúng cho lát 6, 7, 10.
@@ -125,7 +129,10 @@ import com.vglstudio.tuthanh.core.api.LessonSubmission
 data class LessonRunState(
     val stage: LessonStage,
     val progress: LessonProgress,
-    /** At least one question was answered or passed, so leaving now would lose something. */
+    /**
+     * At least one question was answered or one card passed, so leaving now would lose something. Skipping a question
+     * for a missing file does not count.
+     */
     val hasStarted: Boolean,
     /** Set once, as soon as the score cannot change any more; cards may still follow. Send it right away. */
     val settled: SettledLesson?,
@@ -330,8 +337,10 @@ import kotlinx.coroutines.flow.asStateFlow
  * One go at a lesson, from the first question to the result to send (spec lesson, KB-2, KB-4, KB-11, KB-36).
  * Learning the lesson again is a new [LessonRun], with new ids.
  *
- * Kept by a ViewModel and called from the main thread only. A call that does not fit the current stage, such as a
- * second tap on a button, does nothing. Create it when the first question shows: answer times count from then.
+ * Kept by a ViewModel and called from the main thread only. A call that does not fit the current stage does nothing.
+ * Calls that can leave a question, or answer it, name the question the button was drawn for: a second tap that comes
+ * in after the run has moved on must not touch the next one. Create it when the first question shows: answer times
+ * count from then.
  */
 class LessonRun(
     private val lesson: Lesson,
@@ -356,8 +365,8 @@ class LessonRun(
     val state: StateFlow<LessonRunState> = mutableState.asStateFlow()
 
     /** "Kiểm tra". [answer] holds option ids, as sent to the server. */
-    fun answer(answer: List<String>) {
-        val asking = asking() ?: return
+    fun answer(exerciseId: String, answer: List<String>) {
+        val asking = asking(exerciseId) ?: return
         val exercise = asking.exercise
         if (asking.feedback != null || exercise.optionIds.isEmpty() || answer.isEmpty()) return
         val right = exercise.isRight(answer)
@@ -377,11 +386,12 @@ class LessonRun(
             asking.tryNumber == 1 && exercise.hasSecondTry -> AnswerFeedback.WRONG_FIRST
             else -> AnswerFeedback.WRONG_FINAL
         }
+        logger.info(TAG, "Question ${exercise.id}, try ${asking.tryNumber}: $feedback")
         if (feedback != AnswerFeedback.WRONG_FIRST) finish(exercise)
         show(asking.copy(answer = answer, feedback = feedback))
     }
 
-    /** "Làm lại", after a first wrong answer. */
+    /** "Làm lại", after a first wrong answer. It stays on the question, so a second tap finds nothing to do. */
     fun retry() {
         val asking = asking()?.takeIf { it.feedback == AnswerFeedback.WRONG_FIRST } ?: return
         askedAt = clock.instant()
@@ -389,8 +399,8 @@ class LessonRun(
     }
 
     /** "Tiếp tục", after the last answer to a question, or on a card. */
-    fun next() {
-        val exercise = asking()?.exercise ?: return
+    fun next(exerciseId: String) {
+        val exercise = asking(exerciseId)?.exercise ?: return
         if (exercise.optionIds.isEmpty()) finish(exercise)
         if (exercise.id in done) show(nextStage())
     }
@@ -399,8 +409,8 @@ class LessonRun(
      * "Bỏ qua câu này", when [LessonFilesState.canSkip]. A question already answered once stays wrong: it is in the
      * results, so it cannot be dropped too.
      */
-    fun skipForMissingFile() {
-        val asking = asking()?.takeIf { it.feedback == null } ?: return
+    fun skipForMissingFile(exerciseId: String) {
+        val asking = asking(exerciseId)?.takeIf { it.feedback == null } ?: return
         val exercise = asking.exercise
         if (exercise.requiredFiles.isEmpty()) return
         if (asking.tryNumber == 1) {
@@ -428,6 +438,8 @@ class LessonRun(
     }
 
     private fun asking() = state.value.stage as? LessonStage.Asking
+
+    private fun asking(exerciseId: String) = asking()?.takeIf { it.exercise.id == exerciseId }
 
     private fun finish(exercise: Exercise) {
         done += exercise.id
@@ -628,12 +640,18 @@ sealed interface FileState {
 
 - T-015, mở bài: `lesson.noScoreAtOpening()` khác `null` thì hiện màn của KB-11 ngay, không tải file. Còn lại thì tạo `LessonFiles(..., viewModelScope)`, chờ `preload()`, rồi mới tạo `LessonRun`, vì giờ của câu đầu tính từ lúc tạo. Mỗi lần câu hiện tại đổi thì gọi `files.enter(câu)` một lần, không gọi lại khi xoay máy.
 - T-015, gửi kết quả: theo dõi `state.settled`, khác `null` là gửi ngay, lúc đó người học có thể còn đang xem phản hồi của câu cuối hay còn thẻ. "Gửi lại" thì gửi lại đúng `settled.submission`.
-- T-015, "Tải lại bài": `run.reopen(files.reload(run.questionsMissingFiles()))`, trong một coroutine, khóa nút trong lúc chờ. `reload` không có giới hạn 10 giây; nó kết thúc khi mọi lần tải có kết quả.
-- T-015, thoát: `hasStarted` là `false` hay `settled` khác `null` thì ra ngay. Thẻ đã xem cũng tính là đã bắt đầu. Hủy `viewModelScope` là dừng mọi lần tải, nên lớp này không có hàm dừng riêng. Hàm dừng tiếng là của T-021.
-- T-015, `exercise_index` của `lesson_exited` lấy từ `progress.current`. `LessonRun` mới cho "Học lại"; `LessonFiles` dùng tiếp được, file đã có thì không tải lại.
-- T-012: `Asking.optionIds` là thứ tự để vẽ. Phần đang chọn là của khung; xóa nó khi `exercise.id` hay `tryNumber` đổi. `ExerciseRules.kt` có `when` đủ nhánh theo model, nên thêm dạng mới mà quên luật thì không biên dịch được. T-012 muốn mỗi dạng tự khai luật trong phần đăng ký thì chuyển các nhánh này sang đó.
+- T-015, "Tải lại bài": `run.reopen(files.reload(run.questionsMissingFiles()))`, trong một coroutine, khóa nút trong lúc chờ. `reload` không có giới hạn 10 giây; nó kết thúc khi mọi lần tải có kết quả. Mất mạng thì có hạn kết nối và hạn đọc 15 giây của `:core:assets`, nhưng hạn đọc tính cho từng lần đọc, nên mạng nhỏ giọt có thể kéo rất lâu: giữ nút thoát bấm được trong lúc tải lại.
+- T-015 và T-012, chạm hai lần: `answer`, `next`, `skipForMissingFile` nhận mã câu. Mã đi từ câu đang vẽ, qua callback của màn, tới ViewModel. ViewModel không tự lấy mã từ `run.state.value` lúc nhận lời gọi, vì khi đó phép so luôn khớp.
+- T-015, thoát: `hasStarted` là `false`, `settled` khác `null`, hay `stage` là `NoScore` thì ra ngay, không hỏi; còn lại thì hỏi. Thẻ đã qua cũng tính là đã bắt đầu; câu bị bỏ vì thiếu file thì không. Hủy `viewModelScope` thì hai lớp này thôi chờ và không cập nhật trạng thái nữa, nên không có hàm dừng riêng. Một lần đọc mạng đang dở của `:core:assets` không ngắt được giữa chừng, luồng IO còn chạy tới khi đọc xong hay hết hạn. Hàm dừng tiếng là của T-021.
+- T-015, `exercise_index` của `lesson_exited` lấy từ `progress.current`. Chỉ ghi sự kiện này khi người học xác nhận thoát ở hộp hỏi; các ca ra ngay không ghi (spec, mục 6).
+- T-015, "Học lại": tạo cả `LessonRun` lẫn `LessonFiles` mới. `LessonFiles` nhớ câu nào đã thử lại, dùng tiếp thì nút "Bỏ qua câu này" hiện khi lượt mới chưa thử lại lần nào, trái KB-1. File đã tải nằm trên máy, `RemoteAssets` trả ngay, không tải lại từ mạng.
+- T-015, hệ thống tắt tiến trình: mất `LessonRun`, kể cả `settled` chưa gửi; mở lại thì tải bài và bắt đầu từ câu 1 với `sessionId` mới. Xoay máy thì không mất, vì ViewModel giữ. Phần học tiếp của KB-2 để lát 2, theo bảng ở mục 9 của spec.
+- Backend: `durationMs` tính từ lúc câu hiện ra tới lúc bấm "Kiểm tra", gồm cả thời gian chờ file, mất mạng và app ở nền. Hợp đồng chưa định nghĩa, nên số này không phải thời gian suy nghĩ thật.
+- T-012, bấm hai lần liền: nút đáy bỏ qua lần chạm trong một khoảng ngắn sau khi `exercise.id`, `tryNumber` hay `feedback` đổi, vì mã câu không chặn được lần chạm thứ hai sau khi màn đã vẽ lại. Plan T-012 chốt khoảng này và có test.
+- T-012: `Asking.optionIds` là thứ tự để vẽ. Phần đang chọn là của khung; xóa nó khi `exercise.id` hay `tryNumber` đổi. Luật theo dạng câu ở lại `ExerciseRules.kt`, phần đăng ký của T-012 chỉ lo giao diện. Thêm dạng mới thì thêm một nhánh ở `ExerciseRules.kt`, không sửa file giao diện của dạng khác. Các `when` ở đó đủ nhánh theo model, nên quên luật thì không biên dịch được.
 - T-016: hiện điểm bằng `shownPercent`, cho cả điểm app tự tính và `score` của máy chủ. Câu sai là các phần tử có `tryNumber` 1 và `outcome` `WRONG` trong `settled.submission.results`.
-- T-021: loa đọc `files.state.of(đường dẫn)`. Câu bị chặn theo `isBlocked`, nút "Bỏ qua câu này" theo `canSkip`. Nút thử lại gọi `files.retry(câu)`, nút bỏ qua gọi `run.skipForMissingFile()`. File không bắt buộc mà thiếu thì chỉ có nút thử lại.
+- T-021: loa đọc `files.state.of(đường dẫn)`. Câu bị chặn theo `isBlocked`, nút "Bỏ qua câu này" theo `canSkip`. Nút thử lại gọi `files.retry(câu)`, nút bỏ qua gọi `run.skipForMissingFile(mã câu đang vẽ)`. File không bắt buộc mà thiếu thì chỉ có nút thử lại. File bắt buộc đang `Loading` thì hiện trạng thái chờ ở câu, vì lúc đó chưa có nút thử lại hay bỏ qua, và lần tải có thể lâu.
+- Lát 3: `LessonFiles.retry()` đánh dấu câu đã thử lại cả khi file thiếu là file không bắt buộc. Hiện chưa dạng nào có cả hai loại file; dạng có cả hai thì chỉ đánh dấu khi thử lại file bắt buộc.
 - Lát 2: lưu chỗ dở cần đọc và dựng lại được phần trong của `LessonRun`; hiện chưa có.
 - Lát 6: `LessonRun` chưa đọc `SectionFeedback.ON_SUBMIT`, nên phần kiểu đề đang chạy như phần học. Hợp đồng, mục 2, nói làm lại chỉ áp cho phần `immediate`.
 - Lát 7: câu nói còn sau câu tính điểm cuối phải vào `results` là `skipped` lúc chốt, và `exerciseCount` khi đó đếm cả câu nói.
@@ -654,7 +672,7 @@ Thư mục nguồn `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exe
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonRun.kt` | Lượt học, chốt bài, kết quả gửi |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonFiles.kt` | Tải trước, tải tiếp, thử lại, tải lại bài |
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonRunFixture.kt` | Bài, câu, đồng hồ cho test |
-| Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonRunTest.kt` | 15 test |
+| Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonRunTest.kt` | 18 test |
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonScoreTest.kt` | 5 test |
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/NoScoreTest.kt` | 8 test |
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/run/LessonSubmissionTest.kt` | 5 test |
@@ -683,7 +701,8 @@ Mọi test là unit test JVM, không cần Robolectric, không chờ thật.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
-| TC-1 | Unit test | `LessonRunTest.questions_comeInLessonOrder_withProgress`, `droppedQuestions_areNotInProgress`, `callsThatDoNotFit_doNothing`, `hasStarted_afterTheFirstCardOrAnswer`, `log_hasNoAnswers` |
+| TC-1 | Unit test | `LessonRunTest.questions_comeInLessonOrder_withProgress`, `droppedQuestions_areNotInProgress`, `callsThatDoNotFit_doNothing`, `hasStarted_afterTheFirstCardOrAnswer`, `log_hasResults_butNoAnswers` |
+| TC-1, chạm hai lần | Unit test | `LessonRunTest.secondTapOnNext_keepsTheNextCard`, `secondTapOnSkip_keepsTheNextQuestion`, `lateAnswer_isNotGivenToTheNextQuestion` |
 | TC-2, làm lại | Unit test | `LessonRunTest.rightAnswer_hasNoSecondTry`, `wrongTwice_showsBothTries`, `twoOptions_wrongIsFinal` |
 | TC-2, đổi chỗ | Unit test | `LessonRunTest.retry_movesEveryOption_forEverySeed`: 3, 4, 5 lựa chọn, 200 hạt giống |
 | TC-2, điểm theo lần đầu | Unit test | `LessonRunTest.score_isFromFirstTries`, `score_hasNoCardsAndNoDroppedQuestions` |
@@ -816,6 +835,13 @@ internal val LessonRun.asking get() = state.value.stage as LessonStage.Asking
 internal val LessonRun.askedId get() = asking.exercise.id
 
 internal val LessonRun.settled get() = state.value.settled
+
+/** The calls of a screen that is up to date: they name the question on screen. */
+internal fun LessonRun.answer(answer: List<String>) = answer(askedId, answer)
+
+internal fun LessonRun.next() = next(askedId)
+
+internal fun LessonRun.skipForMissingFile() = skipForMissingFile(askedId)
 
 internal fun LessonRun.answerAndNext(vararg answer: String) {
     answer(answer.toList())
@@ -1052,6 +1078,44 @@ class LessonRunTest {
     }
 
     @Test
+    fun secondTapOnNext_keepsTheNextCard() {
+        val run = runOf(lessonOf(card("e1"), card("e2"), choose("e3"), card("e4"), card("e5")))
+
+        run.next("e1")
+        run.next("e1")
+        assertEquals("after a card", "e2", run.askedId)
+        run.next("e2")
+        run.answer("e3", listOf("a"))
+        run.next("e3")
+        run.next("e3")
+        assertEquals("after an answer", "e4", run.askedId)
+    }
+
+    @Test
+    fun secondTapOnSkip_keepsTheNextQuestion() {
+        val run = runOf(lessonOf(listen("e1"), listen("e2"), choose("e3")))
+
+        run.skipForMissingFile("e1")
+        run.skipForMissingFile("e1")
+
+        assertEquals("e2", run.askedId)
+        assertEquals(LessonProgress(1, 2), run.state.value.progress)
+        assertEquals(listOf("e1"), run.questionsMissingFiles().map { it.id })
+    }
+
+    @Test
+    fun lateAnswer_isNotGivenToTheNextQuestion() {
+        val run = runOf(lessonOf(listen("e1"), choose("e2")))
+
+        run.skipForMissingFile("e1")
+        run.answer("e1", listOf("b"))
+
+        assertEquals("e2", run.askedId)
+        assertNull(run.asking.feedback)
+        assertFalse(run.state.value.hasStarted)
+    }
+
+    @Test
     fun hasStarted_afterTheFirstCardOrAnswer() {
         val cards = runOf(lessonOf(card("e1"), choose("e2")))
         assertFalse(cards.state.value.hasStarted)
@@ -1065,17 +1129,23 @@ class LessonRunTest {
     }
 
     @Test
-    fun log_hasNoAnswers() {
+    fun log_hasResults_butNoAnswers() {
         val logger = RecordingAppLogger()
-        val run = runOf(lessonOf(listen("e1"), choose("e2")), logger = logger)
+        val run = runOf(lessonOf(listen("e1"), choose("e2"), trueFalse("e3", answer = true)), logger = logger)
 
         run.skipForMissingFile()
-        run.answer(listOf("a"))
+        run.answer(listOf("b"))
+        run.retry()
+        run.answerAndNext("c")
+        run.answer(listOf("true"))
 
         assertEquals(
             listOf(
                 "Question e1 dropped: asset_unavailable",
-                "Lesson hsk1-u02-l03 settled: 1 of 1, passed=true",
+                "Question e2, try 1: WRONG_FIRST",
+                "Question e2, try 2: WRONG_FINAL",
+                "Question e3, try 1: CORRECT",
+                "Lesson hsk1-u02-l03 settled: 1 of 2, passed=false",
             ),
             logger.entries.map { it.message },
         )
@@ -1707,7 +1777,7 @@ class LessonFilesTest {
 }
 ```
 
-**Đột biến đối chứng.** Sau khi test xanh, đổi từng chỗ bằng công cụ sửa tệp, chạy `git diff --stat -- <tệp>`, rồi `./gradlew :core:exercise:testDebugUnitTest`, thấy đỏ, trả lại bằng `git checkout -- <tệp>`.
+**Đột biến đối chứng.** Sau commit code (chưa commit mà trả lại bằng `git checkout` thì file quay về khung của bước 1), đổi từng chỗ bằng công cụ sửa tệp, chạy `git diff --stat -- <tệp>`, rồi `./gradlew :core:exercise:testDebugUnitTest`, thấy đỏ, trả lại bằng `git checkout -- <tệp>`.
 
 | Số | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -1720,7 +1790,7 @@ class LessonFilesTest {
 | 7 | `NoScoreRule.kt` | `scored.ifEmpty { dropped }.map` | `dropped.map` | `droppedCard_doesNotChangeTheReason` |
 | 8 | `NoScoreRule.kt` | Dòng `ASSET_UNAVAILABLE` đứng trên dòng `UNSUPPORTED_TYPE` | Đổi chỗ hai dòng | `missingFile_comesFirst`, `reload_nothingBack_staysThere` |
 | 9 | `LessonRun.kt` | `lesson.noScoreAtOpening()?.let(::noScore) ?: nextStage()` | `nextStage()` | `knownAtOpening_showsAtOnce_evenWithCardsLeft`, `questionWithoutId_stillCounts` |
-| 10 | `LessonRun.kt` | `results.filter { it.tryNumber == 1 }` | `results.toList()` | `score_isFromFirstTries`, `contractSample_isBuilt` |
+| 10 | `LessonRun.kt` | `results.filter { it.tryNumber == 1 }` | `results.toList()` | `score_isFromFirstTries`, `contractSample_isBuilt`, `log_hasResults_butNoAnswers` |
 | 11 | `LessonRun.kt` | `if (asking.feedback != null \|\| exercise` | `if (exercise` | `callsThatDoNotFit_doNothing` |
 | 12 | `LessonRun.kt` | `.toMillis().coerceAtLeast(0)` | `.toMillis()` | `clockSetBack_durationIsNotNegative` |
 | 13 | `LessonRun.kt` | Dòng `askedAt = clock.instant()` trong `retry()` | Xóa | `contractSample_isBuilt` |
@@ -1734,6 +1804,9 @@ class LessonFilesTest {
 | 21 | `LessonRun.kt` | `?.takeIf { it.feedback == null } ?: return` | ` ?: return` | `callsThatDoNotFit_doNothing` |
 | 22 | `LessonRun.kt` | Dòng `if (exercise.requiredFiles.isEmpty()) return` | Xóa | `callsThatDoNotFit_doNothing` |
 | 23 | `LessonFiles.kt` | Dòng `if (state.value.of(path) is FileState.Ready) return null` | Xóa | `enter_loadsWhatFailedBefore` |
+| 24 | `LessonRun.kt` | `asking(exerciseId)?.exercise` trong `next()` | `asking()?.exercise` | `secondTapOnNext_keepsTheNextCard` |
+| 25 | `LessonRun.kt` | `asking(exerciseId)?.takeIf` trong `skipForMissingFile()` | `asking()?.takeIf` | `secondTapOnSkip_keepsTheNextQuestion` |
+| 26 | `LessonRun.kt` | `val asking = asking(exerciseId) ?: return` trong `answer()` | `val asking = asking() ?: return` | `lateAnswer_isNotGivenToTheNextQuestion` |
 
 **Ngoại lệ viết test trước:** Không có.
 
@@ -1743,14 +1816,15 @@ Tiêu chí E là 1 nên không bắt buộc; vẫn chạy thử để chắc cod
 
 | Việc | Lệnh | Kết quả |
 | --- | --- | --- |
-| Khung của bước 1 và test | `./gradlew :core:exercise:testDebugUnitTest --continue` | 46 test, cả 46 đỏ vì khung không làm gì |
-| Code đủ | `./gradlew :core:exercise:testDebugUnitTest` | 46 test, 0 lỗi |
-| 23 đột biến ở mục 4 | Như trên | Mỗi đột biến đỏ đúng test ở cột cuối |
+| Khung của bước 1 và test | `./gradlew :core:exercise:testDebugUnitTest --continue` | 49 test, cả 49 đỏ vì khung không làm gì |
+| Code đủ | `./gradlew :core:exercise:testDebugUnitTest` | 49 test, 0 lỗi |
+| 26 đột biến ở mục 4 | Như trên | Mỗi đột biến đỏ đúng test ở cột cuối |
 | Định dạng | `./gradlew :core:exercise:ktlintCheck` | Qua |
+| Kiểm tra toàn bộ | `scripts/check.sh` | Qua, 2665 test, 0 lỗi |
 
-Lần đầu, đột biến 23 vẫn xanh vì `enter_loadsWhatFailedBefore` thiếu một lần `runCurrent()`. Đã thêm vào test, rồi chạy lại khung, code đủ, ktlint và đột biến 23. Đột biến 1 tới 22 chạy trước khi thêm dòng đó, không chạy lại.
+Bảng trên là lượt chạy sau khi sửa theo rà soát độc lập (so mã câu, log kết quả), chạy lại hết từ khung tới cả 26 đột biến. Đột biến 24, 25, 26 bỏ phép so mã ở từng hàm, tức là cách làm trước khi sửa, nên cũng cho thấy ba test chạm hai lần đỏ trên code cũ.
 
-Chưa chạy: `scripts/check.sh`, lint, và build của `:app`. Phiên chạy `scripts/check.sh` ở bước 5 như mọi task.
+`scripts/check.sh` lần đầu dừng ở `:app:mergeLibDexStagingDebug`, vì bản chạy thử chép từ bản khác kèm thư mục `build/` còn đường dẫn cũ. Chạy `./gradlew clean` rồi chạy lại thì qua, không sửa code.
 
 ## 5. Chấm rủi ro
 
@@ -1781,10 +1855,12 @@ Chưa chạy: `scripts/check.sh`, lint, và build của `:app`. Phiên chạy `s
 
 ## 8. Câu hỏi cho người duyệt
 
-1. Khi mọi câu tính điểm bị bỏ, chọn màn theo lý do của riêng các câu tính điểm, hay của mọi câu bị bỏ? Spec ghi "trong các câu bị bỏ". Đề xuất: chỉ câu tính điểm; bài vốn không có câu tính điểm thì mới xét câu còn lại. Nếu xét mọi câu, "Tải lại bài" có thể hiện vì một câu mà tải về cũng không cho ra điểm.
-2. Câu thiếu file ở lần làm lại thì sao? Spec chưa nói. Đề xuất: cho đi tiếp, giữ kết quả sai của lần đầu, vì hợp đồng không cho một câu vừa ở `results` vừa ở `omitted`.
-3. Câu nào bị chặn khi thiếu tiếng? Đề xuất: chỉ câu nghe, và câu đúng sai có tiếng mà không có lời thoại. Thẻ và câu có chữ trên màn thì vẫn học được, chỉ có nút thử lại.
-4. Người học đã xem một thẻ rồi bấm thoát thì app có hỏi không? Đề xuất: có, vì thẻ được đếm trên thanh tiến độ. Chỉ thoát ở câu đầu mới ra ngay.
+Cả bốn câu đã trả lời: AI theo ADR-1008, 2027-01-02, sau rà soát độc lập. Spec đã sửa theo câu 1, 2 và 4.
+
+1. Khi mọi câu tính điểm bị bỏ, chọn màn theo lý do của riêng các câu tính điểm, hay của mọi câu bị bỏ? Đề xuất: chỉ câu tính điểm; bài vốn không có câu tính điểm thì mới xét câu còn lại. Nếu xét mọi câu, "Tải lại bài" có thể hiện vì một câu mà tải về cũng không cho ra điểm. **Trả lời: theo đề xuất** (spec, KB-11).
+2. Câu thiếu file ở lần làm lại thì sao? Đề xuất: cho đi tiếp, giữ kết quả sai của lần đầu, vì điểm theo lần đầu (KB-4) và thiếu file không xóa được một lần đã sai. **Trả lời: theo đề xuất** (spec, KB-1).
+3. Câu nào bị chặn khi thiếu tiếng? Đề xuất: chỉ câu nghe, và câu đúng sai có tiếng mà không có lời thoại. Thẻ và câu có chữ trên màn thì vẫn học được, chỉ có nút thử lại. **Trả lời: theo đề xuất**, khớp KB-1, không sửa spec.
+4. Người học đã xem một thẻ rồi bấm thoát thì app có hỏi không? Đề xuất: có, vì thẻ được đếm trên thanh tiến độ. Chưa trả lời câu nào và chưa qua thẻ nào thì ra ngay. **Trả lời: theo đề xuất** (spec, KB-5; ticket T-015).
 
 ## 9. Quyết định duyệt
 

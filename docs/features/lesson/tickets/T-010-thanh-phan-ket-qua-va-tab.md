@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: approved
 risk: high
 size: M
-depends_on: [T-007, T-008]
+depends_on: [T-007, T-008, T-009]
 sprint:
-plan:
+plan: features/lesson/plans/T-010-thanh-phan-ket-qua-va-tab.md
 auto_run:
 created: 2027-01-02
 ---
@@ -26,6 +26,7 @@ Làm các thành phần của màn kết quả, màn lỗi, khung chờ và than
 - Kết quả: `ResultBand`, `ScoreLine`, `ScoreGauge`, `WordRow`, `InfoCard`.
 - Trạng thái: `StateMessage` (lỗi, thông báo kèm nút), `Skeleton` (khung chờ).
 - `BottomNav` bốn tab, nhận danh sách tab từ nơi gọi.
+- Sửa `ProgressBar` của T-007 cho khớp thiết kế: bỏ khấc nhỏ ở chỗ nối giữa phần đã làm và nền, và phần đã làm đang dài hơn khoảng 4 dp. Giữ `ProgressBarRangeInfo`. Ảnh chuẩn cũ nào đổi vì việc này thì ghi lại, gồm ảnh của T-009 có thanh tiến độ.
 
 **Không bao gồm:**
 

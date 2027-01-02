@@ -40,6 +40,7 @@ Làm dạng câu đúng sai trong khung câu hỏi. Người học đọc và ng
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-012-khung-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-022.
 - Spec `lesson`, KB-4 (câu hai lựa chọn), KB-18, KB-43.
 - `docs/features/lesson/design/context/`: `LessonScreen_true-false_light.md`; `components.md`, mục 4, phần của ba thành phần trên.
 - `docs/features/lesson/design/README.md`, mục 2.1, 2.3 và 6.

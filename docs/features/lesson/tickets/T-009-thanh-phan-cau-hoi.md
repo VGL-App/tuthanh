@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: approved
 risk: high
 size: M
 depends_on: [T-007, T-008]
 sprint:
-plan:
+plan: features/lesson/plans/T-009-thanh-phan-cau-hoi.md
 auto_run:
 created: 2027-01-02
 ---
@@ -48,7 +48,7 @@ Làm các thành phần dùng chung của mọi câu hỏi trong `:core:designsy
 
 ## Rủi ro sơ bộ
 
-Cao, do điểm chặn 7 (module core). Cùng module với T-010; hai ticket ít đụng nhau vì T-007 đã tách file catalog, có điểm đăng ký sẵn, và mỗi ticket dùng file chữ riêng. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
+Cao, do điểm chặn 7 (module core). Cùng module với T-010; hai ticket ít đụng nhau vì T-007 đã tách mỗi trang catalog ra một file, không có danh sách trang chung (mỗi ticket thêm trang theo quy tắc ba file ở plan T-007, mục 3.1), và mỗi ticket dùng file chữ riêng. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
 ## Định nghĩa hoàn thành
 

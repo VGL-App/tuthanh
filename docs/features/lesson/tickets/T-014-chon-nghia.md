@@ -34,12 +34,16 @@ Làm dạng câu chọn nghĩa trong khung câu hỏi. Người học chọn đ�
 - Tiêu chí "bảng nghĩa của đáp án vẫn đóng khi sai lần đầu" của KB-4 (lát 5, lát này chưa có bảng nghĩa).
 - Các dạng chọn khác: hình, pinyin, phân biệt thanh (lát 3).
 
+**Ảnh chuẩn có sẵn:** T-012 đã chụp `LessonScreen_correct_light`, `_dark`, `LessonScreen_wrong-first_light`, `LessonScreen_wrong-final_light`, `_dark` bằng dạng bài giả. Ticket này đổi năm test đó sang dạng chọn nghĩa thật rồi ghi lại ảnh; plan ghi năm ảnh vào mục 3.2 (plan T-012, mục 8, câu 8).
+
 ## File chính
 
 - `core/exercise/`: một file riêng cho dạng này, chữ hiển thị ở file tài nguyên riêng.
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-009-thanh-phan-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-014.
+- Plan `plans/T-012-khung-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-014.
 - Spec `lesson`, KB-3, KB-4, KB-13, KB-43.
 - `docs/features/lesson/design/context/`: `LessonScreen_choose-meaning_light.md`, `LessonScreen_correct_*.md`, `LessonScreen_wrong-first_light.md`, `LessonScreen_wrong-final_*.md`; `components.md`, mục 4, phần `ListenPrompt`.
 - `docs/features/lesson/design/README.md`, mục 2.1, 2.3 và 6.

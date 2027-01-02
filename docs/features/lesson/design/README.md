@@ -447,12 +447,24 @@ Ghi chú cho các khóa trên:
 | scoring | `RecordButton` | Đang chấm | `exercise_record_scoring` | (đã có ở trên) |
 | failed | `ScoreGauge` | Được 69%, cần 80% | `lesson_result_gauge_description` | Scored %1$d%%, %2$d%% needed |
 
+Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
+
+| Màn | Phần tử | Chữ | Khóa | Tiếng Anh |
+| --- | --- | --- | --- | --- |
+| mọi câu của phần học | `LessonTopBar`, thanh tiến độ và số đếm | Câu 6 trên 14 | `exercise_progress_description` | Question %1$d of %2$d |
+| mọi câu có loa | `AudioButton`, trạng thái đang phát | Đang phát | `exercise_listen_playing` | Playing |
+| mọi câu có loa | `AudioButton`, trạng thái lỗi tải | Chưa tải được tiếng | `exercise_listen_failed` | Audio could not be loaded |
+| mọi câu có loa | `AudioButton`, lỗi tải, đọc trước tên loa: "Thử lại, Nghe chậm" | Thử lại | `exercise_listen_retry` | Try again |
+| wrong-first, wrong-final | `AnswerOption`, dấu chéo, đọc sau "Bạn chọn" | Chưa đúng | `exercise_answer_wrong_description` | Not correct |
+
 Ở các câu hỏi cách đọc, nhãn đọc còn phải theo KB-15, KB-16, KB-22 để không lộ đáp án. Chữ cho phần này thiết kế chưa có, plan viết theo lời trong kịch bản.
 
 **Chữ của trạng thái chưa có thiết kế**, spec đã nêu lời:
 
 | Kịch bản | Chữ | Khóa | Tiếng Anh |
 | --- | --- | --- | --- |
+| KB-3, Hán Việt cùng nghĩa; nhãn do plan T-009 đặt | Hán Việt | `exercise_hanviet_label` | Sino-Vietnamese reading |
+| KB-3, câu có từ hai từ có Hán Việt; do plan T-009 đặt, không dịch | Hán Việt: 老师 | `exercise_hanviet_of_word` | `%1$s: %2$s` |
 | KB-6 | Đã lưu | `exercise_word_saved` | Saved |
 | KB-13, đề tiếng Việt | Từ nào có nghĩa này? | `exercise_choose_hanzi_title` | Which word has this meaning? |
 | KB-13, đề chỉ nghe | Từ bạn nghe có nghĩa là gì? | `exercise_choose_meaning_listen_title` | What does the word you hear mean? |

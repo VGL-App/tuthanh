@@ -72,7 +72,7 @@ Trường hợp đặc biệt:
 - [ ] Khi lỗi kết nối lúc tải bài thì thông báo mất mạng chung của app hiện lên; thông báo đóng thì app tự tải lại một lần, vẫn không được thì hiện `LessonScreen_error`.
 - [ ] Khi lỗi kết nối lúc tải âm thanh, hình hay nét chữ thì cũng hiện thông báo mất mạng chung; thông báo đóng thì về đúng câu, và file còn thiếu có nút thử lại tại câu dùng nó.
 - [ ] Khi máy chủ lỗi hay không có file đó thì không có thông báo mất mạng, chỉ có nút thử lại tại câu dùng file.
-- [ ] Khi thử lại một lần mà file vẫn không tải được thì câu đó có nút "Bỏ qua câu này", câu đó không tính vào điểm. Câu không cần file đó vẫn trả lời được thì không bị chặn.
+- [ ] Khi thử lại một lần mà file vẫn không tải được thì câu đó có nút "Bỏ qua câu này", câu đó không tính vào điểm. Câu không cần file đó vẫn trả lời được thì không bị chặn. Câu đã trả lời sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4).
 - [ ] Khi mất mạng giữa bài thì thông báo mất mạng chung hiện lên; có mạng lại thì vẫn ở đúng câu, đúng phần đang chọn.
 
 ### KB-2. Trả lời một câu trong khung chung
@@ -106,6 +106,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi trả lời đúng thì ô đã chọn được đánh dấu đúng, và bảng phản hồi hiện ngay, không phải chờ mạng.
 - [ ] Khi câu có từ với âm Hán Việt lệch nghĩa thì bảng có dòng cảnh báo, ví dụ: Hán Việt là "đông tây", nhưng nghĩa là "đồ vật".
 - [ ] Khi từ có âm Hán Việt cùng nghĩa hay gần nghĩa thì hiện âm Hán Việt, không có dòng cảnh báo; từ không có dữ liệu Hán Việt thì không có phần này.
+- [ ] Khi câu có từ hai từ trở lên có âm Hán Việt thì mỗi phần Hán Việt ghi rõ nó là của từ nào, bằng chữ Hán.
 - [ ] Khi câu có giải thích thì giải thích hiện cả khi trả lời đúng, chữ Hán trong giải thích giữ nguyên.
 - [ ] Khi bấm "Tiếp tục" thì sang câu sau.
 
@@ -119,6 +120,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Làm lại" thì các lựa chọn đổi thứ tự, phần đã chọn được xóa.
 - [ ] Khi sai lần hai thì thấy đáp án đúng, lựa chọn của mình, giải thích và nút "Tiếp tục" (`LessonScreen_wrong-final`).
 - [ ] Khi câu chỉ có hai lựa chọn thì sai lần đầu là thấy đáp án ngay, không có làm lại.
+- [ ] Khi sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích riêng của lựa chọn đã chọn, nếu có; không có cả hai thì bỏ dòng đó.
 - [ ] Khi đáp án sai đó không có lời giải thích riêng thì bảng chỉ nói chưa đúng và mời thử lại, không để trống chỗ.
 - [ ] Khi làm lại và đúng thì câu đó vẫn tính là sai ở điểm bài, vì điểm lấy theo lần trả lời đầu.
 
@@ -139,7 +141,8 @@ Trường hợp đặc biệt:
 - [ ] Khi app bị đóng đột ngột giữa bài thì lần sau vẫn học tiếp được từ đúng câu đang làm.
 - [ ] Khi thoát sau lúc bài đã chốt, ví dụ ở vòng ôn câu sai, thì về lộ trình ngay, không hỏi; bài tính là đã học xong và không còn dở.
 - [ ] Khi đã sai lần đầu rồi thoát thì quay lại câu đó vẫn là lần làm lại, không được tính lại từ đầu.
-- [ ] Khi thoát lúc chưa làm câu nào thì về lộ trình ngay, không hỏi.
+- [ ] Khi thoát lúc chưa trả lời câu nào và chưa qua thẻ nào thì về lộ trình ngay, không hỏi.
+- [ ] Khi thoát lúc đang ở một trong ba màn của KB-11 thì về lộ trình ngay, không hỏi; chỗ dở vẫn được giữ (KB-36).
 - [ ] Khi bài đã có nội dung mới mà người học đang dở bản cũ thì vẫn học tiếp bản cũ; máy chủ không còn bản cũ thì app nói bài đã được cập nhật và bắt đầu từ câu 1.
 
 ### KB-6. Tra một từ và lưu từ
@@ -229,13 +232,13 @@ Tiêu chí chấp nhận:
 - [ ] Khi bài vốn có câu tính điểm mà mọi câu đó đều bị bỏ, và có câu bị bỏ không phải nhờ nút dành cho trình đọc màn hình, thì app không nói đạt hay chưa đạt, và hiện đúng một màn theo lý do đứng trước trong bảng dưới.
 - [ ] Khi mọi câu đó bị bỏ ngay lúc mở bài thì màn này hiện ngay; không thì hiện khi tới hết bài.
 
-| Thứ tự | Trong các câu bị bỏ | Người học thấy |
+| Thứ tự | Trong các câu tính điểm bị bỏ | Người học thấy |
 | --- | --- | --- |
 | 1 | Có câu không tải được file (`asset_unavailable`) | Chưa tính được điểm, nút "Tải lại bài" (KB-36) |
 | 2 | Không có loại trên, có câu thuộc dạng app chưa biết (`unsupported_type`) | Cần cập nhật app để học bài này, kèm lối mở trang app trên Google Play và nút "Thử lại" (ADR-1001, mục 6) |
 | 3 | Chỉ còn câu hỏng nội dung (`invalid_content`) | Màn không tải được bài, nút "Thử lại" |
 
-Bài không còn câu nào dùng được, kể cả thẻ và câu nói, cũng theo bảng này.
+Bài không còn câu nào dùng được, kể cả thẻ và câu nói, cũng theo bảng này. Bài vốn không có câu tính điểm và không còn câu nào dùng được thì xét mọi câu bị bỏ.
 
 ### Nhóm B. Từng dạng bài
 
@@ -946,3 +949,5 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-37, giữ `confirmed` vì chỉ khớp với hợp đồng dữ liệu, mục 5: máy chủ trả `score` là `null` thì màn báo chưa tính được điểm, có nút làm lại, bài sau không mở. Tách 20 ticket của lát 0 và lát 1 |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát ticket, giữ `confirmed` vì chỉ làm rõ và khớp hợp đồng dữ liệu: điều kiện chưa tính được điểm ở KB-37, KB-39 và sự kiện `lesson_completed`; tiếng mẫu không dùng giọng hệ thống của Apple; điều kiện phát hành có màn giấy phép OFL. Tách thêm T-021 (từ T-012) và T-022 (từ T-014), tổng 22 ticket |
 | 2027-01-02 | AI theo ADR-1008 | Đổi một tiêu chí của KB-2 khi viết plan T-006: trước đây app khác phát tiếng là dừng, nay tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, không làm dừng. Lý do: các tiếng này ngắn, không nên cắt ngang từ đang đọc. KB-26 theo KB-2. Rà soát độc lập: không có điểm chặn. AI theo ADR-1008 xác nhận lại, trạng thái `confirmed` |
+| 2027-01-02 | AI theo ADR-1008 | Làm rõ ba chỗ khi viết plan T-011, sau rà soát độc lập của plan, giữ `confirmed`. KB-1: câu đã sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4). KB-5: thoát ngay không hỏi khi chưa trả lời câu nào và chưa qua thẻ nào, và khi đang ở một màn của KB-11. KB-11: chọn màn theo lý do của các câu tính điểm bị bỏ; bài vốn không có câu tính điểm thì xét mọi câu bị bỏ |
+| 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới khi soạn T-012, giữ `confirmed`: câu có nhiều từ có Hán Việt thì mỗi phần ghi rõ là của từ nào (KB-3); sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích của lựa chọn đã chọn (KB-4). Đã rà soát độc lập cùng plan T-012, không có điểm chặn |
