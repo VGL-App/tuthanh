@@ -190,8 +190,9 @@ Quy ước:
 | match-pairs | Tiêu đề | Chạm hai ô để ghép từ với nghĩa | `exercise_match_pairs_title` | Tap two tiles to match each word with its meaning | `titleMedium` |
 | true-false | Tiêu đề | Đọc hội thoại, câu dưới đúng hay sai? | `exercise_true_false_title` | Read the dialogue. Is the statement true or false? | `titleMedium` |
 | true-false | `AnswerOption` | Đúng | `exercise_answer_true` | True | `titleSmall` |
-| true-false, trả lời đúng (chưa có ảnh) | `BottomSheetPanel`, tiêu đề | Chính xác | `exercise_true_false_correct` | Correct | `titleLarge` |
 | true-false | `AnswerOption` | Sai | `exercise_answer_false` | False | `titleSmall` |
+| true-false, trả lời đúng (chưa có ảnh) | `BottomSheetPanel`, tiêu đề | Chính xác | `exercise_true_false_correct` | Correct | `titleLarge` |
+| true-false, trả lời đúng (chưa có ảnh) | `AnswerOption`, nhãn | Đáp án, không dùng "Đúng" (mục 2.3) | `exercise_answer_correct` | Answer | `labelMedium` |
 | build-sentence | Tiêu đề | Xếp thành câu tiếng Trung | `exercise_build_sentence_title` | Build the Chinese sentence | `titleMedium` |
 | fill-blank | Tiêu đề | Chọn từ điền vào chỗ trống | `exercise_fill_blank_title` | Choose the word for the blank | `titleMedium` |
 | remove-extra | Tiêu đề | Chạm để gạch từ thừa | `exercise_remove_extra_title` | Tap the extra word to cross it out | `titleMedium` |
