@@ -77,6 +77,16 @@ class FeedbackPanelTest {
     }
 
     @Test
+    fun wrongFinal_withABlankExplanation_saysWhyTheChoiceIsWrong() {
+        val exercise = meaningOfThing(explanation = "")
+        composeRule.setContent {
+            StillFrame(asking(AnswerFeedback.WRONG_FINAL, answer = WRONG, exercise = exercise), words = emptyList())
+        }
+
+        assertPanelSays("Chưa đúng. Đáp án: đồ vật", WHY_WRONG, "Tiếp tục")
+    }
+
+    @Test
     fun sameMeaning_onlyShowsTheReading() {
         val teacher = thing.withReading(SinoVietnamese("lão sư", note = "老师 là thầy cô giáo.", sameMeaning = true))
         composeRule.setContent {

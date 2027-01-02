@@ -29,7 +29,7 @@ internal fun FeedbackPanel(
     val explanation = when (feedback) {
         AnswerFeedback.CORRECT -> exercise.explanation
         AnswerFeedback.WRONG_FIRST -> whyWrong
-        AnswerFeedback.WRONG_FINAL -> exercise.explanation ?: whyWrong
+        AnswerFeedback.WRONG_FINAL -> exercise.explanation?.takeIf { it.isNotBlank() } ?: whyWrong
     }?.takeIf { it.isNotBlank() }
     val readings = if (question.isOver) {
         exercise.wordIds.distinct().mapNotNull { question.words[it]?.withReading() }
