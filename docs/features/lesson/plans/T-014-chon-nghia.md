@@ -1,7 +1,7 @@
 ---
 ticket: T-014
 title: Module core:exercise, câu chọn nghĩa
-status: approved
+status: done
 version: 1
 risk_score: 9
 risk_level: high
@@ -4883,3 +4883,16 @@ Cả sáu ảnh còn khác ở giờ, pin và vạch điều hướng của hệ
 - **Ghi chú:** Rà soát độc lập hai lượt cho plan và một lượt cho cả danh sách, ghi ở `docs/runs/RUN-20270102-05.md`, mục 1. Các câu ở mục 8: theo đề xuất.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-05, phiên bản plan 1
+
+- **Kết quả:** đã merge (b478376)
+- **Nhánh, PR:** `claude/T-014-chon-nghia`, PR #32
+- **Đã làm:** câu chọn nghĩa với ba kiểu đề, `ListenPrompt`, và các sửa ở `:core:designsystem` (ngắt dòng giữa từ, nhãn kết quả không làm vỡ từ, loa lớn). 39 file, đúng mục 3.2; các file chữ trùng từng byte khối code của plan
+- **Test viết trước:** a54ce6b, 471 test ở hai module, 45 đỏ đúng lý do (8 ở `:core:designsystem`, 37 ở `:core:exercise`). Code kèm 13 ảnh ở 0536b11, không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 5 ghi chú
+- **Kết quả CI:** xanh ngay lần đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 3266 test, 171 ảnh, `:app:assembleStagingRelease` qua; 20/20 đột biến mà mục 4 ghi chạy lại đều đỏ đúng test
+- **So với thiết kế** (`DesignCompare.java`, điểm ảnh khác): `choose-meaning_light` 6,8%; `correct_light` 5,1%; `correct_dark` 5,5%; `wrong-first_light` 4,6%; `wrong-final_light` 6,0%; `wrong-final_dark` 6,3%. Chỉ khác ở các chỗ đã ghi ở mục 3.1
+- **Lệch so với plan:** chỉ cách làm: chép file từ bản nháp rồi so với plan
+- **Việc còn lại:** hai ý đã ghi vào ticket T-017 ở nhánh `claude/batch-20270102-06`: khung ngang chưa thấy lựa chọn nào khi mới mở câu, và tên loa khi chỉ một trong hai từ có tiếng. Người soạn nội dung: `whyWrong` của câu chỉ nghe không chứa chữ Hán của đề
+- **Cần người xem:** 12 ảnh mới và `LessonScreen_correct-two-words_light` ở `core/exercise/src/test/screenshots/`; TalkBack và tiếng thật khi có màn (T-017, T-020)
