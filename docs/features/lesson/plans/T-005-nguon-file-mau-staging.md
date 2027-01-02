@@ -1,7 +1,7 @@
 ---
 ticket: T-005
 title: Nguồn file mẫu cho staging
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

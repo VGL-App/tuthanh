@@ -1,7 +1,7 @@
 ---
 ticket: T-009
 title: Thành phần của màn câu hỏi
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

@@ -1,7 +1,7 @@
 ---
 ticket: T-011
 title: Module core:exercise, xử lý lượt học
-status: approved
+status: done
 version: 1
 risk_score: 6
 risk_level: high

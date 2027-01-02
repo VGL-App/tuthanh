@@ -1,7 +1,7 @@
 ---
 ticket: T-010
 title: Thành phần kết quả, trạng thái và thanh tab
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high

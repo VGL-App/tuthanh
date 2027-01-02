@@ -1,7 +1,7 @@
 ---
 ticket: T-012
 title: Module core:exercise, khung câu hỏi
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
