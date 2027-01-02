@@ -47,10 +47,14 @@ internal fun Exercise.files(words: Map<String, Word>): List<AssetPath> = when (t
 
 /** Files without which the question cannot be answered. A card, or a question with its text in view, needs none. */
 internal val Exercise.requiredFiles: List<AssetPath>
+    get() = listOfNotNull(openingSound)
+
+/** What has to be heard to answer. It plays by itself once, when the question opens (spec lesson, KB-2). */
+internal val Exercise.openingSound: AssetPath?
     get() = when (this) {
-        is IntroExercise -> emptyList()
-        is ChooseMeaningExercise -> listOfNotNull((prompt as? MeaningPrompt.Listen)?.audio)
-        is TrueFalseExercise -> listOfNotNull(context?.takeIf { it.lines.isEmpty() }?.audio)
+        is IntroExercise -> null
+        is ChooseMeaningExercise -> (prompt as? MeaningPrompt.Listen)?.audio
+        is TrueFalseExercise -> context?.takeIf { it.lines.isEmpty() }?.audio
     }
 
 /** A random order in which every item has moved (Sattolo's algorithm), so a second try never looks the same. */
