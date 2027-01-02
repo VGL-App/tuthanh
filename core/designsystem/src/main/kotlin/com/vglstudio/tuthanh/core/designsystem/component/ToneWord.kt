@@ -25,7 +25,8 @@ import com.vglstudio.tuthanh.core.designsystem.theme.scaledHanzi
 enum class ToneWordSize { Display, DisplayCompact, Large, Medium, Small }
 
 /**
- * A word in one fixed size. Breaks between syllables when it is wider than its parent.
+ * A word in one fixed size. Breaks between syllables when it is wider than its parent. For several words in a row give
+ * [wordLengths], the number of syllables of each: then it breaks between words first.
  *
  * Without [showPinyin] the pitch lines go too, because they also tell the reading. The same happens to one syllable
  * whose reading is not known.
@@ -50,6 +51,7 @@ fun ToneWord(
     )
     SyllableFlow(
         groups = syllables.map { SyllableGroup(it) },
+        wordLengths = wordLengths,
         metrics = size.metrics(hanziScale),
         showPinyin = showPinyin,
         color = color,
@@ -124,24 +126,44 @@ internal fun ToneWordMetrics.spacedFor(showPinyin: Boolean): ToneWordMetrics =
 /** One syllable with the punctuation that stays on its line: [before] opens, [after] closes. */
 internal data class SyllableGroup(val syllable: ToneSyllable, val before: String = "", val after: String = "")
 
-/** Syllables side by side, with their characters on one line. Breaks between two groups. */
+/**
+ * Syllables side by side, with their characters on one line. The first of [wordLengths] is the number of [groups] in the
+ * first word, and so on. Breaks between two words, and between two groups of a word that is wider than the line.
+ */
 @Composable
 internal fun SyllableFlow(
     groups: List<SyllableGroup>,
+    wordLengths: List<Int>,
     metrics: ToneWordMetrics,
     showPinyin: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
     val spaced = metrics.spacedFor(showPinyin)
+    Lines(spaced.gap, modifier) {
+        groups.inWords(wordLengths).forEach { word ->
+            Lines(spaced.gap, Modifier.keptWhole()) {
+                word.forEach { SyllableCell(it, spaced, showPinyin, color) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Lines(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spaced.gap),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         itemVerticalAlignment = Alignment.Bottom,
-    ) {
-        groups.forEach { SyllableCell(it, spaced, showPinyin, color) }
-    }
+    ) { content() }
+}
+
+/** What [lengths] do not cover stands alone. */
+private fun List<SyllableGroup>.inWords(lengths: List<Int>): List<List<SyllableGroup>> {
+    var rest = this
+    val words = lengths.map { length -> rest.take(length).also { rest = rest.drop(length) } }
+    return words.filter { it.isNotEmpty() } + rest.map { listOf(it) }
 }
 
 /** Punctuation stands beside the column of the syllable, so the pinyin stays above its own character. */

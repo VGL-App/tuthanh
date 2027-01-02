@@ -23,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.vglstudio.tuthanh.core.designsystem.R
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
@@ -70,6 +72,11 @@ fun AnswerOption(
  * One answer to choose from. Text in [content] takes the color and the style of the option unless it sets its own.
  * While feedback is shown an option keeps its state but takes no taps, so the caller sets [enabled] to false for
  * [AnswerState.Default] too. Put `Modifier.selectableGroup()` on the parent of the options of a question.
+ *
+ * [content] must not hold anything built on `SubcomposeLayout`: [ToneWordHeadline], `BoxWithConstraints`, `LazyRow`.
+ * The option asks how narrow its content can get before it measures it, and Compose stops the app when such a layout is
+ * asked. [HanziText], [ToneWord] and [SentenceLine] are fine, and keep a Chinese word whole beside the mark; a plain
+ * `Text` with Chinese does not.
  */
 @Composable
 fun AnswerOption(
@@ -81,29 +88,62 @@ fun AnswerOption(
 ) {
     val look = state.look()
     val shape = RoundedCornerShape(Radius.md)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.answer)
-            .clip(shape)
-            .background(look.container)
-            .border(look.borderWidth, look.border, shape)
-            .selectable(
-                selected = state.isChosen,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onClick,
-            )
-            // Compose draws the border inside the option; the design adds it to the padding.
-            .padding(horizontal = Spacing.md + look.borderWidth, vertical = Spacing.sm + look.borderWidth),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides look.content) {
-            Box(modifier = Modifier.weight(1f)) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmall, content)
+    CompositionLocalProvider(LocalContentColor provides look.content) {
+        BesideOrAbove(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.answer)
+                .clip(shape)
+                .background(look.container)
+                .border(look.borderWidth, look.border, shape)
+                .selectable(
+                    selected = state.isChosen,
+                    enabled = enabled,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                )
+                // Compose draws the border inside the option; the design adds it to the padding.
+                .padding(horizontal = Spacing.md + look.borderWidth, vertical = Spacing.sm + look.borderWidth),
+            content = { ProvideTextStyle(MaterialTheme.typography.titleSmall, content) },
+            mark = { state.mark?.let { ResultMark(it) } },
+        )
+    }
+}
+
+/**
+ * [mark] at the right of [content]. With large text a mark can leave so little room that a word of the content would
+ * break in the middle; then it goes under the content, which gets the whole width.
+ */
+@Composable
+private fun BesideOrAbove(
+    content: @Composable () -> Unit,
+    mark: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        content = {
+            Box { content() }
+            Box { mark() }
+        },
+        modifier = modifier,
+    ) { (contentPart, markPart), constraints ->
+        val side = markPart.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val sideWidth = if (side.width > 0) side.width + Spacing.smd.roundToPx() else 0
+        val widthBeside = (constraints.maxWidth - sideWidth).coerceAtLeast(0)
+        val isBeside = contentPart.minIntrinsicWidth(Constraints.Infinity) <= widthBeside
+        val width = if (isBeside) widthBeside else constraints.maxWidth
+        val main = contentPart.measure(Constraints(minWidth = width, maxWidth = width))
+        val markTop = if (isBeside) 0 else main.height + Spacing.xs.roundToPx()
+        val height = maxOf(constraints.minHeight, main.height, markTop + side.height)
+        layout(constraints.maxWidth, height) {
+            if (isBeside) {
+                main.placeRelative(0, Alignment.CenterVertically.align(main.height, height))
+                val sideLeft = constraints.maxWidth - side.width
+                side.placeRelative(sideLeft, Alignment.CenterVertically.align(side.height, height))
+            } else {
+                main.placeRelative(0, 0)
+                side.placeRelative(0, markTop)
             }
-            state.mark?.let { ResultMark(it) }
         }
     }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_choose_meaning_title">Từ này nghĩa là gì?</string>
+    <string name="exercise_choose_meaning_sentence_title">Câu này nghĩa là gì?</string>
+    <string name="exercise_choose_meaning_listen_title">Từ bạn nghe có nghĩa là gì?</string>
+    <string name="exercise_choose_meaning_listen_sentence_title">Câu bạn nghe có nghĩa là gì?</string>
+    <string name="exercise_choose_hanzi_title">Từ nào có nghĩa này?</string>
+</resources>
