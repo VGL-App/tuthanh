@@ -190,6 +190,7 @@ Quy ước:
 | match-pairs | Tiêu đề | Chạm hai ô để ghép từ với nghĩa | `exercise_match_pairs_title` | Tap two tiles to match each word with its meaning | `titleMedium` |
 | true-false | Tiêu đề | Đọc hội thoại, câu dưới đúng hay sai? | `exercise_true_false_title` | Read the dialogue. Is the statement true or false? | `titleMedium` |
 | true-false | `AnswerOption` | Đúng | `exercise_answer_true` | True | `titleSmall` |
+| true-false, trả lời đúng (chưa có ảnh) | `BottomSheetPanel`, tiêu đề | Chính xác | `exercise_true_false_correct` | Correct | `titleLarge` |
 | true-false | `AnswerOption` | Sai | `exercise_answer_false` | False | `titleSmall` |
 | build-sentence | Tiêu đề | Xếp thành câu tiếng Trung | `exercise_build_sentence_title` | Build the Chinese sentence | `titleMedium` |
 | fill-blank | Tiêu đề | Chọn từ điền vào chỗ trống | `exercise_fill_blank_title` | Choose the word for the blank | `titleMedium` |
@@ -422,7 +423,7 @@ Ghi chú cho các khóa trên:
 - `exercise_write_direction_down` là câu cho một hướng. Plan thêm một khóa cho mỗi hướng nét cần nói (trái sang phải, dưới lên...), không ghép câu từ các mảnh.
 - `lesson_exam_submit_unanswered`: `%2$s` là danh sách số câu, ví dụ "câu 4" hay "câu 2, câu 4". Đã làm đủ câu thì bỏ khóa này, chỉ còn `lesson_exam_submit_final`.
 - `lesson_result_exam_detail`: chỉ có câu sai hoặc chỉ có câu trống thì dùng `lesson_result_exam_wrong_only` ("Câu %1$s chọn sai" / "Wrong: %1$s") hoặc `lesson_result_exam_blank_only` ("Câu %1$s bỏ trống" / "Left blank: %1$s").
-- `lesson_result_mistake_source`: `%2$s` là tên dạng bài `lesson_type_*`, viết thường chữ đầu. Các dạng chưa có trên ảnh cần thêm khóa cùng kiểu: chọn hình, chọn pinyin, phân biệt thanh, ghép cặp, đúng hay sai, điền chỗ trống, bỏ từ thừa, gõ pinyin, viết chữ.
+- `lesson_result_mistake_source`: `%2$s` là tên dạng bài `lesson_result_type_*`, viết thường chữ đầu, khác nhãn `lesson_type_*` của màn ôn câu sai. Các dạng chưa có trên ảnh cần thêm khóa cùng kiểu: chọn hình, chọn pinyin, phân biệt thanh, ghép cặp, đúng hay sai, điền chỗ trống, bỏ từ thừa, gõ pinyin, viết chữ.
 - Số 1, 2, 3 trước các bước của `reminder-denied`, và chữ A, B, C của `ExamOption`, là ký hiệu thứ tự, không cần khóa. Giờ (7:00, 12:00, 20:00, 21:30, 0:00) định dạng theo cài đặt giờ của máy.
 
 **Nhãn đọc cho trình đọc màn hình**, lấy từ HTML nguồn:
@@ -476,6 +477,14 @@ Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
 | KB-18, không có đoạn | Câu này đúng hay sai? | `exercise_true_false_statement_title` | Is this statement true or false? |
 | KB-30 | chưa rõ | `exercise_speech_unclear` | unclear |
 | KB-36 | Tải lại bài | `lesson_result_reload` | Reload lesson |
+| KB-36, trình đọc màn hình | Kết quả bài | `lesson_result_description` | Lesson result |
+| KB-37, câu sai | Câu %1$d | `lesson_result_mistake_number` | Question %1$d |
+| KB-37, câu sai | chọn nghĩa | `lesson_result_type_choose_meaning` | choose the meaning |
+| KB-37, câu sai | đúng hay sai | `lesson_result_type_true_false` | true or false |
+| KB-37, chưa tính được điểm | Chưa tính được điểm | `lesson_result_not_scored_title` | No score yet |
+| KB-37, chưa tính được điểm | Máy chủ chưa ghi nhận được câu trả lời của lượt này. Học lại bài để có điểm nhé. | `lesson_result_not_scored_message` | The server could not record your answers this time. Retake the lesson to get a score. |
+| KB-36, đang chờ máy chủ | Đang gửi kết quả | `lesson_result_sending` | Sending your result |
+| KB-36, trình đọc màn hình | Đã gửi kết quả | `lesson_result_sent` | Your result has been sent |
 
 ### 2.2. Nội dung mẫu, không đưa vào bảng chữ
 
@@ -495,11 +504,15 @@ Các chữ này là dữ liệu do máy chủ trả (ADR-1001) hay nội dung so
 
 ### 2.3. Chỗ thiết kế lệch spec, làm theo spec
 
-Bảng chữ ở mục 2.1 đã ghi chữ theo spec.
+Bảng chữ ở mục 2.1 đã ghi chữ theo spec, trừ các dòng của `LessonResultScreen_passed`, `_failed`, `_submit-error`: mục 2.1 giữ chữ trên ảnh, code theo cột bên phải dưới đây.
 
 | Màn | Thiết kế | Làm theo spec |
 | --- | --- | --- |
 | `LessonScreen_mic-rationale` | "File ghi âm được gửi tới dịch vụ chấm phát âm, chấm xong là xóa." | "File ghi âm được gửi tới máy chủ của app và một dịch vụ chấm bên ngoài, chấm xong là xóa." (ADR-1002, KB-27). Câu dài hơn, thẻ cao thêm |
+| `LessonResultScreen_passed`, `_failed`, `_submit-error` | "Đạt bài 3", "Chưa đạt bài 3", "Học lại bài 3", "Học bài 4: Người Trung Quốc" | Hợp đồng dữ liệu không có số bài, nên dùng tên bài: "Đạt bài: %1$s" / "Lesson passed: %1$s"; "Chưa đạt bài: %1$s" / "Lesson not passed yet: %1$s"; "Học lại bài" / "Retake lesson"; "Học bài tiếp: %1$s" / "Next lesson: %1$s" (KB-36, KB-37) |
+| `LessonResultScreen_submit-error` | "Kết quả đã giữ trên máy này. Gửi được thì bài 4 mở." | Tới khi có hàng chờ kết quả (lát 2): "Hãy gửi lại trước khi rời màn này, nếu không kết quả lượt này sẽ mất." / "Resend it before you leave this screen, or this result will be lost." (spec, mục 9, lát 1). Lát 2 đổi về chữ theo ảnh |
+| Câu đúng sai, trả lời đúng (chưa có ảnh) | Nhãn "Đúng" ở lựa chọn và ở tiêu đề bảng phản hồi, như các dạng khác | "Đúng" cũng là tên một lựa chọn, nên "Sai" kèm nhãn "Đúng" đọc ngược đáp án. Lựa chọn dùng nhãn "Đáp án" (`exercise_answer_correct`), tiêu đề là "Chính xác" (KB-18) |
+| `LessonResultScreen_passed`, `_failed` | Luôn có dòng ngưỡng hay thước điểm | Điểm của máy chủ trái với ngưỡng của bài trên máy thì bỏ dòng ngưỡng, thước và "Cần thêm", vì số sẽ mâu thuẫn với kết luận đạt hay chưa đạt |
 | `LessonResultScreen_reminder-prompt` | "Bật nhắc lúc 20:00" | "Bật nhắc khoảng 20:00" (ADR-1005, KB-42) |
 | `LessonResultScreen_reminder-denied` | "Quay lại app. Lời nhắc lúc 20:00 tự bật."; "Giờ nhắc vẫn là 20:00" | "Lời nhắc khoảng 20:00 tự bật."; "Giờ nhắc vẫn là khoảng 20:00" (KB-42) |
 | `LessonScreen_wrong-first` | Luôn có dòng giải thích vì sao sai | Lựa chọn sai không có lời giải thích riêng thì bỏ dòng này và khoảng cách của nó, chỉ còn tiêu đề "Chưa đúng, thử lại nhé" và nút "Làm lại" (KB-4) |
