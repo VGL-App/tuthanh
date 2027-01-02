@@ -50,7 +50,7 @@ Trung bình: nhiều tổ hợp lời; lời sai làm người học hiểu ngư
 ## Định nghĩa hoàn thành
 
 - [ ] Mỗi dòng của bảng KB-11 có một test về lời; không có "trượt", "kém", "chưa đạt", "sai", không có màu báo lỗi, không mời mua gói.
-- [ ] Màn nói rõ phần chưa kiểm: nói, viết chữ và từ chặng nào trở đi.
+- [ ] Màn nói rõ phần chưa kiểm: nói, viết chữ và từ chặng nào trở đi (ngoại lệ ở KB-11).
 - [ ] KB-12 đạt ở phần giao diện, trừ các ý của T-054.
 - [ ] Screenshot test cùng tên `PlacementScreen_result`, sáng và tối; thêm ảnh xếp vào chặng 1, chưa xếp được, khung 360 x 640 và chữ 200%.
 - [ ] KB-13: TalkBack tự đọc dòng đầu, số đúng đọc bằng số chứ không đọc từng ô; xoay ngang vẫn dùng được.

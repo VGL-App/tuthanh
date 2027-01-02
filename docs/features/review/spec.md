@@ -715,8 +715,8 @@ Mỗi lát chạy được trên bản staging với dữ liệu giả. Lát 1 l
 
 | Lát | Nội dung | Kịch bản | Cần có trước |
 | --- | --- | --- | --- |
-| 1 | Trang Ôn tập, lượt ôn hai loại thẻ nghĩa và cách đọc, hỏi lại từ quên, kết quả, gửi lên máy chủ giả. Gửi lỗi thì giữ trong lúc app còn mở, có "Gửi lại" | KB-1 tới KB-8 (trừ "Gửi lại" của bài tiếp ở KB-2), KB-9 và KB-11 (trừ phần đóng app), KB-10 | Khung bốn tab (T-020), loa khi thiếu tiếng (T-021), `lesson` lát 1 |
-| 2 | Giữ kết quả trên máy, tự gửi lại; "Gửi lại" của bài tiếp và hỏi học tiếp hay làm lại khi bài đang dở, ở mọi màn có nút của bài tiếp (T-067) | Phần còn lại của KB-2, KB-9, KB-11 | `review` lát 1, `path` lát 2 (T-023), `lesson` lát 2 (T-027) |
+| 1 | Trang Ôn tập, lượt ôn hai loại thẻ nghĩa và cách đọc, hỏi lại từ quên, kết quả, gửi lên máy chủ giả. Gửi lỗi thì giữ trong lúc app còn mở, có "Gửi lại" | KB-1 tới KB-8 (trừ "Gửi lại" của bài tiếp ở KB-2), KB-9 và KB-11 (trừ phần đóng app), KB-10 (trừ hai ý của bài tiếp ở KB-2) | Khung bốn tab (T-020), loa khi thiếu tiếng (T-021), `lesson` lát 1 |
+| 2 | Giữ kết quả trên máy, tự gửi lại; "Gửi lại" của bài tiếp và hỏi học tiếp hay làm lại khi bài đang dở, ở mọi màn có nút của bài tiếp (T-067) | Phần còn lại của KB-2, KB-9, KB-10, KB-11 | `review` lát 1, `path` lát 2 (T-023), `lesson` lát 2 (T-027) |
 | 3 | Từ đã lưu | KB-15, KB-16 | `review` lát 1. Dùng thật thì cần `lesson` lát 5 để lưu được từ |
 | 4 | Sổ lỗi sai, luyện lại các dạng chọn, ghép, xếp, gõ đã có | KB-13, KB-14 (trừ câu nói, câu viết) | `review` lát 1; dạng bài có tới đâu luyện được tới đó |
 | 5 | Thẻ viết chữ | KB-12 | `review` lát 1, `lesson` lát 10 (T-035) và spec luyện viết |

@@ -143,7 +143,7 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | hết chặng miễn phí | Dòng sau các thẻ | Bạn đạt hết phần đã kiểm, nên mọi bài của chặng 1 và 2 đều mở. Ôn lại chặng 2, hay chọn bài bất kỳ của hai chặng này ở trang Học. | `placement_result_all_message` | You passed everything we tested, so all lessons in stages %1$d and %2$d are open. Review stage %2$d, or pick any of these lessons on the Learn tab. | `bodyMedium` |
 | hết chặng miễn phí | `AppButton` | Ôn lại chặng 2 | `placement_action_review_stage` | Review stage %1$d | `labelLarge` |
 | result | `FactRow` | Bài này chưa kiểm nói và viết chữ | `placement_result_untested_skills` | Speaking and writing were not tested | `titleSmall` |
-| result, trừ khi lý do là `no_next_unit`, khóa không có chặng đó, hay đã hiện "Chặng 3 chưa kiểm." | `FactRow`, chi tiết | Từ chặng 3 trở đi cũng chưa kiểm. | `placement_result_untested_stages` | Stage %1$d and later were not tested either. | `bodyMedium` |
+| result, trừ khi khóa không có chặng đó, hay đã hiện "Chặng 3 chưa kiểm." | `FactRow`, chi tiết | Từ chặng 3 trở đi cũng chưa kiểm. | `placement_result_untested_stages` | Stage %1$d and later were not tested either. | `bodyMedium` |
 | result | `AppButton` | Học chặng 2 | `placement_action_start_stage` | Start stage %1$d | `labelLarge` |
 | result | Dòng trên nút phụ | Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng. | `placement_restart_note` | Later stages will lock again and open as you finish each one. | `bodyMedium` |
 | result, có thi vượt | Cùng dòng | Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong hay thi vượt từng chặng. | `placement_restart_note_checkpoint` | Later stages will lock again and open as you finish each one or pass its test. | `bodyMedium` |
@@ -209,7 +209,7 @@ Bảng chữ ở mục 2.1 đã ghi chữ theo cột bên phải. Screenshot tes
 | `PlacementScreen_result` | "Bạn đã biết phần lớn chặng này." | Thêm "không cần học lại" (KB-11) |
 | `PlacementScreen_result` | "Bắt đầu từ chặng 1" không nói hệ quả | Thêm câu nói trước việc các chặng sau khóa lại (KB-11); vùng nút cao thêm |
 | `PlacementScreen_result` | Luôn có "Bắt đầu từ chặng 1" | Bỏ khi được xếp vào chặng 1 |
-| `PlacementScreen_result` | Luôn có "Từ chặng 3 trở đi cũng chưa kiểm." | Ẩn khi lý do là `no_next_unit`, khi khóa không có chặng đó, hay khi đã có dòng "Chặng 3 chưa kiểm." để không nói hai lần |
+| `PlacementScreen_result` | Luôn có "Từ chặng 3 trở đi cũng chưa kiểm." | Ẩn khi khóa không có chặng đó, hay khi đã có dòng "Chặng 3 chưa kiểm." để không nói hai lần |
 | `PlacementScreen_error` | "rồi thi vượt chặng sau" | Chỉ nói khi bài thi vượt đã có |
 | `PlacementScreen_error` | "Máy chủ chưa trả lời." | Bỏ câu này: màn hiện cả khi chỉ một file không tải được hay mất mạng (KB-8), lúc đó câu này sai |
 | Mọi màn, bản tối | Đề xuất mục 7.6 ghi không dựng | Dùng bản tối trong gói để đối chiếu (KB-13) |
