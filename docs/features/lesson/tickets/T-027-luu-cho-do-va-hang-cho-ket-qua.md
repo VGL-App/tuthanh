@@ -24,7 +24,7 @@ Làm `lesson` lát 2. Lưu câu đang làm trên máy để thoát rồi học t
 ## Phạm vi
 
 - Lưu chỗ dở và hộp "Học tiếp" của KB-5; mở lại đúng câu sau khi hệ thống đóng app (KB-2).
-- Học lại bài đã đạt giữ điểm cao nhất; giữ chỗ dở khi mọi câu tính điểm đều bị bỏ (KB-36, lát 1 để lại).
+- Học lại bài đã đạt giữ điểm cao nhất, và lần học lại điểm thấp thì màn kết quả không nói "Chưa đạt bài" (plan T-016, mục 6); giữ chỗ dở khi mọi câu tính điểm đều bị bỏ (KB-36, lát 1 để lại).
 - Hàng chờ kết quả và gửi bù (KB-39, KB-36); giữ cùng `sessionId`, `attemptId` khi gửi lại. Lời ở thẻ gửi lỗi của T-016 đổi theo.
 - Lát này lớn: tách thành nhiều ticket trước khi viết plan, mỗi ảnh dưới đây giữ đúng một ticket.
 
