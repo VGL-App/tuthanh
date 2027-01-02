@@ -18,7 +18,7 @@ lane:
 
 ## 1. Tóm tắt
 
-Vẽ trang Học trong `:feature:path` từ các trạng thái mà `PathViewModel` của T-018 đã có: khung chờ, đã tải, lỗi, trống, lộ trình cũ kèm dòng báo, lý do khóa. Thêm `PathRoute` nối màn với ViewModel và `pathScreen(onOpenLesson)` để T-020 đăng ký. Toàn bộ code, test và khung rỗng nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 80 test mới, trong đó 17 screenshot test.
+Vẽ trang Học trong `:feature:path` từ các trạng thái mà `PathViewModel` của T-018 đã có: khung chờ, đã tải, lỗi, trống, lộ trình cũ kèm dòng báo, lý do khóa. Thêm `PathRoute` nối màn với ViewModel và `pathScreen(onOpenLesson)` để T-020 đăng ký. Toàn bộ code, test và khung rỗng nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 84 test mới, trong đó 17 screenshot test.
 
 **Nền.** Nhánh chính ở `b5d7986`, đã có mọi ticket mà màn cần: T-018 (`PathViewModel`) và T-010 (thành phần giao diện). Lần chạy thử ở mục 4.1 làm trên đúng nền này.
 
@@ -67,7 +67,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Không sửa fi
 - **Khi thẻ hiện, đổi chỗ hay mất:** nút của bài nổi bật đang thấy thì vẫn thấy. Nếu thẻ báo đẩy nút ra ngoài, danh sách cuộn vừa đủ để cạnh dưới của thẻ nổi bật chạm đáy khung: thẻ nổi bật thấp hơn khung thì nằm trọn, cao hơn khung thì còn nút. Nút chưa thấy từ trước, tức người học đang xem chỗ khác, thì không cuộn.
 - **Nút của thẻ đó là kiểu Secondary**, như thẻ "12 từ đến hạn ôn" trong thiết kế, để không tranh với nút "Học". `AppButton` chưa có trạng thái `loading`, nên khi đang thử lại thì nút tắt, và trình đọc nghe "Đang tải" qua `stateDescription`. Nút của trang lỗi và trang trống là nút duy nhất trên trang, nên vẫn là `PrimaryButton` có vòng chờ.
 - **Lộ trình không có bài nào:** hiện "Chưa có bài học" và nút thử lại, không để trang trắng. Chặng rỗng nằm giữa các chặng khác thì bỏ qua.
-- **Trình đọc màn hình:** thẻ báo, thông báo lỗi và thông báo trống có `liveRegion` lịch sự, nên kết quả của "Thử lại" được đọc dù tiêu điểm ở chỗ khác. Hàng bài khóa có `onClickLabel` "Xem lý do chưa mở".
+- **Trình đọc màn hình:** thẻ báo, thông báo lỗi và thông báo trống có `liveRegion` lịch sự, để kết quả của "Thử lại" được đọc dù tiêu điểm ở chỗ khác. Hỏng lần nữa thì chữ vẫn như cũ, nên trong lúc thử lại, vùng báo của thẻ và trang trống có `contentDescription` "Đang tải", rồi trở lại câu báo; chữ vẽ ra không đổi. Test chỉ chứng minh ngữ nghĩa có đổi, còn TalkBack có đọc hay không thì phải nghe trên máy thật (mục 4). Hàng bài khóa có `onClickLabel` "Xem lý do chưa mở".
 - **Số bài là `plurals`**, số lượng lấy theo tổng số bài của chặng: "1/1 lesson", "1/5 lessons". Bảng chữ của thiết kế ghi một chuỗi thường; tên khóa giữ nguyên, tiếng Việt không đổi.
 
 **Khác thiết kế, có chủ ý:**
@@ -76,7 +76,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Không sửa fi
 2. Chưa có hàng "Thi vượt chặng" (lát 5), nên chặng khóa nằm cao hơn 68 dp.
 3. Trang lỗi không có chuỗi ngày và số phút (KB-7). Chỗ của thanh đầu để trống 56 dp, nên vị trí thông báo giữ như thiết kế.
 4. Ảnh không có thanh trạng thái và thanh tab: hai phần đó do vỏ app vẽ.
-5. Thẻ báo chưa cập nhật được, trang trống và `Snackbar` không có ảnh thiết kế.
+5. Thẻ báo chưa cập nhật được: thiết kế dùng `InfoCard`, plan tự dựng thẻ trong `RefreshNotice.kt`, vì `InfoCard` chưa có chỗ đặt nút. Thẻ này, trang trống và `Snackbar` không có ảnh thiết kế.
 
 **Số đo và nguồn** (`design/context/PathScreen_default_light.md`, trừ 24 dp của thanh trạng thái):
 
@@ -382,7 +382,7 @@ private fun LoadFailedMessage(retrying: Boolean, onRetry: () -> Unit) = Centered
         icon = painterResource(DesignSystemR.drawable.ic_cloud_off),
         title = stringResource(R.string.path_error_title),
         message = stringResource(R.string.path_error_message),
-        modifier = Modifier.saidWhenItComes(),
+        modifier = Modifier.saidWhenItComes(retrying),
         action = { RetryButton(loading = retrying, onClick = onRetry) },
     )
 }
@@ -394,14 +394,24 @@ private fun EmptyMessage(retrying: Boolean, onRetry: () -> Unit) = CenteredMessa
         icon = painterResource(DesignSystemR.drawable.ic_school_fill),
         title = stringResource(R.string.path_empty_title),
         message = stringResource(R.string.path_empty_message),
-        modifier = Modifier.saidWhenItComes(),
+        modifier = Modifier.saidWhenItComes(retrying),
         style = StateMessageStyle.Notice,
         action = { RetryButton(loading = retrying, onClick = onRetry) },
     )
 }
 
-/** Title and message as one text that a screen reader says without being sent there. The button stays on its own. */
-private fun Modifier.saidWhenItComes() = semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+/**
+ * The texts in it as one, for a screen reader to say without being sent there. A button in it stays on its own. The
+ * same failure again has the same text, which is no change to say, so while [retrying] the description is another one.
+ */
+@Composable
+internal fun Modifier.saidWhenItComes(retrying: Boolean): Modifier {
+    val loading = stringResource(R.string.path_loading_description)
+    return semantics(mergeDescendants = true) {
+        liveRegion = LiveRegionMode.Polite
+        if (retrying) contentDescription = loading
+    }
+}
 
 /** In the middle of the space that is left; scrolls when it is higher than that. */
 @Composable
@@ -516,9 +526,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
@@ -596,7 +604,7 @@ internal fun RefreshNotice(retrying: Boolean, onRetry: () -> Unit, modifier: Mod
     val message: @Composable (Modifier) -> Unit = { textModifier ->
         Text(
             text = stringResource(R.string.path_refresh_error),
-            modifier = textModifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = textModifier.saidWhenItComes(retrying),
             style = MaterialTheme.typography.titleSmall,
         )
     }
@@ -1439,7 +1447,7 @@ Không sửa file có sẵn nào.
 
 - **Điểm chưa chắc:** ảnh chuẩn vẽ trên macOS có thể lệch ảnh do CI Linux vẽ. Chắc nhất là `PathScreen_lock-reason_light`, vì `Snackbar` có bóng mờ.
 - **Điều kiện chuyển:** `pr-check` đỏ ở một trong 17 ảnh của mục 3.2, mọi test khác xanh.
-- **Cách làm thay:** lấy `feature/path/build/outputs/roborazzi/<Tên>_actual.png` trong artifact `build-and-test-reports` của lần chạy trên commit code, chép về `feature/path/src/test/screenshots/<Tên>.png`. Chỉ làm khi đã mở `_compare.png` và thấy chỉ lệch quanh bóng của `Snackbar`, hay mép chữ không quá 1 điểm ảnh. Lệch nhiều hơn thì là lỗi, sửa code. Phiên chạy trên Linux thì ghi cả 17 ảnh ngay trong phiên.
+- **Cách làm thay:** lấy `feature/path/build/outputs/roborazzi/<Tên>_actual.png` trong artifact `build-and-test-reports` của lần chạy trên commit code, chép về `feature/path/src/test/screenshots/<Tên>.png`. Chỉ làm khi đã mở `_compare.png` và thấy chỉ lệch quanh bóng của `Snackbar`, hay mép chữ không quá 1 điểm ảnh. Lệch nhiều hơn thì là lỗi, sửa code. Phiên chạy trên Linux thì ghi cả 17 ảnh ngay trong phiên. Thay một trong bốn ảnh cùng tên thiết kế (`PathScreen_default_light`, `PathScreen_default_dark`, `PathScreen_loading_light`, `PathScreen_error_light`) thì chạy lại `scripts/design-compare.sh path` và commit `docs/features/path/design/review/` cùng ảnh đó, vì ảnh ghép dựng từ ảnh chuẩn.
 
 ### 3.5. Hành vi đã có bị đổi
 
@@ -1449,8 +1457,8 @@ Không có. Plan chỉ tạo file mới, không sửa hay xóa file nào, nên 4
 
 Thứ tự làm:
 
-1. Viết 7 file test, `robolectric.properties`, 3 file khung (cuối mục này), và bản thật của hai file chữ cùng `PathNavigation.kt`. Chưa viết `Milestone.kt`, `PathList.kt`, `StageHeader.kt`, `HomeTopBar.kt`, `PathTexts.kt`, `RefreshNotice.kt`. Chạy lệnh test bên dưới, phải thấy 123 test, 61 đỏ, 62 xanh. Commit test gồm các file đó.
-2. Viết các file còn lại của mục 3.1, đè lên khung. Chạy lại: 123 test xanh.
+1. Viết 7 file test, `robolectric.properties`, 3 file khung (cuối mục này), và bản thật của hai file chữ cùng `PathNavigation.kt`. Chưa viết `Milestone.kt`, `PathList.kt`, `StageHeader.kt`, `HomeTopBar.kt`, `PathTexts.kt`, `RefreshNotice.kt`. Chạy lệnh test bên dưới, phải thấy 127 test, 65 đỏ, 62 xanh. Commit test gồm các file đó.
+2. Viết các file còn lại của mục 3.1, đè lên khung. Chạy lại: 127 test xanh.
 3. Ghi ảnh, mở xem cả 17 ảnh, rồi chạy `scripts/check.sh`.
 4. Chạy `scripts/design-compare.sh path`, mở xem bốn ảnh ghép. Commit code gồm code, 17 ảnh chuẩn và năm file của `docs/features/path/design/review/`; dán `summary.md` vào mô tả PR.
 
@@ -1472,23 +1480,24 @@ Thứ tự làm:
 | `tones` rỗng hay lạ | Compose UI test và unit test | `PathScreenTest.withoutTones_theMarkerIsPlain`, `LessonSyllablesTest.unknownTone_hidesAllTones`, `tones_areThoseOfTheServer` |
 | Pinyin có màu | Unit test | `LessonSyllablesTest.pinyin_isCutBeforeEachSyllable`, `apostrophe_startsASyllable`, `decomposedMarks_areTheSame`, `withoutOneToneForEachSyllable_thePinyinHasNoColor`, `anythingElse_isNotCut` |
 | Lý do khóa | Compose UI test | `PathScreenTest.everyLockReason_hasItsText` (có `Unknown`), `lockedStage_saysWhatItsFirstLessonNeeds`, `lockNotice_isShownForAWhile_thenDismissed`, `secondLockNotice_replacesTheFirst`; `PathRouteTest.tapOnALockedLesson_saysWhy_andOpensNothing` |
-| KB-3, mở bài đúng một lần | Compose UI test, dựng lại activity | `PathRouteTest.tap_opensTheLessonOnce`, `tapWhileLeaving_isIgnored`, `turningRightAfterATap_stillOpensTheLessonOnce` |
+| KB-3, mở bài đúng một lần | Compose UI test, dựng lại activity | `PathRouteTest.tap_opensTheLessonOnce`, `tapWhileLeaving_isIgnored`; `PathRouteRecreationTest.turningRightAfterATap_stillOpensTheLessonOnce` |
 | KB-3, thẻ báo ở khung thấp và chữ lớn | Compose UI test, khung 360 x 536, 640 x 256, 360 x 300 | `PathFrameTest.smallPhone_largestText_keepsRoomForTheList`, `landscape_keepsRoomForTheList`, `landscape_largestText_keepsRoomForTheList`, `halfAScreen_largestText_keepsRoomForTheList`: danh sách còn ít nhất 96 dp, không chữ nào bị cắt, cuộn được tới trọn nút, chỗ cuộn không nhảy. `notice_isBelowTheTopBar_whenThereIsRoom`, `notice_takesThePlaceOfTheTopBar_inALowFrame`, `notice_isTheStartOfTheList_inTheLowestFrame` |
 | KB-3, đang xem thì tải lại lỗi | Compose UI test | `PathFrameTest.nextLessonInView_staysWhole_whenTheNoticeComes`, `nextLessonInView_staysWhole_whenTheNoticeComes_largestText`, `button_staysInView_whenTheCardIsHigherThanTheList` |
+| KB-3, cập nhật được: thẻ báo mất cùng lúc bài nổi bật đổi | Compose UI test | `PathFrameTest.newNextLesson_isWhole_whenTheNoticeGoes`, `newNextLesson_hasItsButtonInView_whenTheNoticeGoes_andTheCardIsHigherThanTheList` |
 | KB-3, quay về thì tải lại | Compose UI test | `PathRouteTest.path_isLoadedEachTimeTheScreenStarts`: màn hiện lần đầu, rồi ra nền và trở lại |
-| KB-3, chưa cập nhật được | Compose UI test | `PathScreenTest.refreshFailed_keepsThePath_andOffersRetry`, `refreshFailed_theButtonIsSecondary`, `refreshFailedAndRetrying_theButtonWaits`, `refreshing_aloneShowsNothing` |
+| KB-3, chưa cập nhật được | Compose UI test | `PathScreenTest.refreshFailed_keepsThePath_andOffersRetry`, `refreshFailed_theButtonIsSecondary`, `refreshFailedAndRetrying_theButtonWaits`, `refreshing_aloneShowsNothing`, `refreshFailedAgain_changesWhatIsSaid_untilThePathIsUpdated` |
 | KB-7 | Compose UI test | `PathScreenTest.loadFailed_offersRetry_withoutStreakAndMinutes` |
 | KB-7, bấm "Thử lại" thì hiện khung chờ rồi tải lại | Unit test có sẵn của T-018, và Compose UI test | `PathViewModelTest.retry_showsLoadingThenThePath` (trạng thái), `PathScreenTest.loading_saysSo_andShowsNoNumber` (màn vẽ khung chờ) |
 | Lộ trình không có bài | Compose UI test | `PathScreenTest.pathWithoutLessons_saysSo_andOffersRetry`, `pathWithoutLessons_showsARetry_andItsFailure`, `stageWithoutLessons_isLeftOut` |
 | KB-12, máy nhỏ và chữ 200% | Compose UI test 360 x 640 | `PathScrollTest.largestText_isWholeOnTheSmallestScreen`, `largestText_isWholeOnTheSmallestScreen_inEnglish`, `lockReason_largestText_isWholeOnTheSmallestScreen`, `smallestScreen_hasTheButtonInView` |
 | KB-12, xoay máy | Compose UI test, dựng lại trạng thái | `PathScrollTest.turningThePhone_keepsThePlace`; `PathFrameTest.turningThePhone_keepsThePlace_andTheButtonIsReached`: sang khung ngang 640 x 360 và ngược lại |
-| KB-12, trình đọc màn hình | Compose UI test | `PathScreenTest.screenReader_hearsWordTitleAndState`, `chineseInALessonTitle_hasItsFontAndLanguage`, `failedOrEmptyPath_isSaidByAScreenReader`, `lockedLesson_canBeTapped_othersCannot` (nhãn của cú chạm) |
+| KB-12, trình đọc màn hình | Compose UI test | `PathScreenTest.screenReader_hearsWordTitleAndState`, `chineseInALessonTitle_hasItsFontAndLanguage`, `failedOrEmptyPath_isSaidByAScreenReader`, `emptyPathAgain_changesWhatIsSaid`, `lockedLesson_canBeTapped_othersCannot` (nhãn của cú chạm) |
 | Vị trí theo thiết kế | Compose UI test | `PathScreenTest.rows_areWhereTheDesignHasThem` |
 | Ảnh cùng tên thiết kế | Screenshot test | `PathScreen_default_light`, `PathScreen_default_dark`, `PathScreen_loading_light`, `PathScreen_error_light` |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi` | `PathScreen_default_small`, `PathScreen_loading_small`; chữ 200%: `PathScreen_default_large-font_small`, `PathScreen_refresh-failed_large-font_small`, `PathScreen_error_large-font_small` |
 | Ảnh thêm, thiết kế không vẽ | Screenshot test | `PathScreen_retake_light`, `PathScreen_refresh-failed_light`, `PathScreen_refresh-retrying_dark`, `PathScreen_lock-reason_light`, `PathScreen_empty_light`, `PathScreen_default_en`; thẻ báo ở khung thấp: `PathScreen_refresh-failed_landscape`, `PathScreen_refresh-failed_large-font_short` |
 | Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 17 ảnh chuẩn và bốn ảnh ghép do `scripts/design-compare.sh path` sinh ra. Khác biệt được phép ở mục 3.1 |
-| Trình đọc màn hình thật | Kiểm tra thủ công (máy thật: TalkBack) | Làm khi T-020 đã nối màn vào app: nghe một bài đã xong, bài nổi bật, bài khóa, và `Snackbar` khi chạm bài khóa |
+| Trình đọc màn hình thật | Kiểm tra thủ công (máy thật: TalkBack) | Làm khi T-020 đã nối màn vào app: nghe một bài đã xong, bài nổi bật, bài khóa, và `Snackbar` khi chạm bài khóa. Nghe thẻ báo ở ba lúc: thẻ hiện khi tiêu điểm đang ở chỗ khác; bấm "Thử lại" mà hỏng lần nữa (phải nghe lại câu lỗi, ở cả thẻ và trang trống); thẻ thay chỗ thanh đầu lúc tiêu điểm đang ở thanh đầu (khung ngang) |
 
 Tám ảnh còn lại của gói thiết kế do bốn ticket sau vẽ:
 
@@ -1555,15 +1564,21 @@ git status --short -- '*/src/test/screenshots/*'
 | p35, chạy lại | `PathList.kt` | `KeepButtonInView(listState, index, noticePlace)` | bỏ dòng | `PathFrameTest.nextLessonInView_staysWhole_whenTheNoticeComes` |
 | p36, chạy lại | `PathList.kt` | `KeepButtonInView(listState, index, noticePlace)` | bỏ dòng | `PathFrameTest.nextLessonInView_staysWhole_whenTheNoticeComes_largestText` |
 | p37, chạy lại | `PathList.kt` | `shownLessonId = lessonId`<br>`listState.showWhole(index)` | `listState.showWhole(index)`<br>`shownLessonId = lessonId` | `PathScrollTest.newNextLesson_whileTheFingerScrolls_isNotScrolledToLater` |
-| p38, chạy lại | `RefreshNotice.kt` | `textModifier.semantics { liveRegion = LiveRegionMode.Polite }` | `textModifier` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
-| p39, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_error_message),`<br>`modifier = Modifier.saidWhenItComes(),` | `message = stringResource(R.string.path_error_message),` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
-| p40, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_empty_message),`<br>`modifier = Modifier.saidWhenItComes(),` | `message = stringResource(R.string.path_empty_message),` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
+| p38, chạy lại | `RefreshNotice.kt` | `textModifier.saidWhenItComes(retrying)` | `textModifier` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
+| p39, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_error_message),`<br>`modifier = Modifier.saidWhenItComes(retrying),` | `message = stringResource(R.string.path_error_message),` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
+| p40, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_empty_message),`<br>`modifier = Modifier.saidWhenItComes(retrying),` | `message = stringResource(R.string.path_empty_message),` | `PathScreenTest.failedOrEmptyPath_isSaidByAScreenReader` |
 | p41, chạy lại | `Milestone.kt` | `onClickLabel = whyLocked` | `onClickLabel = null` | `PathScreenTest.lockedLesson_canBeTapped_othersCannot` |
 | p42, chạy lại | `PathList.kt` | `rememberLazyListState()` | `remember { LazyListState() }` | `PathFrameTest.turningThePhone_keepsThePlace_andTheButtonIsReached` |
 | p43, chạy lại | `PathScreen.kt` | `SnackbarHost(hostState = hostState, modifier = modifier)` | `SnackbarHost(hostState = hostState, modifier = modifier.height(Sizes.touch))` | `PathScrollTest.lockReason_largestText_isWholeOnTheSmallestScreen` |
-| p44, chạy lại | `PathScreen.kt` | `modifier = Modifier.saidWhenItComes(),`<br>`style = StateMessageStyle.Notice,` | `modifier = Modifier.saidWhenItComes().height(Sizes.touch),`<br>`style = StateMessageStyle.Notice,` | `PathScrollTest.largestText_isWholeOnTheSmallestScreen` |
+| p44, chạy lại | `PathScreen.kt` | `modifier = Modifier.saidWhenItComes(retrying),`<br>`style = StateMessageStyle.Notice,` | `modifier = Modifier.saidWhenItComes(retrying).height(Sizes.touch),`<br>`style = StateMessageStyle.Notice,` | `PathScrollTest.largestText_isWholeOnTheSmallestScreen` |
 | p45, chạy lại | `RefreshNotice.kt` | `Box(Modifier.clearAndSetSemantics {})` | `Box(Modifier)` | `PathScreenTest.refreshFailed_keepsThePath_andOffersRetry` |
 | p46, chạy lại | `PathList.kt` | `except = belowButton` | `except = 0` | `PathFrameTest.button_staysInView_whenTheCardIsHigherThanTheList` |
+| p47, chạy lại | `RefreshNotice.kt` | `saidWhenItComes(retrying)` | `saidWhenItComes(false)` | `PathScreenTest.refreshFailedAgain_changesWhatIsSaid_untilThePathIsUpdated` |
+| p48, chạy lại | `PathScreen.kt` | `if (retrying) contentDescription = loading` | bỏ dòng | `PathScreenTest.refreshFailedAgain_changesWhatIsSaid_untilThePathIsUpdated` |
+| p49, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_error_message),`<br>`modifier = Modifier.saidWhenItComes(retrying),` | `message = stringResource(R.string.path_error_message),`<br>`modifier = Modifier.saidWhenItComes(false),` | `PathScreenTest.emptyPathAgain_changesWhatIsSaid` |
+| p50, chạy lại | `PathScreen.kt` | `message = stringResource(R.string.path_empty_message),`<br>`modifier = Modifier.saidWhenItComes(retrying),` | `message = stringResource(R.string.path_empty_message),`<br>`modifier = Modifier.saidWhenItComes(false),` | `PathScreenTest.emptyPathAgain_changesWhatIsSaid` |
+| p51, chạy lại | `PathList.kt` | `listState.showWhole(index)` | bỏ dòng | `PathFrameTest.newNextLesson_isWhole_whenTheNoticeGoes` |
+| p52, chạy lại | `PathList.kt` | `KeepButtonInView(listState, index, noticePlace)` | bỏ dòng | `PathFrameTest.newNextLesson_hasItsButtonInView_whenTheNoticeGoes_andTheCardIsHigherThanTheList` |
 
 **File test.** Viết nguyên văn:
 
@@ -2036,6 +2051,38 @@ class PathFrameTest {
         assertButtonWhole()
     }
 
+    /** The path is updated and has a new next lesson: the notice goes, and the card of that lesson comes, at once. */
+    private fun updateTo(next: Int) {
+        uiState.value = PathUiState.Ready(longPath(next = next))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag(PathTestTags.REFRESH_NOTICE).assertCountEquals(0)
+    }
+
+    @Test
+    fun newNextLesson_isWhole_whenTheNoticeGoes() {
+        show(longPath(next = 12), NORMAL)
+        failToRefresh()
+
+        updateTo(next = 20)
+        assertCardWhole("l20")
+        assertButtonWhole()
+    }
+
+    /** The row was in view, so the scroll to the new card and the one that keeps its button in view both run. */
+    @Test
+    fun newNextLesson_hasItsButtonInView_whenTheNoticeGoes_andTheCardIsHigherThanTheList() {
+        show(longPath(next = 12), LANDSCAPE, font = 2f)
+        failToRefresh()
+        scrollTo(13)
+        assertCardWhole("l13")
+
+        updateTo(next = 13)
+        val list = heightOf(PathTestTags.LIST)
+        val card = heightOf(PathTestTags.lesson("l13"))
+        assertTrue("list: $list, card: $card", list < card)
+        assertButtonWhole()
+    }
+
     /** From the portrait frame to the landscape one and back, as the same composition and as a new one. */
     @Test
     fun turningThePhone_keepsThePlace_andTheButtonIsReached() {
@@ -2454,6 +2501,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -2774,6 +2822,55 @@ class PathScreenTest {
 
     private val saidWhenItComes =
         SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+
+    /** The description, or else the first text, of the only part that a screen reader says when it changes. */
+    private fun said(): String = composeRule.onNode(saidWhenItComes).fetchSemanticsNode().config.run {
+        getOrNull(SemanticsProperties.ContentDescription)?.single() ?: this[SemanticsProperties.Text].first().text
+    }
+
+    /** What [said] is at [state] and after two more tries, and while each of them runs. */
+    private fun saidInTwoTries(state: PathUiState.Ready): List<String> {
+        // The button of a page without lessons has a spinner that never rests.
+        composeRule.mainClock.autoAdvance = false
+        return listOf(false, true, false, true, false).map { refreshing ->
+            uiState.value = state.copy(refreshing = refreshing)
+            advance(100)
+            said()
+        }
+    }
+
+    /** The same failure twice: a text that does not change in between gives a screen reader nothing new to say. */
+    @Test
+    fun refreshFailedAgain_changesWhatIsSaid_untilThePathIsUpdated() {
+        val failed = PathUiState.Ready(DesignPath, refreshFailed = true)
+        show(failed)
+
+        val error = "Chưa cập nhật được lộ trình"
+        assertEquals(listOf(error, "Đang tải", error, "Đang tải", error), saidInTwoTries(failed))
+        // Only what is said changes, not what is drawn.
+        uiState.value = failed.copy(refreshing = true)
+        advance(100)
+        composeRule.onNodeWithText(error).assertIsDisplayed()
+
+        uiState.value = PathUiState.Ready(DesignPath)
+        advance(100)
+        lesson("l3").assertIsDisplayed()
+        composeRule.onAllNodesWithTag(PathTestTags.REFRESH_NOTICE).assertCountEquals(0)
+        composeRule.onAllNodes(saidWhenItComes).assertCountEquals(0)
+    }
+
+    @Test
+    fun emptyPathAgain_changesWhatIsSaid() {
+        val empty = PathUiState.Ready(DesignPath.copy(stages = emptyList(), featured = null))
+        show(empty)
+
+        listOf(
+            empty to "Chưa có bài học",
+            empty.copy(refreshFailed = true) to "Không tải được lộ trình",
+        ).forEach { (state, title) ->
+            assertEquals(listOf(title, "Đang tải", title, "Đang tải", title), saidInTwoTries(state))
+        }
+    }
 
     /** As in the card of the design that has a button: it does not compete with the button of the next lesson. */
     @Test
@@ -3230,18 +3327,18 @@ internal object PathTestTags {
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| `./gradlew :feature:path:testDebugUnitTest --rerun --continue` | khung | 123 test, 61 đỏ, 62 xanh |
-| Lệnh trên | code | 123 test xanh |
+| `./gradlew :feature:path:testDebugUnitTest --rerun --continue` | khung | 127 test, 65 đỏ, 62 xanh |
+| Lệnh trên | code | 127 test xanh |
 | `./gradlew :feature:path:verifyRoborazziDebug :feature:path:testDebugUnitTest --rerun --continue` | code, 17 ảnh ghi ở lần chạy trước | xanh, không ảnh nào phải ghi lại |
 | `./gradlew :feature:path:ktlintCheck` | code | xanh |
-| `bash scripts/check.sh` trọn bộ | code, kèm 17 ảnh | QUA: 3154 test, 0 lỗi, 154 ảnh; `:feature:path` 123 test |
+| `bash scripts/check.sh` trọn bộ | code, kèm 17 ảnh | QUA: 3158 test, 0 lỗi, 154 ảnh; `:feature:path` 127 test |
 | `./gradlew :app:assembleStagingRelease` | code | xanh. Chưa nơi nào mở màn này, nên lúc chạy thật sau R8 chưa được kiểm |
 | `scripts/design-compare.sh path` | code, kèm 17 ảnh | chạy xong, kết quả ở cuối mục này |
 
 - **Test đỏ đúng lý do** trên khung: không thấy node, không có chữ, danh sách rỗng, chưa tải lộ trình (`expected 1 but was 0`). Không có lỗi biên dịch.
-- **Đột biến:** mỗi đột biến chạy riêng một lượt với đúng test của nó. Code của màn giống hệt nhau ở hai nền.
-  - Trên `b5d7986`, 11 dòng đều đỏ: p18, p19, p21, p24, p26, p27, p30, p31, p35, p41, p46.
-  - Trên bản ghép trước đó (`408b343` cộng code của đợt 3, trước khi đợt 3 merge), cả 46 dòng đều đỏ. 35 dòng còn lại chưa chạy lại trên `b5d7986`.
+- **Đột biến:** mỗi đột biến chạy riêng một lượt với đúng test của nó.
+  - Trên `b5d7986`, 37 dòng đều đỏ: mọi dòng của `PathScreen.kt` và `RefreshNotice.kt`, cùng p17, p18, p19, p21, p22, p23, p24, p26, p27, p28, p35, p41, p46, p51, p52.
+  - 15 dòng còn lại (p04, p05, p09, p13, p14, p15, p16, p20, p25, p29, p33, p34, p36, p37, p42) chỉ đỏ trên bản ghép trước đó (`408b343` cộng code của đợt 3, trước khi đợt 3 merge), chưa chạy lại trên `b5d7986`. Năm tệp của các dòng này không đổi từ đó.
 - **Chưa chạy:** máy ảo, máy thật, Linux. 17 ảnh ghi trên macOS (mục 3.4). Vì vậy `\p{IsHan}` của `hanziInText` chưa được thử với bộ regex của Android (mục 6, việc của T-020).
 
 **Lỗi tìm ra khi chạy thử, đã sửa trong plan:**
@@ -3260,6 +3357,13 @@ internal object PathTestTags {
 3. Lần tự cuộn bị ngón tay hủy thì lần xoay sau cuộn nhầm. Nay mã bài được ghi trước khi cuộn.
 4. Thông báo lỗi và thông báo trống chưa có `liveRegion`; hàng bài khóa chưa có nhãn cho cú chạm.
 5. `path_loading_description` nay dùng đúng chữ thiết kế.
+
+**Sửa sau rà soát lần hai:**
+
+1. Bấm "Thử lại" mà hỏng lần nữa thì vùng báo không đổi gì, ở cả thẻ và trang trống. Nay trong lúc thử lại, vùng báo có `contentDescription` "Đang tải" (mục 3.1). `refreshFailedAgain_changesWhatIsSaid_untilThePathIsUpdated` và `emptyPathAgain_changesWhatIsSaid` đỏ trên code cũ.
+2. Thêm hai test cho lúc thẻ báo mất cùng lúc bài nổi bật đổi: `newNextLesson_isWhole_whenTheNoticeGoes` và `newNextLesson_hasItsButtonInView_whenTheNoticeGoes_andTheCardIsHigherThanTheList`. Cả hai xanh ngay trên code cũ, nên không tìm ra lỗi; đột biến p51, p52 làm chúng đỏ.
+
+Không ảnh chuẩn nào đổi sau lần sửa này.
 
 **Lỗi do đột biến tìm ra,** đã sửa trong plan:
 
@@ -3311,7 +3415,10 @@ internal object PathTestTags {
 - T-020, test còn thiếu: chưa test nào chạy qua `pathScreen` với Hilt và `NavHost`. T-020 cần một test như vậy ở mức app.
 - T-020, lý do khóa còn trong ViewModel khi rời tab giữa chừng, nên quay lại tab thì `Snackbar` hiện lại một lần. Không muốn vậy thì gọi `onLockNoticeDismissed()` khi đổi tab.
 - T-020, vị trí cuộn giữ bằng `rememberSaveable`: đổi tab phải dùng `saveState` và `restoreState`, không thì trang cuộn lại từ đầu.
-- T-020: thử trên bản staging release và nghe TalkBack trên máy thật (mục 4).
+- T-020: thử trên bản staging release và nghe TalkBack trên máy thật (mục 4), gồm ba lúc của thẻ báo:
+  - Thẻ hiện khi tiêu điểm đang ở chỗ khác, ví dụ ở một bài: có nghe câu báo không.
+  - Bấm "Thử lại" mà hỏng lần nữa, ở cả thẻ và trang trống: có nghe "Đang tải" rồi nghe lại câu lỗi không, và "Đang tải" có bị đọc hai lần không (vùng báo và nút cùng đổi).
+  - Khung ngang, tiêu điểm đang ở thanh đầu thì thẻ thay chỗ thanh đầu: tiêu điểm đi đâu, có nghe câu báo không.
 - T-020, chữ Hán trong tên bài trên Android thật: `hanziInText` của T-010 tìm chữ Hán bằng `\p{IsHan}`, và tới nay chỉ chạy trên JVM của Robolectric, không phải bộ regex của Android. Mở thử trên emulator, hoặc đưa vào kịch bản máy của T-020: lộ trình có một tên bài lẫn chữ Hán hiện ra, app không dừng, chữ Hán đúng phông.
 - Ticket nào thêm `loading` cho `AppButton` hay chỗ đặt nút cho `InfoCard`: thay thẻ `RefreshNotice` tự dựng trong `RefreshNotice.kt`.
 - T-023 (lát 2): bảng giải thích lý do khóa thay cho `Snackbar`, và dòng bài đã xong bấm được.
