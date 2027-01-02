@@ -25,7 +25,7 @@ Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu
 
 - Nối loa với `:core:audio`: phát khi chạm, tự phát một lần khi câu cần nghe, nghe chậm. Xoay máy thì không tự phát lại.
 - Thiếu file: nút thử lại ở câu dùng file; thử lại một lần vẫn không được thì có nút "Bỏ qua câu này". Câu không cần file đó vẫn trả lời được thì không bị chặn.
-- Câu bị chặn vì thiếu file (`LessonFilesState.isBlocked`): đưa vào khung để khóa "Kiểm tra", dù đã chọn đáp án. Khung của T-012 hiện bật nút ngay khi có lựa chọn, nên câu nghe chưa có tiếng vẫn kiểm tra được và bị tính sai.
+- Câu bị chặn vì thiếu file (`LessonFilesState.isBlocked`): đưa vào khung để khóa "Kiểm tra", dù đã chọn đáp án. Khung của T-012 hiện bật nút ngay khi có lựa chọn, nên câu nghe chưa có tiếng vẫn kiểm tra được và bị tính sai. Bỏ giá trị mặc định của tham số `files` ở `QuestionFrame`, để nơi gọi không thể quên truyền.
 - Trạng thái chờ khi file của câu đang tải, khác với trạng thái thiếu file.
 - Nút loa đổi theo trạng thái khi câu đang mở: `QuestionAudio.stateOf` đọc trạng thái mà Compose theo dõi, không đọc `StateFlow.value`.
 - Công tắc Pinyin, lưu bằng DataStore, giữ qua câu sau và bài sau.

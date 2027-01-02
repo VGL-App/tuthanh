@@ -809,7 +809,7 @@ Không có: plan chỉ tạo file mới, không sửa hay xóa code Kotlin nào.
 
 Thứ tự làm:
 
-1. Chắc rằng T-009 và T-011 đã có trên nhánh đang làm, và mục 4 đã được chạy lại trên code đã merge của chúng (mục 4.1).
+1. Chắc rằng T-009 và T-011 đã có trên nhánh đang làm. Các bước dưới đây chính là lần chạy lại mục 4 trên code đã merge của chúng (mục 4.1); không cần ai chạy trước khi bắt đầu task.
 2. Viết 10 file test, `robolectric.properties` và 8 file khung (cuối mục này). Chưa viết `TapGuard.kt`, `Choice.kt`, `FeedbackPanel.kt` và hai file chữ. Chạy lệnh test bên dưới, phải thấy 55 test, 46 đỏ, 9 xanh. Commit test gồm các file đó.
 3. Viết 13 file của mục 3.1, đè lên khung. Chạy lại: 55 test xanh.
 4. Ghi ảnh, mở xem cả chín ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code, chữ và chín ảnh.
@@ -2588,7 +2588,7 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 
 ## 7. Điều kiện dừng riêng
 
-- T-009 hay T-011 chưa merge, hay mục 4 chưa được chạy lại sau khi chúng merge: không bắt đầu.
+- T-009 hay T-011 chưa merge: không bắt đầu. Đã merge thì việc đầu tiên của task là chạy lại mục 4 (mục 4, bước 1); lần chạy lại này đỏ vì lý do khác với plan ghi thì dừng.
 - Trên code đã merge, một số đo ở mục 3.1 chỉ đạt được bằng cách đổi số trong test: dừng. Hàm của T-009 hay T-011 chỉ đổi tên hay chữ ký thì sửa lời gọi, không dừng.
 - `PanelSpeechTest` chỉ xanh được khi nới câu kiểm: dừng, vì bảng khi đó có thể không được đọc.
 
@@ -2602,7 +2602,7 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 6. Bảng cao nhất 2/3 phần dưới thanh trên? Trả lời (AI theo ADR-1008): đồng ý. Thiết kế không vẽ trường hợp chữ rất lớn; không giới hạn thì câu hỏi bị che hết.
 7. Có gộp `markChinese` với `hanziInText` của T-010 không? Trả lời (AI theo ADR-1008): không gộp ở T-012, có thể gộp sau, vì hai hàm khác nhau ở dấu câu, chữ ngoài BMP và cỡ chữ.
 8. Năm ảnh cùng tên ảnh thiết kế ở task này vẽ bằng dạng bài giả, còn T-014 cũng phải chụp đúng năm tên đó trong cùng module. Đề xuất: T-012 giữ năm ảnh; T-014 đổi năm test đó sang dạng chọn nghĩa thật rồi ghi lại ảnh, và ghi năm ảnh vào mục 3.2 của plan T-014. Trả lời (AI theo ADR-1008): đồng ý.
-9. Tiêu chí E là 2 nên phải chạy thử bằng `scripts/check.sh` trước khi duyệt, mà T-009 và T-011 chưa merge. Duyệt theo kết quả trên bản sao, hay chờ hai ticket đó? Trả lời (AI theo ADR-1008): duyệt theo kết quả `scripts/check.sh` và `:app:assembleStagingRelease` trên bản sao đã ghép T-008 (đã merge), T-009, T-011 và T-012 (mục 4.1). Vẫn phải chạy lại mục 4 khi bắt đầu task, sau khi T-009 và T-011 merge; đó là điều kiện ở mục 7.
+9. Tiêu chí E là 2 nên phải chạy thử bằng `scripts/check.sh` trước khi duyệt, mà T-009 và T-011 chưa merge. Duyệt theo kết quả trên bản sao, hay chờ hai ticket đó? Trả lời (AI theo ADR-1008): duyệt theo kết quả `scripts/check.sh` và `:app:assembleStagingRelease` trên bản sao đã ghép T-008 (đã merge), T-009, T-011 và T-012 (mục 4.1). Vẫn phải chạy lại mục 4 khi bắt đầu task, sau khi T-009 và T-011 merge; đó là việc đầu tiên của task, không phải điều kiện để bắt đầu.
 
 ## 9. Quyết định duyệt
 
