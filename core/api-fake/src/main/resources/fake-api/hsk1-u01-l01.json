@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "hsk1-u01-l01",
+  "version": 1,
+  "title": "Đây là cái gì?",
+  "hskLevel": 1,
+  "passScore": 80,
+  "speechQuota": { "remaining": 5, "limit": 5, "premiumLimit": 20, "resetAt": "2027-01-02T17:00:00Z" },
+  "newWordIds": ["w_dongxi", "w_shu", "w_shenme"],
+  "words": [
+    {
+      "id": "w_dongxi",
+      "hanzi": "东西",
+      "syllables": [
+        { "hanzi": "东", "pinyin": "dōng", "initial": "d", "final": "ong", "tone": 1 },
+        { "hanzi": "西", "pinyin": "xi", "initial": "x", "final": "i", "tone": 5 }
+      ],
+      "meaning": "đồ vật",
+      "sinoVietnamese": { "reading": "đông tây", "note": null, "sameMeaning": false },
+      "audio": "audio/v1/w_dongxi.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_shu",
+      "hanzi": "书",
+      "syllables": [
+        { "hanzi": "书", "pinyin": "shū", "initial": "sh", "final": "u", "tone": 1 }
+      ],
+      "meaning": "sách",
+      "sinoVietnamese": { "reading": "thư", "note": "Như trong “thư viện”.", "sameMeaning": true },
+      "audio": "audio/v1/w_shu.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_shenme",
+      "hanzi": "什么",
+      "syllables": [
+        { "hanzi": "什", "pinyin": "shén", "initial": "sh", "final": "en", "tone": 2 },
+        { "hanzi": "么", "pinyin": "me", "initial": "m", "final": "e", "tone": 5 }
+      ],
+      "meaning": "cái gì",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_shenme.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_zhe",
+      "hanzi": "这",
+      "syllables": [
+        { "hanzi": "这", "pinyin": "zhè", "initial": "zh", "final": "e", "tone": 4 }
+      ],
+      "meaning": "này, đây",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_zhe.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_shi",
+      "hanzi": "是",
+      "syllables": [
+        { "hanzi": "是", "pinyin": "shì", "initial": "sh", "final": "i", "tone": 4 }
+      ],
+      "meaning": "là",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_shi.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_ren",
+      "hanzi": "人",
+      "syllables": [
+        { "hanzi": "人", "pinyin": "rén", "initial": "r", "final": "en", "tone": 2 }
+      ],
+      "meaning": "người",
+      "sinoVietnamese": { "reading": "nhân", "note": "Như trong “nhân loại”.", "sameMeaning": true },
+      "audio": "audio/v1/w_ren.m4a",
+      "hskLevel": 1
+    }
+  ],
+  "sections": [
+    {
+      "id": "learn",
+      "feedback": "immediate",
+      "exerciseIds": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09"]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "e01",
+      "type": "intro",
+      "wordIds": ["w_dongxi"],
+      "payload": {
+        "blocks": [
+          { "kind": "word", "wordId": "w_dongxi", "image": "images/v1/w_dongxi.webp" }
+        ]
+      },
+      "explanation": "Khi 西 đọc nhẹ (dōngxi), từ này chỉ đồ vật."
+    },
+    {
+      "id": "e02",
+      "type": "choose_meaning",
+      "wordIds": ["w_dongxi"],
+      "skill": "reading",
+      "prompt": { "hanzi": "东西", "audio": "audio/v1/w_dongxi.m4a" },
+      "payload": {
+        "promptMode": "hanzi",
+        "options": [
+          { "id": "a", "text": "đồ vật" },
+          { "id": "b", "text": "đông và tây", "whyWrong": "Đây là nghĩa của từng chữ. Ghép lại, 东西 là một từ khác." },
+          { "id": "c", "text": "sách", "whyWrong": "Sách là 书." }
+        ],
+        "answer": ["a"]
+      },
+      "explanation": "东西 là đồ vật nói chung."
+    },
+    {
+      "id": "e03",
+      "type": "intro",
+      "wordIds": ["w_shu"],
+      "payload": {
+        "blocks": [
+          { "kind": "word", "wordId": "w_shu", "image": "images/v1/w_shu.webp" }
+        ]
+      }
+    },
+    {
+      "id": "e04",
+      "type": "choose_meaning",
+      "wordIds": ["w_shu"],
+      "skill": "reading",
+      "prompt": { "text": "sách" },
+      "payload": {
+        "promptMode": "text",
+        "options": [
+          { "id": "a", "hanzi": "人", "pinyin": "rén", "whyWrong": "人 là người." },
+          { "id": "b", "hanzi": "书", "pinyin": "shū" },
+          { "id": "c", "hanzi": "东西", "pinyin": "dōngxi", "whyWrong": "东西 là đồ vật nói chung." }
+        ],
+        "answer": ["b"]
+      },
+      "explanation": "书 là sách."
+    },
+    {
+      "id": "e05",
+      "type": "intro",
+      "wordIds": ["w_shenme"],
+      "payload": {
+        "blocks": [
+          { "kind": "word", "wordId": "w_shenme", "image": null }
+        ]
+      }
+    },
+    {
+      "id": "e06",
+      "type": "intro",
+      "wordIds": ["w_zhe", "w_shi", "w_shenme"],
+      "payload": {
+        "blocks": [
+          {
+            "kind": "sentence",
+            "tokens": [
+              { "text": "这", "wordId": "w_zhe" },
+              { "text": "是", "wordId": "w_shi" },
+              { "text": "什么", "wordId": "w_shenme" },
+              { "text": "？" }
+            ],
+            "meaning": "Đây là cái gì?",
+            "audio": "audio/v1/s_zheshishenme.m4a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e07",
+      "type": "true_false",
+      "wordIds": ["w_shu"],
+      "skill": "reading",
+      "payload": {
+        "context": {
+          "audio": "audio/v1/d_zheshishenme.m4a",
+          "lines": [
+            {
+              "speaker": "A",
+              "tokens": [
+                { "text": "这", "wordId": "w_zhe" },
+                { "text": "是", "wordId": "w_shi" },
+                { "text": "什么", "wordId": "w_shenme" },
+                { "text": "？" }
+              ],
+              "meaning": "Đây là cái gì?"
+            },
+            {
+              "speaker": "B",
+              "tokens": [
+                { "text": "这", "wordId": "w_zhe" },
+                { "text": "是", "wordId": "w_shi" },
+                { "text": "书", "wordId": "w_shu" },
+                { "text": "。" }
+              ],
+              "meaning": "Đây là sách."
+            }
+          ]
+        },
+        "statement": { "text": "Vật mà A hỏi là sách." },
+        "answer": true
+      },
+      "explanation": "B trả lời 这是书, tức “Đây là sách”."
+    },
+    {
+      "id": "e08",
+      "type": "choose_meaning",
+      "wordIds": ["w_shenme"],
+      "skill": "listening",
+      "prompt": { "audio": "audio/v1/w_shenme.m4a", "hanzi": "什么" },
+      "payload": {
+        "promptMode": "listen",
+        "options": [
+          { "id": "a", "text": "này, đây", "whyWrong": "Này, đây là 这." },
+          { "id": "b", "text": "người", "whyWrong": "Người là 人." },
+          { "id": "c", "text": "cái gì" }
+        ],
+        "answer": ["c"]
+      },
+      "explanation": "什么 là cái gì, dùng để hỏi."
+    },
+    {
+      "id": "e09",
+      "type": "true_false",
+      "wordIds": ["w_shenme"],
+      "skill": "reading",
+      "payload": {
+        "context": null,
+        "statement": { "text": "Từ hỏi “cái gì” trong tiếng Trung luôn đứng đầu câu." },
+        "answer": false
+      },
+      "explanation": "Câu hỏi giữ nguyên trật tự: thay 书 trong 这是书 bằng 什么 thì thành 这是什么？"
+    }
+  ]
+}

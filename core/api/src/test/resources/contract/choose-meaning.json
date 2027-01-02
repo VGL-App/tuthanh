@@ -1,0 +1,53 @@
+[
+  {
+    "id": "e06",
+    "type": "choose_meaning",
+    "wordIds": ["w_dongxi"],
+    "skill": "reading",
+    "prompt": { "hanzi": "东西", "audio": "audio/w_dongxi.e5f6a7b8.mp3" },
+    "payload": {
+      "promptMode": "hanzi",
+      "options": [
+        { "id": "a", "text": "đồ vật" },
+        { "id": "b", "text": "đông và tây", "whyWrong": "Đây là nghĩa của từng chữ. Ghép lại, 东西 là một từ khác." },
+        { "id": "c", "text": "sách", "whyWrong": "Sách là 书." }
+      ],
+      "answer": ["a"]
+    },
+    "explanation": "东西 là đồ vật nói chung."
+  },
+  {
+    "id": "e15",
+    "type": "choose_meaning",
+    "wordIds": ["w_laoshi"],
+    "skill": "listening",
+    "prompt": { "audio": "audio/w_laoshi.f6a7b8c9.mp3", "hanzi": "老师" },
+    "payload": {
+      "promptMode": "listen",
+      "options": [
+        { "id": "a", "text": "giáo viên" },
+        { "id": "b", "text": "học sinh", "whyWrong": "Học sinh là 学生." },
+        { "id": "c", "text": "người", "whyWrong": "Người là 人." }
+      ],
+      "answer": ["a"]
+    },
+    "explanation": "老师 là giáo viên."
+  },
+  {
+    "id": "e16",
+    "type": "choose_meaning",
+    "wordIds": ["w_shu"],
+    "skill": "reading",
+    "prompt": { "text": "sách" },
+    "payload": {
+      "promptMode": "text",
+      "options": [
+        { "id": "a", "hanzi": "书", "pinyin": "shū" },
+        { "id": "b", "hanzi": "东西", "pinyin": "dōngxi", "whyWrong": "东西 là đồ vật." },
+        { "id": "c", "hanzi": "学生", "pinyin": "xuésheng", "whyWrong": "学生 là học sinh." }
+      ],
+      "answer": ["a"]
+    },
+    "explanation": "书 là sách."
+  }
+]
