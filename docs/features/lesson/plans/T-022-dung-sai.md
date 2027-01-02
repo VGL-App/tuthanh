@@ -3392,7 +3392,7 @@ internal interface TrueFalseModule {
 | A. Phạm vi thay đổi | 3 | Hai module core |
 | B. Độ rõ của yêu cầu | 1 | Spec rõ; AI tự quyết bên của người nói và các trạng thái không có ảnh thiết kế |
 | C. Khả năng kiểm chứng tự động | 2 | Mọi tiêu chí có test, nhưng trình đọc thật và R8 phải chờ T-020 |
-| D. Ảnh hưởng chéo | 2 | Sửa `AnswerOption.kt`, `QuestionParts.kt`, `QuestionAudio.kt` mà T-014 và T-013 cũng dùng |
+| D. Ảnh hưởng chéo | 2 | Sửa `AnswerOption.kt`, `QuestionParts.kt`, `QuestionAudio.kt` mà T-014 và T-013 cũng dùng; sửa `ExerciseType.kt`, `FeedbackPanel.kt` mà mọi dạng bài dùng |
 | E. Độ mới của kỹ thuật | 1 | Cùng mẫu với T-014; phần bố cục riêng đã chạy thử |
 | **Tổng** | 9 | **Mức: Cao** (do điểm chặn) |
 
