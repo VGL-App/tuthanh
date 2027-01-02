@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_progress_description">Câu %1$d trên %2$d</string>
+    <string name="exercise_exit_description">Thoát bài</string>
+    <string name="exercise_listen_description">Nghe</string>
+    <string name="exercise_listen_playing">Đang phát</string>
+    <string name="exercise_listen_failed">Chưa tải được tiếng</string>
+    <string name="exercise_listen_retry">Thử lại</string>
+    <string name="exercise_feedback_correct">Đúng</string>
+    <string name="exercise_answer_yours">Bạn chọn</string>
+    <string name="exercise_answer_wrong_description">Chưa đúng</string>
+    <string name="exercise_answer_correct">Đáp án</string>
+    <string name="exercise_hanviet_label">Hán Việt</string>
+    <string name="exercise_hanviet_mismatch_label">Hán Việt lệch nghĩa</string>
+    <string name="exercise_hanviet_mismatch">Hán Việt là “%1$s”, nhưng nghĩa là “%2$s”.</string>
+</resources>
