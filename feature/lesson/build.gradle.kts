@@ -11,4 +11,6 @@ dependencies {
     implementation(project(":core:audio"))
     implementation(project(":core:exercise"))
     implementation(project(":core:network"))
+
+    testImplementation(project(":core:api-fake"))
 }
