@@ -1,7 +1,7 @@
 ---
 ticket: T-008
 title: Phông chữ Hán và chữ kèm thanh
-status: approved
+status: done
 version: 2
 risk_score:
 risk_level: high
@@ -703,8 +703,20 @@ Phông và thành phần chữ Hán là riêng của app này, không đề xu�
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-02.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-02, phiên bản plan 2
+
+- **Kết quả:** đã merge (f96b4d1)
+- **Nhánh, PR:** `claude/T-008-phong-han`, PR #15
+- **Đã làm:** phông chữ Hán 7050 chữ, chữ Hán kèm pinyin và đường thanh; 5 ảnh mới, 1 ảnh ghi lại (`DesignSystem_pinyin_hanzi_light`)
+- **Test viết trước:** ở 39f5f62, bộ lọc có 59 test, 51 đỏ đúng lý do, 8 xanh như plan ghi. Code ở ed2721a
+- **Rà soát độc lập:** 0 chặn; một điểm nên sửa thuộc T-009 và T-010 (chữ ký của `ToneTestSupport`), đã chuyển sang hai plan đó
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2726 test; 13/13 đột biến đỏ; bản `stagingRelease` nặng 29.338.497 byte; `hanzi-font --check` khớp cả bốn dòng
+- **Lệch so với plan:** thêm test `wrappedWord_withoutTrailing_hasNoGapBelow` trong commit code (đã đỏ trước khi sửa); thêm luật "dấu sau dấu mở còn chờ" trong `groupPieces`; thêm hằng `CATALOG_CONTOUR_TAG`
+- **Việc còn lại:** `scripts/design-compare.sh lesson` chưa so được vì `:feature:lesson` chưa có ảnh
+- **Cần người xem:** Không có

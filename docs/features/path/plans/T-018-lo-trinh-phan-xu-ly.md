@@ -1,7 +1,7 @@
 ---
 ticket: T-018
 title: Lộ trình, phần xử lý
-status: approved
+status: done
 version: 1
 risk_score: 5
 risk_level: medium
@@ -1332,8 +1332,20 @@ Staging chưa được build ở bản chỉ có T-003: bản sao đã có bản
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-02.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-02, phiên bản plan 1
+
+- **Kết quả:** đã merge (408b343)
+- **Nhánh, PR:** `claude/T-018-lo-trinh-xu-ly`, PR #17
+- **Đã làm:** `PathViewModel` và phần đổi model thành nội dung màn; 7 file mới, đúng mục 3.2
+- **Test viết trước:** 43 test ở 9ca9789, 42 đỏ đúng lý do, `goalProgress_staysFullPastTheGoal` xanh sẵn như plan ghi. Code ở 2cb3c95 không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 5 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2823 test, 113 ảnh không đổi, `:app:assembleStagingRelease` qua; 17/17 đột biến đỏ
+- **Lệch so với plan:** Không có. Đột biến 10 làm đỏ thêm `lockNotice_survivesFailedRefresh`, test mà mục 4.1 chưa ghi
+- **Việc còn lại:** lộ trình trống từ máy chủ vẫn ra `Ready`, T-019 vẽ trạng thái trống; `onScreenStarted` xóa `openLessonId`, T-019 giữ đúng thứ tự; T-020 xử lý khi máy chủ từ chối mở bài; giới hạn độ dài mã lỗi của máy chủ trong log là việc của ticket backend
+- **Cần người xem:** Không có
