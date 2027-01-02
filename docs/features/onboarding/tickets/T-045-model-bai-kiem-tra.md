@@ -52,4 +52,3 @@ Cao: định hình hợp đồng dữ liệu với máy chủ; báo dev trước
 
 - [ ] Đọc và ghi đúng hai mẫu JSON của spec, trường lạ bị bỏ qua.
 - [ ] Mỗi kiểu bộ câu hỏng và mỗi mã lỗi riêng có một test.
-- [ ] Bài nộp chứa đủ câu của nhóm đã làm, không có câu của nhóm chưa tới.

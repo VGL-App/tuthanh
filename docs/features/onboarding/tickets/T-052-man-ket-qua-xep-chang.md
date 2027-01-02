@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: medium
 size: M
-depends_on: [T-039, T-050]
+depends_on: [T-037, T-039, T-050]
 sprint:
 plan:
 auto_run:
@@ -26,7 +26,8 @@ Làm xong bài kiểm tra, người học thấy nên bắt đầu từ chặng 
 - Màn kết quả với đủ các dòng của bảng ở KB-11, gồm xếp vào chặng 1, đạt hết phần đã kiểm, hết chặng miễn phí, chưa đủ câu và `reason` lạ.
 - Câu nói trước hậu quả của "Bắt đầu từ chặng 1"; xếp vào chặng 1 thì chỉ có một nút.
 - Nút đang xử lý và dòng báo khi chưa lưu được.
-- "Đang xếp chặng" và "Chưa xếp được chặng" với "Gửi lại" hoặc "Làm lại bài kiểm tra", và "Học từ bài 1".
+- "Đang xếp chặng" và "Chưa xếp được chặng" với "Gửi lại" hoặc "Làm lại bài kiểm tra", và "Học từ bài 1"; trường hợp chỉ làm lại được có lời riêng, không nói câu trả lời vẫn còn.
+- Hộp "Bỏ bài kiểm tra này?" của KB-12, dùng `AppDialog`: nút ở lại là "Chờ tiếp" ở màn chờ, "Ở lại" ở màn chưa xếp được.
 
 **Không bao gồm:**
 

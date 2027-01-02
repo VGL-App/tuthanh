@@ -33,7 +33,7 @@ Làm `review` lát 6. Người học nói bù các câu đã bỏ qua và viết
 
 ## File chính
 
-- `feature/review/`, `core/api-fake/`
+- `feature/review/`, `core/exercise/`, `core/api-fake/`
 
 ## Tài liệu cần đọc
 

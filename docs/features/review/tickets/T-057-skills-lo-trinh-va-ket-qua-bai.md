@@ -42,7 +42,7 @@ App khai các kỹ năng nó hỏi được khi lấy lộ trình và gửi kế
 
 ## Rủi ro sơ bộ
 
-Cao: đổi hợp đồng dữ liệu và `PathRepository`, phần gửi kết quả bài ở `:core:api`. Không chạy cùng đợt với T-016, T-017, vì hai ticket đó dựa vào cùng phần code. Báo dev trước khi duyệt plan.
+Cao: đổi hợp đồng dữ liệu và `PathRepository`, phần gửi kết quả bài ở `:core:api`. Không chạy cùng đợt với T-016, T-017, vì hai ticket đó dựa vào cùng phần code. Tránh xếp cùng đợt với T-040, vì cả hai sửa `core/api/` và `core/api-fake/`. Báo dev trước khi duyệt plan.
 
 ## Định nghĩa hoàn thành
 

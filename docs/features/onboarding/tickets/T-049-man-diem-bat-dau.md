@@ -6,7 +6,7 @@ spec: features/onboarding/spec.md
 scenarios: [KB-1, KB-3, KB-6, KB-7, KB-13, KB-14]
 owner: Nhật
 status: backlog
-risk: medium
+risk: high
 size: M
 depends_on: [T-043]
 sprint:
@@ -45,7 +45,7 @@ Sau khi chọn mục tiêu, người học chọn "Mới bắt đầu" để và
 
 ## Rủi ro sơ bộ
 
-Trung bình: dời phần lưu lựa chọn sang màn khác, trường hợp một màn phải vẫn chạy như cũ.
+Cao: dời phần lưu dữ liệu cá nhân (mục tiêu gắn với mã khách) và các sự kiện phân tích ghi lúc lưu sang màn khác; báo dev trước khi duyệt plan. Trường hợp một màn phải vẫn chạy như cũ.
 
 ## Định nghĩa hoàn thành
 

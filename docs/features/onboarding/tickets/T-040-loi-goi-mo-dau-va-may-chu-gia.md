@@ -46,7 +46,7 @@ Làm lớp dữ liệu cho phần mở đầu: hỏi đã xong chưa và lưu ch
 
 ## Rủi ro sơ bộ
 
-Cao: định hình hợp đồng dữ liệu, tài khoản khách và tiến độ người học; báo dev trước khi duyệt plan. Không ghi mã khách vào log.
+Cao: định hình hợp đồng dữ liệu, tài khoản khách và tiến độ người học; báo dev trước khi duyệt plan. Không ghi mã khách vào log. Tránh xếp cùng đợt với T-057, vì cả hai sửa `core/api/` và `core/api-fake/`.
 
 ## Định nghĩa hoàn thành
 

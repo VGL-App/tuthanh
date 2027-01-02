@@ -51,4 +51,5 @@ Cao: sửa module core mà bài học đang dùng. Cách chạy của bài học
 
 - [ ] Các tiêu chí của KB-9 về "Tôi chưa học", dừng theo nhóm và bỏ câu thiếu tiếng đạt, có test ở mức biên 80%.
 - [ ] Bộ câu có dạng ngoài danh sách cho phép (câu nói, câu viết, thẻ giới thiệu từ) không chạy được, có test.
+- [ ] Bài nộp chứa đủ câu của nhóm đã làm, không có câu của nhóm chưa tới, có test.
 - [ ] Test cũ của `:core:exercise` vẫn qua.

@@ -31,6 +31,7 @@ Từ trang Ôn tập, người học mở sổ lỗi sai, thấy câu đã sai c
 **Không bao gồm:**
 
 - Màn luyện lại (T-075). Trước khi T-075 xong thì nút "Luyện lại" chỉ có trong test và ảnh, không hiện trong app.
+- Nút chính theo KB-2 ở `MistakesScreen_empty` khi bài tiếp đang dở hay có kết quả chưa gửi được (T-067). T-067 đã xong thì nối vào phần dùng chung của nó.
 
 ## File chính
 
@@ -48,6 +49,6 @@ Trung bình: ảnh lệch spec ở nhiều chỗ, làm theo mục 2.3 của READ
 
 ## Định nghĩa hoàn thành
 
-- [ ] Tiêu chí của KB-13, ý về lối vào sổ của KB-1 và ý về số câu làm được của KB-14 đạt.
+- [ ] Tiêu chí của KB-13, ý về lối vào sổ của KB-1 và ý về số câu làm được của KB-14 đạt, trừ hai ý của KB-2 về bài đang dở và "Gửi lại" khi T-067 chưa xong.
 - [ ] Screenshot test cùng tên từng ảnh thiết kế đã dẫn, kèm khung 360 x 640, chữ 200% và bản tối.
 - [ ] TalkBack: mỗi dòng đọc đủ tên, dạng bài và bài gốc trong một lần (KB-18).

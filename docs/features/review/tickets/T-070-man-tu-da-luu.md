@@ -30,6 +30,7 @@ Người học xem các từ đã lưu, biết khi nào ôn từng từ, bỏ l�
 **Không bao gồm:**
 
 - Nút "Ôn từ đã lưu" chạy được và lối vào từ trang Ôn tập (T-071). Trước đó màn chưa mở được từ app.
+- Nút chính theo KB-2 ở `SavedWordsScreen_empty` khi bài tiếp đang dở hay có kết quả chưa gửi được (T-067). T-067 đã xong thì nối vào phần dùng chung của nó.
 
 ## File chính
 
@@ -47,6 +48,6 @@ Trung bình: dấu lưu đổi trước khi máy chủ trả lời, nên bấm n
 
 ## Định nghĩa hoàn thành
 
-- [ ] Tiêu chí của KB-15 đạt.
+- [ ] Tiêu chí của KB-15 đạt, trừ hai ý của KB-2 về bài đang dở và "Gửi lại" khi T-067 chưa xong.
 - [ ] Screenshot test cùng tên từng ảnh thiết kế đã dẫn, kèm khung 360 x 640, chữ 200% và bản tối.
 - [ ] TalkBack: mỗi dòng đọc đủ trong một lần, dấu lưu nói rõ đang lưu hay đã bỏ lưu (KB-18).

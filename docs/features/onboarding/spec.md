@@ -253,7 +253,11 @@ Người học đã làm xong, app gửi bài mà chưa có kết quả.
 Tiêu chí chấp nhận:
 
 - [ ] Khi đang chờ thì thấy "Đang xếp chặng"; không có lối nào làm mất bài vừa làm nếu chưa hỏi lại.
+- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1. Muốn được xếp chặng thì phải làm lại bài kiểm tra.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong.
 - [ ] Khi máy chủ lỗi thì thấy "Chưa xếp được chặng", nói các câu trả lời vẫn còn, nút "Gửi lại" và lối "Học từ bài 1". App không tự đưa ra chặng.
+- [ ] Khi bài còn gửi lại được mà bấm nút đóng, nút quay lại của máy hay "Học từ bài 1" ở màn "Chưa xếp được chặng" thì app hỏi bằng cùng hộp đó, nút ở lại ghi "Ở lại".
+- [ ] Khi bấm nút ở lại thì hộp đóng, bài vừa làm còn nguyên. Khi bấm "Học từ bài 1" trong hộp thì app lưu chỗ bắt đầu là bài 1 (lời gọi b, mục 6, `supersedes` có `placementId` đang chờ) rồi vào bài 1; lỗi thì như KB-6, và bài vừa làm vẫn gửi lại được.
+- [ ] Khi chỉ còn cách làm lại (`incomplete_placement`, ở lát 2 cả `placement_expired`) thì màn "Chưa xếp được chặng" nói bài vừa làm không dùng được nữa, không nói câu trả lời vẫn còn; nút chính là "Làm lại bài kiểm tra", vẫn có lối "Học từ bài 1". Lúc này không hỏi lại, vì không còn gì để mất.
 - [ ] Khi bấm "Gửi lại" thì gửi đúng bài đó, không phải làm lại; gửi nhiều lần cũng ra một kết quả.
 - [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần.
 - [ ] Khi máy chủ không còn bộ câu đó thì như "Bài kiểm tra đã hết hạn" ở KB-10.
@@ -374,7 +378,7 @@ Người mở app lần đầu đếm bằng sự kiện `first_open` sẵn có 
 
 ### Hợp đồng dữ liệu, bản đầu
 
-Viết theo nguyên tắc của [lesson-contract.md](../../research/lesson-contract.md), đủ để làm bản giả ở `:core:api-fake`. Khi spec được xác nhận thì chép thành một mục mới trong mục 8 của tài liệu đó; từ lúc ấy bản ở đó là bản chính. Trường có thể `null` thì vẫn phải có mặt. Trường lạ thì app bỏ qua.
+Viết theo nguyên tắc của [lesson-contract.md](../../research/lesson-contract.md), đủ để làm bản giả ở `:core:api-fake`. Spec này là bản gốc của năm lời gọi; mục 8.4 của tài liệu đó dẫn tới đây, không chép lại. Trường có thể `null` thì vẫn phải có mặt. Trường lạ thì app bỏ qua.
 
 Năm lời gọi mới. Cột lỗi chỉ ghi lỗi riêng; lỗi mạng, 401, 429, 5xx theo ADR-1001, mục 7.
 
@@ -533,7 +537,7 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 - `reason` lạ thì app vẫn hiện chặng được xếp, bỏ câu lý do riêng.
 - `placementId` là mã chống trùng: nộp lại cùng mã thì trả đúng kết quả cũ, kể cả khi người học đã chọn học từ đầu, và không đổi chỗ học lần nữa; muốn chọn lại chặng đã xếp thì dùng lời gọi b. Bộ câu hết hạn, câu trả lời từng câu đã xóa, thì vẫn trả kết quả đó.
 - Người học đã có tiến độ thì như lời gọi b: `startApplied` là `false`, không đổi chỗ học.
-- Nộp thành công là xong phần mở đầu. Các chặng trước chặng được xếp, và cả chặng cuối khi `no_next_unit`, có `state` là `skipped` (mục 8.1 của `lesson-contract.md`, thêm trường hợp thứ hai khi chép hợp đồng). Không tính phút học, không tính chuỗi ngày, không thêm lịch ôn.
+- Nộp thành công là xong phần mở đầu. Các chặng trước chặng được xếp, và cả chặng cuối khi `no_next_unit`, có `state` là `skipped` (mục 8.1 của `lesson-contract.md`). Không tính phút học, không tính chuỗi ngày, không thêm lịch ôn.
 
 **App xử lý lỗi riêng:**
 
@@ -676,3 +680,4 @@ Không chặn việc viết code với dữ liệu giả. Thiếu một điều 
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập: chờ cấu hình từ xa ở lần mở đầu, xác nhận lại chặng khi mất câu trả lời, giữ chặng vượt bằng thi, chữ ở màn kết quả, bảng lát; trả lời năm câu hỏi. Đã rà lại phần đổi |
 | 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed`: thiết kế đã có trong repo; câu lý do ở KB-11 không lặp số câu đã có ở góc thẻ, nghĩa giữ nguyên |
+| 2027-01-02 | AI theo ADR-1008 | KB-12, giữ `confirmed`: nói rõ lúc nào hỏi trước khi bỏ bài vừa làm, lời của hộp hỏi, và màn "Chưa xếp được chặng" khi chỉ làm lại được. Mục 6: spec là bản gốc của hợp đồng, `lesson-contract.md` mục 8.4 dẫn tới |

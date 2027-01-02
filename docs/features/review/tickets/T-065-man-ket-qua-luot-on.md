@@ -31,6 +31,7 @@ created: 2027-01-02
 **Không bao gồm:**
 
 - Phần xử lý (T-061); lời "Kết quả đã giữ trên máy." (T-067); kỹ năng cách viết (T-076).
+- Nút chính theo KB-2 khi bài tiếp đang dở hay có kết quả bài chưa gửi được (T-067). "Gửi lại" của chính lượt ôn vẫn thuộc ticket này.
 
 ## File chính
 
@@ -48,6 +49,6 @@ Trung bình: nói sớm "đã tính cho hôm nay" hay "đã giữ trên máy" l�
 
 ## Định nghĩa hoàn thành
 
-- [ ] Phần giao diện của KB-10 và phần màn kết quả của KB-8, KB-11 đạt, trừ lời đã giữ trên máy.
+- [ ] Phần giao diện của KB-10 và phần màn kết quả của KB-8, KB-11 đạt, trừ lời đã giữ trên máy và hai ý của KB-2 về bài đang dở, "Gửi lại" của bài tiếp (T-067).
 - [ ] Screenshot test cùng tên từng ảnh thiết kế đã dẫn, kèm khung 360 x 640 ở trạng thái nhiều từ quên nhất, chữ 200% và bản tối.
 - [ ] TalkBack: mỗi dòng đọc đủ trong một lần; nhớ và quên không chỉ phân biệt bằng màu (KB-18).

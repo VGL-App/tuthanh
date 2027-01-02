@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: high
 size: M
-depends_on: [T-060, T-072]
+depends_on: [T-038, T-060, T-061, T-072]
 sprint:
 plan:
 auto_run:

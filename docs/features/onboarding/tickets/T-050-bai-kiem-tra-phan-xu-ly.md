@@ -28,7 +28,8 @@ Làm toàn bộ phần xử lý của bài kiểm tra: tải, làm, thoát, nộ
 - Nộp bài, "Gửi lại" đúng bài đó, tự gửi lại một lần sau khi thông báo mất mạng đóng.
 - Chọn chặng được xếp hay bắt đầu từ chặng 1. Còn lần lưu chưa rõ kết quả thì xác nhận lại chặng với máy chủ trước khi vào bài; giữ đủ danh sách `supersedes`.
 - Người học đã có tiến độ thì về trang Học, không qua màn kết quả.
-- `placement_expired` tạm xử như `incomplete_placement`: "Chưa xếp được chặng" với nút "Làm lại bài kiểm tra".
+- `placement_expired` tạm xử như `incomplete_placement`: "Chưa xếp được chặng" với nút "Làm lại bài kiểm tra", không hỏi lại khi rời màn.
+- Hộp "Bỏ bài kiểm tra này?" (KB-12): hỏi khi đóng hay quay lại ở màn chờ xếp chặng, và khi đóng, quay lại hay bấm "Học từ bài 1" ở màn "Chưa xếp được chặng" mà bài còn gửi lại được. Xác nhận thì gọi lời gọi b, `supersedes` có `placementId` đang chờ; lưu lỗi thì bài vừa làm vẫn gửi lại được.
 - Sự kiện `placement_started`, `placement_exited`, `placement_completed`; giá trị `placement`, `placement_from_start` của `onboarding_completed`.
 
 **Không bao gồm:**

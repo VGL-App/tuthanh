@@ -60,7 +60,7 @@ Tổng cộng 18 ảnh: 14 sáng, 4 tối.
 | Chưa gửi được kết quả, ở trang (KB-11) | `InfoCard` thay `DuePanel` và phần "Lượt này hỏi gì", nút chính "Gửi lại"; vẫn có lối vào sổ lỗi sai và từ đã lưu |
 | Chưa có từ để ôn (KB-2) | `ReviewScreen_empty`, bỏ câu lần ôn tới và biểu đồ |
 | Lần ôn tới xa hơn bảy ngày (KB-2) | `ReviewScreen_empty`, bỏ tiêu đề và biểu đồ, giữ câu lần ôn tới |
-| Bài tiếp có kết quả chưa gửi được (KB-2) | `ReviewScreen_empty`, thêm `InfoCard` dưới câu mở đầu, nút chính "Gửi lại" |
+| Bài tiếp có kết quả chưa gửi được (KB-2) | `ReviewScreen_empty`, bỏ câu "Giờ bạn có thể học bài mới.", thêm `InfoCard` dưới câu mở đầu, nút chính "Gửi lại" |
 | Tải lượt ôn (KB-4) | Như `LessonScreen_loading`: nút thoát và khung chờ, không có bốn tab |
 | Không tải được lượt ôn, lượt luyện (KB-4, KB-14) | Như `LessonScreen_error`: nút thoát, `StateMessage` kiểu lỗi, nút "Thử lại" |
 | Chữ có nhiều cách đọc (KB-5, KB-6) | Mặt trước thêm pinyin (`pinyinLarge`) hay nghĩa (`titleLarge`) dưới chữ Hán, cách 16 (md) |
@@ -122,7 +122,7 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | chưa gửi được kết quả, của lượt ôn, lượt luyện và bài học | `AppButton` | Gửi lại | `exercise_action_resend` | (bảng chữ bài học) | `labelLarge` |
 | empty | Tiêu đề | Chưa có từ đến hạn | `review_empty_title` | No words due yet | `headlineMedium` |
 | empty | Dòng dưới tiêu đề, câu đầu | Lần ôn tới là ngày mai, 5 từ. | `review_empty_next` (p) | Your next review is %1$s, with %2$d words. | `bodyLarge` |
-| empty, khi có bài học được | Cùng dòng, câu sau | Giờ bạn có thể học bài mới. | `review_empty_can_learn` | You can take a lesson now. | `bodyLarge` |
+| empty, khi có bài học được và bài đó không có kết quả chờ gửi | Cùng dòng, câu sau | Giờ bạn có thể học bài mới. | `review_empty_can_learn` | You can take a lesson now. | `bodyLarge` |
 | empty | Tiêu đề phụ | Từ đến hạn trong 7 ngày tới | `review_week_title` | Words due in the next 7 days | `titleMedium` |
 | empty, done, sổ lỗi sai trống, từ đã lưu trống | `AppButton` | Học bài 3: Đây là cái gì? | `review_action_lesson` | Start lesson %1$d: %2$s | `labelLarge` |
 | như trên, không còn bài học được | `AppButton` | Về trang Học | `review_action_learn_tab` | Go to the Learn tab | `labelLarge` |

@@ -55,7 +55,9 @@ Tổng cộng 14 ảnh: 7 sáng, 7 tối.
 | Câu cần nghe, không phát được tiếng (KB-9) | Như câu nghe của bài học: `ListenPrompt`, `AudioButton` ở trạng thái `Failed`, rồi nút "Bỏ qua câu này" |
 | Câu hỏi về cách đọc (KB-9) | `LessonTopBar` không có nút "Pinyin", không có loa |
 | Đang xếp chặng (KB-12) | Như `PlacementScreen_loading`, dòng "Đang xếp chặng", không có lối "Bỏ qua, học từ bài 1" |
-| Chưa xếp được chặng (KB-12) | Như `PlacementScreen_error` |
+| Chưa xếp được chặng, còn gửi lại được (KB-12) | Như `PlacementScreen_error`, nút chính "Gửi lại" |
+| Chưa xếp được chặng, chỉ làm lại được (KB-12) | Như `PlacementScreen_error`, lời riêng, nút chính "Làm lại bài kiểm tra". Dùng cho `incomplete_placement`, ở lát 2 cả `placement_expired` |
+| Hỏi lại khi bỏ bài đang chờ xếp chặng (KB-12) | `AppDialog` như `LessonScreen_exit-dialog`, hiện trên màn đang xếp chặng hay màn chưa xếp được chặng mà còn gửi lại được. Chỉ làm lại được thì không hỏi |
 | Bài kiểm tra đã hết hạn (KB-10, KB-12) | `StateMessage` kiểu `Notice`, biểu tượng `ic_schedule` |
 | Chưa có bài kiểm tra (KB-8) | `StateMessage` kiểu `Notice`, biểu tượng `ic_info`, một nút chính |
 | Xếp vào chặng 1, chưa đủ câu (KB-11) | Như `PlacementScreen_result`, một nút "Học chặng 1", lời ở mục 2.1. Không đúng câu nào thì thẻ chỉ có tên chặng và câu lý do, bỏ số câu và dãy vạch |
@@ -141,7 +143,7 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | hết chặng miễn phí | Dòng sau các thẻ | Bạn đạt hết phần đã kiểm, nên mọi bài của chặng 1 và 2 đều mở. Ôn lại chặng 2, hay chọn bài bất kỳ của hai chặng này ở trang Học. | `placement_result_all_message` | You passed everything we tested, so all lessons in stages %1$d and %2$d are open. Review stage %2$d, or pick any of these lessons on the Learn tab. | `bodyMedium` |
 | hết chặng miễn phí | `AppButton` | Ôn lại chặng 2 | `placement_action_review_stage` | Review stage %1$d | `labelLarge` |
 | result | `FactRow` | Bài này chưa kiểm nói và viết chữ | `placement_result_untested_skills` | Speaking and writing were not tested | `titleSmall` |
-| result | `FactRow`, chi tiết | Từ chặng 3 trở đi cũng chưa kiểm. | `placement_result_untested_stages` | Stage %1$d and later were not tested either. | `bodyMedium` |
+| result, trừ khi lý do là `no_next_unit`, khóa không có chặng đó, hay đã hiện "Chặng 3 chưa kiểm." | `FactRow`, chi tiết | Từ chặng 3 trở đi cũng chưa kiểm. | `placement_result_untested_stages` | Stage %1$d and later were not tested either. | `bodyMedium` |
 | result | `AppButton` | Học chặng 2 | `placement_action_start_stage` | Start stage %1$d | `labelLarge` |
 | result | Dòng trên nút phụ | Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng. | `placement_restart_note` | Later stages will lock again and open as you finish each one. | `bodyMedium` |
 | result, có thi vượt | Cùng dòng | Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong hay thi vượt từng chặng. | `placement_restart_note_checkpoint` | Later stages will lock again and open as you finish each one or pass its test. | `bodyMedium` |
@@ -151,8 +153,15 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | error, có thi vượt | `StateMessage` | Bạn thử lại, hoặc học từ bài 1 rồi thi vượt các chặng đã biết. | `placement_error_message_checkpoint` | Try again, or start with lesson 1 and take tests to skip stages you know. | `bodyLarge` |
 | error, chưa xếp được, hết hạn, chưa có bài | `AppButton` | Học từ bài 1 | `placement_action_first_lesson` | Start with lesson 1 | `labelLarge` |
 | chưa xếp được chặng | `StateMessage`, tiêu đề | Chưa xếp được chặng | `placement_submit_error_title` | Could not find your stage | `titleLarge` |
-| chưa xếp được chặng | `StateMessage` | Các câu trả lời của bạn vẫn còn. Bạn gửi lại nhé. | `placement_submit_error_message` | Your answers are still here. Please send them again. | `bodyLarge` |
-| chưa xếp được chặng | `AppButton` | Gửi lại | `exercise_action_resend` | (bảng chữ bài học) | `labelLarge` |
+| chưa xếp được chặng, còn gửi lại được | `StateMessage` | Các câu trả lời của bạn vẫn còn. Bạn gửi lại nhé. | `placement_submit_error_message` | Your answers are still here. Please send them again. | `bodyLarge` |
+| chưa xếp được chặng, còn gửi lại được | `AppButton` | Gửi lại | `exercise_action_resend` | (bảng chữ bài học) | `labelLarge` |
+| chưa xếp được chặng, chỉ làm lại được | `StateMessage` | Bài vừa làm không dùng được nữa. Bạn làm lại nhé, khoảng 3 phút. | `placement_retake_message` (p) | The test you just took can no longer be used. Please take it again. It takes about %1$d minutes. | `bodyLarge` |
+| chưa xếp được chặng, chỉ làm lại được | `AppButton` | Làm lại bài kiểm tra | `placement_action_retake` | Retake the test | `labelLarge` |
+| hỏi lại khi bỏ bài đang chờ xếp chặng | `AppDialog`, tiêu đề | Bỏ bài kiểm tra này? | `placement_abandon_title` | Give up this test? | `titleLarge` |
+| hỏi lại khi bỏ bài đang chờ xếp chặng | `AppDialog` | Bạn sẽ học từ bài 1. Muốn được xếp chặng thì phải làm lại bài kiểm tra. | `placement_abandon_message` | You will start with lesson 1. To find your stage, you would have to take the test again. | `bodyLarge` |
+| hỏi lại, trên màn đang xếp chặng | `AppButton` | Chờ tiếp | `placement_abandon_wait` | Keep waiting | `labelLarge` |
+| hỏi lại, trên màn chưa xếp được chặng | `AppButton` | Ở lại | `placement_abandon_stay` | Stay | `labelLarge` |
+| hỏi lại khi bỏ bài đang chờ xếp chặng | `AppButton` | Học từ bài 1 | `placement_action_first_lesson` | (đã có ở trên) | `labelLarge` |
 | hết hạn | `StateMessage`, tiêu đề | Bài kiểm tra đã hết hạn | `placement_expired_title` | This test has expired | `titleLarge` |
 | hết hạn | `StateMessage` | Bạn làm lại từ câu 1, hoặc học từ bài 1. | `placement_expired_message` | Take a new test from question 1, or start with lesson 1. | `bodyLarge` |
 | hết hạn | `AppButton` | Làm lại từ câu 1 | `placement_action_restart_test` | Take a new test | `labelLarge` |
@@ -200,6 +209,7 @@ Bảng chữ ở mục 2.1 đã ghi chữ theo cột bên phải. Screenshot tes
 | `PlacementScreen_result` | "Bạn đã biết phần lớn chặng này." | Thêm "không cần học lại" (KB-11) |
 | `PlacementScreen_result` | "Bắt đầu từ chặng 1" không nói hệ quả | Thêm câu nói trước việc các chặng sau khóa lại (KB-11); vùng nút cao thêm |
 | `PlacementScreen_result` | Luôn có "Bắt đầu từ chặng 1" | Bỏ khi được xếp vào chặng 1 |
+| `PlacementScreen_result` | Luôn có "Từ chặng 3 trở đi cũng chưa kiểm." | Ẩn khi lý do là `no_next_unit`, khi khóa không có chặng đó, hay khi đã có dòng "Chặng 3 chưa kiểm." để không nói hai lần |
 | `PlacementScreen_error` | "rồi thi vượt chặng sau" | Chỉ nói khi bài thi vượt đã có |
 | `PlacementScreen_error` | "Máy chủ chưa trả lời." | Bỏ câu này: màn hiện cả khi chỉ một file không tải được hay mất mạng (KB-8), lúc đó câu này sai |
 | Mọi màn, bản tối | Đề xuất mục 7.6 ghi không dựng | Dùng bản tối trong gói để đối chiếu (KB-13) |

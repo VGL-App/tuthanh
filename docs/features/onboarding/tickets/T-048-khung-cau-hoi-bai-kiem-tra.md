@@ -32,7 +32,7 @@ Câu hỏi của bài kiểm tra trông như câu hỏi của bài học, nhưng
 **Không bao gồm:**
 
 - Màn tải, màn lỗi, hộp hỏi lại và ảnh `PlacementScreen_question` (T-051).
-- Dạng chọn pinyin và phân biệt thanh: có sau lát 3 của `lesson`.
+- Dạng chọn hình (`choose_image`), chọn pinyin và phân biệt thanh: có sau lát 3 của `lesson` (T-028).
 
 ## File chính
 
