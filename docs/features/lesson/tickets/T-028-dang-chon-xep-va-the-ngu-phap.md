@@ -25,6 +25,7 @@ Làm `lesson` lát 3. Tám dạng bài còn lại không cần bàn phím, micro
 
 - Thẻ ngữ pháp, chọn hình, chọn pinyin, phân biệt thanh, ghép cặp, xếp câu, điền từ, bỏ từ thừa; mỗi dạng một file, đăng ký qua `ExerciseType`.
 - Câu hỏi cách đọc thì ẩn pinyin theo KB-2.
+- Bài kiểm tra đầu vào (spec `onboarding`, KB-9) cũng dùng chọn hình, chọn pinyin và phân biệt thanh, trong khung câu hỏi của T-048.
 - Lát này lớn: tách thành nhiều ticket trước khi viết plan, mỗi ảnh dưới đây giữ đúng một ticket.
 
 **Không bao gồm:**

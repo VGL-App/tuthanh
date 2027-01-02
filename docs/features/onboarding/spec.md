@@ -5,7 +5,7 @@ owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-02-mo-dau.md
-design: design/README.md     # chưa có trong repo, xem mục 4
+design: design/README.md
 created: 2027-01-02
 confirmed: 2027-01-02
 ---
@@ -222,14 +222,14 @@ Tiêu chí chấp nhận:
 - [ ] Khi đọc phần lý do thì mỗi chặng đã kiểm có một câu nói rõ nghĩa của con số, theo bảng dưới, để không hiểu ngược rằng đúng 2/6 câu ở chặng 2 là giỏi chặng 2.
 - [ ] Khi bấm "Học chặng 2" thì vào thẳng bài đầu của chặng 2. Trang Học ghi chặng 1 là "Đã vượt" và mọi bài của chặng 1 mở (spec `path`, KB-1).
 - [ ] Khi bấm "Bắt đầu từ chặng 1" thì vào bài 1, và lộ trình như của người mới: chặng 2 mở khi học xong hay thi vượt chặng 1. Cạnh nút này có câu nói trước điều đó: "Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng." Bài thi vượt đã có thì câu này thêm "hay thi vượt". Không hỏi lại.
-- [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi.
+- [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi; khóa không còn chặng nào chưa kiểm, hay màn đã ghi chặng kế chưa kiểm, thì bỏ ý sau.
 
-Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên.
+Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên. Số câu đúng, ví dụ "Đúng 5/6 câu", nằm ở góc thẻ của chặng, nên câu lý do không nhắc lại số đó; riêng chặng 1 được xếp giữ "Bạn đã biết 2/6 câu" vì số nằm trong ý của câu.
 
 | Kết quả | Dòng đầu | Câu lý do |
 | --- | --- | --- |
-| Chặng đạt từ 80% | | "Đúng 5/6 câu. Bạn đã biết phần lớn chặng này, không cần học lại." |
-| Chặng dưới 80%, là chặng được xếp, từ chặng 2 | "Nên bắt đầu từ chặng 2" | "Đúng 4/6 câu. Chặng này còn phần bạn chưa nắm, nên học từ đây." Không đúng câu nào thì "Chặng này còn mới với bạn, nên học từ đây." |
+| Chặng đạt từ 80% | | "Bạn đã biết phần lớn chặng này, không cần học lại." |
+| Chặng dưới 80%, là chặng được xếp, từ chặng 2 | "Nên bắt đầu từ chặng 2" | "Chặng này còn phần bạn chưa nắm, nên học từ đây." Không đúng câu nào thì "Chặng này còn mới với bạn, nên học từ đây." |
 | Được xếp vào chặng 1, đúng ít nhất một câu | "Nên bắt đầu từ chặng 1" | "Bạn đã biết 2/6 câu. Học từ đầu để nắm chắc phần còn lại." |
 | Được xếp vào chặng 1, không đúng câu nào | "Nên bắt đầu từ chặng 1" | "Chặng này đều là phần mới với bạn. Học từ đầu là vừa sức." Không hiện 0/6 và thanh trống |
 | Đạt mọi chặng đã kiểm | "Nên bắt đầu từ chặng 3" | Mỗi chặng đã kiểm một câu như dòng đầu bảng, thêm "Chặng 3 chưa kiểm." Khi bài thi vượt đã có thì thêm "Thấy dễ thì bạn thi vượt." |
@@ -243,7 +243,7 @@ Trường hợp đặc biệt:
 - [ ] Khi bấm nút quay lại của máy ở màn này thì vào trang Học theo chặng được xếp. Tắt app thì lần mở sau cũng vậy, không phải làm lại.
 - [ ] Khi máy chủ cho biết người học đã có tiến độ thì không hiện màn kết quả: app vào trang Học kèm câu giải thích như KB-6.
 - [ ] Khi bấm "Bắt đầu từ chặng 1" mà không lưu được thì như KB-6; "Học chặng 2" vẫn bấm được.
-- [ ] Khi còn một lần lưu "học từ bài 1" không rõ máy chủ đã lưu hay chưa (lỗi kết nối, hết giờ, máy chủ lỗi), dù bấm ở màn kết quả hay ở màn "Chưa xếp được chặng" (KB-12), rồi người học bấm "Học chặng 2", thì app xác nhận lại chặng được xếp với máy chủ trước khi vào bài. Nút hiện đang xử lý; lỗi thì như KB-6. Bấm quay lại thì vào trang Học theo chỗ máy chủ đang giữ. Không bao giờ mở bài của chặng đang khóa. Các trường hợp khác "Học chặng 2" vào bài ngay, không chờ.
+- [ ] Khi còn một lần lưu "học từ bài 1" không rõ máy chủ đã lưu hay chưa (lỗi kết nối, hết giờ, máy chủ lỗi), dù bấm ở màn kết quả, màn "Đang xếp chặng" hay màn "Chưa xếp được chặng" (KB-12), rồi người học bấm "Học chặng 2", thì app xác nhận lại chặng được xếp với máy chủ trước khi vào bài. Nút hiện đang xử lý; lỗi thì như KB-6. Bấm quay lại thì vào trang Học theo chỗ máy chủ đang giữ. Không bao giờ mở bài của chặng đang khóa. Các trường hợp khác "Học chặng 2" vào bài ngay, không chờ.
 - [ ] Khi làm xong bài kiểm tra thì số phút hôm nay vẫn là 0, chuỗi ngày không tăng, và không có câu nào vào ôn tập hay sổ lỗi sai.
 
 ### KB-12. Chưa xếp được chặng
@@ -253,10 +253,14 @@ Người học đã làm xong, app gửi bài mà chưa có kết quả.
 Tiêu chí chấp nhận:
 
 - [ ] Khi đang chờ thì thấy "Đang xếp chặng"; không có lối nào làm mất bài vừa làm nếu chưa hỏi lại.
+- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1, không được xếp chặng theo bài vừa làm.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong. Kết quả hay lỗi về trong lúc hộp đang mở mà chưa bấm gì thì hộp đóng và app hiện kết quả hay lỗi đó.
 - [ ] Khi máy chủ lỗi thì thấy "Chưa xếp được chặng", nói các câu trả lời vẫn còn, nút "Gửi lại" và lối "Học từ bài 1". App không tự đưa ra chặng.
+- [ ] Khi bài còn gửi lại được mà bấm nút đóng, nút quay lại của máy hay "Học từ bài 1" ở màn "Chưa xếp được chặng" thì app hỏi bằng cùng hộp đó, nút ở lại ghi "Ở lại".
+- [ ] Khi bấm nút ở lại thì hộp đóng, bài vừa làm còn nguyên. Khi bấm "Học từ bài 1" trong hộp thì app lưu chỗ bắt đầu là bài 1 (lời gọi b, mục 6, `supersedes` có `placementId` đang chờ) rồi vào bài 1; từ lúc bấm, kết quả xếp chặng về sau bị bỏ qua, hộp giữ nguyên, nút hiện đang xử lý, nút ở lại và nút quay lại của máy không bấm được. Lưu lỗi thì hộp đóng, app ở màn "Chưa xếp được chặng" với dòng báo như KB-6 (nút vẫn ghi "Học từ bài 1", không đổi thành "Thử lại"), và bài vừa làm vẫn gửi lại được. Người học đã có tiến độ thì về trang Học như KB-6.
+- [ ] Khi chỉ còn cách làm lại (`incomplete_placement`, ở lát 2 cả `placement_expired`) thì màn "Chưa xếp được chặng" nói bài vừa làm không dùng được nữa, không nói câu trả lời vẫn còn; nút chính là "Làm lại bài kiểm tra", vẫn có lối "Học từ bài 1". Lúc này không hỏi lại, vì không còn gì để mất; bấm nút đóng hay quay lại thì về màn điểm bắt đầu.
 - [ ] Khi bấm "Gửi lại" thì gửi đúng bài đó, không phải làm lại; gửi nhiều lần cũng ra một kết quả.
-- [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần.
-- [ ] Khi máy chủ không còn bộ câu đó thì như "Bài kiểm tra đã hết hạn" ở KB-10.
+- [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần. Chỉ áp cho lần nộp bài, không áp khi lỗi là của lần lưu "Học từ bài 1".
+- [ ] Khi máy chủ không còn bộ câu đó thì như "Bài kiểm tra đã hết hạn" ở KB-10; rời màn đó không hỏi lại.
 - [ ] Khi hệ thống đóng app lúc này rồi mở lại từ danh sách app gần đây thì vẫn gửi lại được.
 
 ### Nhóm C. Chung
@@ -285,7 +289,7 @@ Tiêu chí chấp nhận:
 
 ## 4. Giao diện
 
-- **Thiết kế:** đủ 7 màn, mỗi màn có bản sáng, bản tối và bản khung nhỏ. Chưa có trong repo; phải xuất ảnh và số liệu vào `design/` của feature theo `docs/ops/design-workflow.md` trước khi viết plan giao diện.
+- **Thiết kế:** đã có trong repo, [design/README.md](design/README.md): đủ 7 màn, mỗi màn có bản sáng và bản tối, kèm số liệu và bảng chữ. Khung nhỏ không có ảnh trong gói, dựng theo mục 6 của gói.
 - **Các màn hình:**
 
 | Màn hình | Mục đích | Kịch bản liên quan |
@@ -374,7 +378,7 @@ Người mở app lần đầu đếm bằng sự kiện `first_open` sẵn có 
 
 ### Hợp đồng dữ liệu, bản đầu
 
-Viết theo nguyên tắc của [lesson-contract.md](../../research/lesson-contract.md), đủ để làm bản giả ở `:core:api-fake`. Khi spec được xác nhận thì chép thành một mục mới trong mục 8 của tài liệu đó; từ lúc ấy bản ở đó là bản chính. Trường có thể `null` thì vẫn phải có mặt. Trường lạ thì app bỏ qua.
+Viết theo nguyên tắc của [lesson-contract.md](../../research/lesson-contract.md), đủ để làm bản giả ở `:core:api-fake`. Spec này là bản gốc của năm lời gọi; mục 8.4 của tài liệu đó dẫn tới đây, không chép lại. Trường có thể `null` thì vẫn phải có mặt. Trường lạ thì app bỏ qua.
 
 Năm lời gọi mới. Cột lỗi chỉ ghi lỗi riêng; lỗi mạng, 401, 429, 5xx theo ADR-1001, mục 7.
 
@@ -533,7 +537,7 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 - `reason` lạ thì app vẫn hiện chặng được xếp, bỏ câu lý do riêng.
 - `placementId` là mã chống trùng: nộp lại cùng mã thì trả đúng kết quả cũ, kể cả khi người học đã chọn học từ đầu, và không đổi chỗ học lần nữa; muốn chọn lại chặng đã xếp thì dùng lời gọi b. Bộ câu hết hạn, câu trả lời từng câu đã xóa, thì vẫn trả kết quả đó.
 - Người học đã có tiến độ thì như lời gọi b: `startApplied` là `false`, không đổi chỗ học.
-- Nộp thành công là xong phần mở đầu. Các chặng trước chặng được xếp, và cả chặng cuối khi `no_next_unit`, có `state` là `skipped` (mục 8.1 của `lesson-contract.md`, thêm trường hợp thứ hai khi chép hợp đồng). Không tính phút học, không tính chuỗi ngày, không thêm lịch ôn.
+- Nộp thành công là xong phần mở đầu. Các chặng trước chặng được xếp, và cả chặng cuối khi `no_next_unit`, có `state` là `skipped` (mục 8.1 của `lesson-contract.md`). Không tính phút học, không tính chuỗi ngày, không thêm lịch ôn.
 
 **App xử lý lỗi riêng:**
 
@@ -633,7 +637,7 @@ Tiêu chí để lại cho lát sau:
 | KB-2 | Dòng "Đổi lúc nào cũng được trong Cài đặt"; ẩn câu mã khách khi đã đăng nhập | 4 |
 | KB-4 | Các dòng đăng nhập, đăng xuất, xóa tài khoản, xóa dữ liệu, mất hẳn phiên | 4 |
 
-KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu hỏi về cách đọc (chọn pinyin, phân biệt thanh) chỉ có trong bộ câu sau `lesson` lát 3; trước đó app không khai là hiểu hai dạng này. Khi tách ticket, lát 2 chia thành: hợp đồng và máy chủ giả, cách chạy trong `:core:exercise`, màn điểm bắt đầu và các màn bài kiểm tra.
+KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu chọn hình và câu hỏi về cách đọc (chọn pinyin, phân biệt thanh) chỉ có trong bộ câu sau `lesson` lát 3; trước đó app không khai là hiểu các dạng này. Khi tách ticket, lát 2 chia thành: hợp đồng và máy chủ giả, cách chạy trong `:core:exercise`, màn điểm bắt đầu và các màn bài kiểm tra.
 
 ### Phụ thuộc
 
@@ -675,3 +679,5 @@ Không chặn việc viết code với dữ liệu giả. Thiếu một điều 
 | 2027-01-02 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập: chờ cấu hình từ xa ở lần mở đầu, xác nhận lại chặng khi mất câu trả lời, giữ chặng vượt bằng thi, chữ ở màn kết quả, bảng lát; trả lời năm câu hỏi. Đã rà lại phần đổi |
 | 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
+| 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed`: thiết kế đã có trong repo; câu lý do ở KB-11 không lặp số câu đã có ở góc thẻ, nghĩa giữ nguyên |
+| 2027-01-02 | AI theo ADR-1008 | KB-12, giữ `confirmed`: nói rõ lúc nào hỏi trước khi bỏ bài vừa làm, lời của hộp hỏi, và màn "Chưa xếp được chặng" khi chỉ làm lại được. Mục 6: spec là bản gốc của hợp đồng, `lesson-contract.md` mục 8.4 dẫn tới |

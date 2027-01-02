@@ -8,7 +8,7 @@ owner: Nhật
 status: backlog
 risk: high
 size: L
-depends_on: [T-017, T-027]
+depends_on: [T-017, T-027, T-069]
 sprint:
 plan:
 auto_run:
@@ -42,7 +42,7 @@ Làm `lesson` lát 5. Chạm vào từ để xem nghĩa, báo lỗi một câu, 
 
 ## Rủi ro sơ bộ
 
-Cao: sửa khung câu hỏi của `:core:exercise`; báo lỗi gửi dữ liệu lên máy chủ, không kèm dữ liệu cá nhân.
+Cao: sửa khung câu hỏi của `:core:exercise`; báo lỗi gửi dữ liệu lên máy chủ, không kèm dữ liệu cá nhân. Phụ thuộc T-069 vì nút "Lưu từ" ở bảng nghĩa dùng lời gọi lưu từ và `savedWordIds` làm ở đó.
 
 ## Định nghĩa hoàn thành
 
