@@ -3547,8 +3547,8 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 | `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 258 test xanh, trong đó 48 test của T-009 |
 | `:feature:loading:recordRoborazziDebug :feature:loading:testDebugUnitTest --rerun` | code | xanh |
 | một lệnh gồm: verifyRoborazzi, test, ktlint, lintDebug của `:core:designsystem`; `checkModuleDependencies` | code | xanh |
-| `bash scripts/check.sh` trọn bộ | code, kèm ảnh | **chưa có kết quả khi viết dòng này** |
-| `:app:assembleStagingRelease` | code | **chưa có kết quả khi viết dòng này** |
+| `bash scripts/check.sh` trọn bộ | code, kèm ảnh | qua: 2900 test JVM, 0 lỗi, 128 ảnh |
+| `:app:assembleStagingRelease` | code | xanh |
 
 - **Ảnh:** lệnh ghi ảnh làm đổi đúng 21 ảnh của mục 3.2: 8 ảnh mới, 13 ảnh ghi lại, không ảnh nào khác. So từng điểm với bản trước: 13 ảnh ghi lại, kể cả ba ảnh của T-009, chỉ khác ở các hàng của thanh tiến độ. Đã mở xem cả 21 ảnh: chữ không cắt, không đè, thẻ lỗi đúng màu ở nền sáng và tối.
 - **Đột biến:** 43 trên 43 đỏ. 18 đột biến (i1 tới i3, n1 tới n6, p1 tới p3, h1 tới h3, e1 tới e3) chạy trên bản ghép; 25 đột biến còn lại chạy ở `ed2721a`, file của chúng không đổi từ đó. Trên bản ghép, vài đột biến ở các file khác nhau chạy chung một lượt, test đỏ được chia theo lớp test của từng file.
