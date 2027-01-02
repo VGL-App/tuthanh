@@ -18,7 +18,7 @@ lane:
 
 ## 1. Tóm tắt
 
-Thêm vào `:core:designsystem` chín thành phần không có phần xử lý: `ResultBand`, `ScoreLine`, `ScoreGauge`, `ToneMarker`, `WordRow`, `InfoCard`, `StateMessage`, `Skeleton`, `BottomNav`, kèm ba trang catalog và chữ Anh, Việt. Sửa `ProgressBar` để phần đã làm dừng đúng ở tiến độ và không còn khấc. Toàn bộ code và test nằm trong plan, đã chạy thử trên code T-008 ở commit `ed2721a`, chưa có T-009 (mục 4.1). Kiểm bằng test đo cỡ, vị trí, màu điểm ảnh, ngữ nghĩa, và ảnh chuẩn: 8 ảnh mới, 13 ảnh ghi lại.
+Thêm vào `:core:designsystem` chín thành phần không có phần xử lý: `ResultBand`, `ScoreLine`, `ScoreGauge`, `ToneMarker`, `WordRow`, `InfoCard`, `StateMessage`, `Skeleton`, `BottomNav`, kèm ba trang catalog và chữ Anh, Việt. Sửa `ProgressBar` để phần đã làm dừng đúng ở tiến độ và không còn khấc. Toàn bộ code và test nằm trong plan, đã chạy thử trên bản ghép của nhánh chính `0b8a5b4` với code của plan T-009 (mục 4.1). Kiểm bằng test đo cỡ, vị trí, màu điểm ảnh, ngữ nghĩa, và ảnh chuẩn: 8 ảnh mới, 13 ảnh ghi lại.
 
 ## 2. Hiểu yêu cầu
 
@@ -49,8 +49,11 @@ Viết các file dưới đây đúng nguyên văn bằng Write. `ProgressBar.kt
 - **`ProgressBar` tự vẽ**, không dùng `LinearProgressIndicator`. Triệu chứng đã đo trên bản cũ: thanh 200 dp ở 50% thì điểm x = 101 vẫn là màu phần đã làm, và dọc mép trên có điểm ảnh màu nền màn (khấc). Hệ quả: ở `ScoreGauge`, 79% và 80% vẽ quá vạch. Chưa đọc mã nguồn thư viện, nên plan không khẳng định nguyên nhân bên trong nó; lời giải thích trong KDoc của file là suy từ triệu chứng. Giữ nguyên chữ ký, `ProgressBarRangeInfo`, và vùng chạm của trình đọc cao thêm 10 dp mỗi phía. Có chiều phải sang trái.
 - **`ResultBand` là hai hàm cùng tên**, để dải không thể thiếu chữ: một hàm bắt buộc `label: String` (kèm `labelIcon`, `headline` tùy chọn), một hàm bắt buộc `headline: String`. Thiếu cả hai là lỗi biên dịch, không phải lỗi lúc chạy, áp cho mọi kiểu dải; mọi dải trong thiết kế đều có ít nhất một trong hai. Kiểu không chặn được chuỗi rỗng. Không gộp lại thành một hàm có hai tham số nullable.
 - Tiêu đề cho trình đọc là `label`, không có thì là `headline`.
-- `hanziInText` gắn phông Hán và zh-Hans cho đoạn chữ Hán trong một `String`. Mọi tham số chữ của `ResultBand`, `ScoreLine`, `WordRow`, `InfoCard`, `StateMessage` đi qua nó, nên nơi gọi không phải nhớ. T-009 làm khác: nơi gọi dựng `AnnotatedString`.
+- `hanziInText` gắn phông Hán và zh-Hans cho đoạn chữ Hán trong một `String`. Các tham số chữ sau đi qua nó, nên nơi gọi không phải nhớ: `label`, `headline` của `ResultBand`; `label`, `detail` của `ScoreLine`; `title`, `detail` của `WordRow`, `InfoCard`; `title`, `message` của `StateMessage`. Không đi qua nó: `value` của `ScoreLine` (con số) và nhãn của `BottomNav`. Chỉ nhận ký tự Hán, kể cả chữ hiếm ngoài BMP; dấu câu toàn khổ (`，`, `。`) không thuộc đoạn chữ Hán, nên "你好，老师" thành hai đoạn và dấu dùng phông Latin. T-009 làm khác: nơi gọi dựng `AnnotatedString`.
 - `exactLineHeight`: Compose không cho dòng đầu và dòng cuối thấp hơn mức phông đòi, nên dòng 52 của thiết kế thành 57,3. Modifier này trả đúng chiều cao thiết kế, chữ vẫn nguyên và tràn đều hai đầu. Nó tính theo tỉ lệ dòng trên cỡ chữ, vì ở chữ 200% Android phóng chữ không tuyến tính.
+- **`hanziInText` và `exactLineHeight` là hàm công khai** của module. Lý do: lần chạy thử T-019 cho thấy màn của feature tự vẽ tên bài có chữ Hán, nên cần gắn phông và ngôn ngữ cho phần đó, và cần giữ đúng chiều cao dòng. Để `internal` thì feature phải chép lại hai hàm.
+- **`InfoCard` có `style: InfoCardStyle`**, cùng cách với `StateMessageStyle`: `Plain` (mặc định) và `Error`. `Error` theo `LessonResultScreen_submit-error_light.md`: nền `errorContainer`; biểu tượng, tiêu đề và chữ phụ đều `onErrorContainer`. Mẫu là `SubmitErrorCard` ở cuối trang `ResultCatalog`, vì trang `ResultDetailCatalog` không còn đủ chỗ.
+- `ProgressBar` nhận NaN (0 chia 0, ví dụ mục tiêu bằng 0) thì coi là 0. Một hàm `shownPart` dùng cho cả phần vẽ và `ProgressBarRangeInfo`; bản cũ ném `IllegalArgumentException: current must not be NaN`.
 - `ScoreGauge(score, required)` nhận số nguyên: nơi gọi làm tròn điểm xuống, ngưỡng lên. Cao 40, gồm 4 phần vạch thò xuống. Nhãn "Cần" không đủ chỗ bên trái thì sang phải vạch; hai nhãn chạm nhau thì "Bạn được" lên hàng riêng.
 - Ba khóa chữ là `result_gauge_yours`, `result_gauge_required`, `result_gauge_description`, khác tên trong hai `design/README.md` (`lesson_result_gauge_*`, `path_score_*`), vì hai feature dùng chung một thành phần. Chữ giữ nguyên của thiết kế.
 - `ToneMarker` là ô 40 x 30 của đường thanh trong khung 72 x 56, dùng trong `WordRow` và ô mốc lộ trình nên để công khai. 1 tới 3 thanh một hàng, 4 thanh 2 x 2, từ 5 thanh ba cột. `tones` rỗng thì ô trơn `surfaceVariant`.
@@ -58,9 +61,9 @@ Viết các file dưới đây đúng nguyên văn bằng Write. `ProgressBar.kt
 - `ScoreLine` là `FlowRow`: chữ lớn thì phần chữ xuống dưới con số.
 - `StateMessage` có `Error` (thiết kế vẽ) và `Notice` (thiết kế không vẽ, lấy `primaryContainer` như `StateArt`).
 - `Skeleton`: nhịp 800 ms, độ mờ 0,5 tới 1; thiết kế không ghi hiệu ứng. Máy tắt hiệu ứng thì giữ màu đủ. Khối là `Box`, không phải `Spacer`: `Spacer` chỉ có chiều cao tối thiểu thì nền vẽ cao 0 dù test đo cỡ vẫn xanh.
-- `BottomNav`: nhãn rộng hơn tab ở chữ lớn thì mọi nhãn cùng thu nhỏ một hệ số. Viền trên tính trong 64; thanh tự chừa thanh điều hướng qua `windowInsets`.
+- `BottomNav`: nhãn rộng hơn tab ở chữ lớn thì mọi nhãn cùng thu nhỏ một hệ số. Nhãn dùng `exactLineHeight`, nên viên nền gần đúng chỗ thiết kế nhất (mục 4.1). Viền trên tính trong 64; thanh tự chừa thanh điều hướng qua `windowInsets`.
 
-**Không làm ở đây:** `FactRow`, thẻ điểm nói, chuỗi ngày, biến thể `[flat]` có biểu tượng 48 của `ResultBand`, biểu tượng `ic_mic`, `ic_style`, `ic_school`. Thẻ điểm nói ở trang mẫu dùng hình loa vì chưa có `ic_mic`.
+**Không làm ở đây:** `FactRow`, thẻ điểm nói, chuỗi ngày, biến thể `[flat]` có biểu tượng 48 của `ResultBand`, `InfoCard` xếp dọc (`LessonResultScreen_speaking-skipped_light.md`, thẻ điểm nói thuộc lát sau), báo thông báo lỗi cho TalkBack khi nó hiện ra (`liveRegion`: màn dùng nó quyết định, mục 6), biểu tượng `ic_mic`, `ic_style`, `ic_school`. Thẻ điểm nói ở trang mẫu dùng hình loa vì chưa có `ic_mic`.
 
 **Số đo và nguồn** (nguồn là `components.md`, phần cùng tên, trừ chỗ ghi khác):
 
@@ -73,11 +76,12 @@ Viết các file dưới đây đúng nguyên văn bằng Write. `ProgressBar.kt
 | `WordRow` | cao 56; hai dòng chữ 64 | `WordRow` |
 | `ToneMarker` | 72 x 56 | `WordRow`, `Milestone` |
 | `InfoCard` | cao 76; không có `detail` 64 | `InfoCard` |
+| `InfoCard` kiểu `Error` | 379 x 96, `detail` hai dòng | `LessonResultScreen_submit-error_light.md` |
 | `StateMessage` lỗi | cao 296; không nút 220 | `PathScreen_error_light.md` |
 | `Skeleton` | cao mặc định 16 | `Skeleton` |
 | `BottomNav` | cao 64, cộng thanh điều hướng 24 thành 88; viên nền 60 x 32 | `BottomNav` |
 
-Các số này đã đo trên code chạy thử (mục 4.1). Viên nền dựng đúng token 60 x 32, nhưng trên ảnh ghép nhìn cao hơn thiết kế khoảng 1 dp: câu hỏi 1 ở mục 8.
+Các số này đã đo trên code chạy thử (mục 4.1). Viên nền đúng cỡ 60 x 32 và nằm lệch lên 1 điểm ảnh (0,33 dp) so với ảnh thiết kế: câu hỏi 1 ở mục 8.
 
 **Chữ hiển thị.** File riêng, không chung với T-009.
 
@@ -215,6 +219,7 @@ private fun NavTab(
         }
         Text(
             text = item.label,
+            modifier = Modifier.exactLineHeight(labelStyle),
             color = if (selected) scheme.primary else scheme.onSurfaceVariant,
             style = labelStyle,
             maxLines = 1,
@@ -250,8 +255,9 @@ import kotlin.math.roundToInt
  * Gives a text of [style] the height of its lines in the design. Compose never makes the first and the last line lower
  * than the font, which is 1.28 times its size: the 52 of `displayMedium` would be 57. The text itself stays whole and
  * goes over both ends by the same amount, so there has to be a little space above and below it.
+ * Use it with the style of the text: `Text(text, Modifier.exactLineHeight(style), style = style)`.
  */
-internal fun Modifier.exactLineHeight(style: TextStyle): Modifier = layout { measurable, constraints ->
+fun Modifier.exactLineHeight(style: TextStyle): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     // As Compose does it: with a large font scale a size grows less the larger it is, and the line keeps its ratio to
     // the size of the font.
@@ -274,8 +280,9 @@ import com.vglstudio.tuthanh.core.designsystem.theme.HanziLocale
 /**
  * [text] with the font and the language of Chinese on its Chinese characters, so a screen reader says them in Chinese
  * also inside a Vietnamese sentence. A component that takes a plain String does this itself: no caller can forget it.
+ * In a `Text` of a feature: `Text(text = hanziInText(lessonName))`.
  */
-internal fun hanziInText(text: String): AnnotatedString {
+fun hanziInText(text: String): AnnotatedString {
     val style = SpanStyle(fontFamily = HanziFamily, localeList = HanziLocale)
     val parts = Hanzi.findAll(text).map { AnnotatedString.Range(style, it.range.first, it.range.last + 1) }
     return AnnotatedString(text = text, spanStyles = parts.toList())
@@ -309,14 +316,25 @@ import com.vglstudio.tuthanh.core.designsystem.theme.Radius
 import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 
+/** What an [InfoCard] is about: a plain fact, or something that failed. */
+enum class InfoCardStyle { Plain, Error }
+
 /** Card with one fact: an [icon], a [title] and a [detail]. A screen reader says it as one and skips the icon. */
 @Composable
-fun InfoCard(icon: Painter, title: String, modifier: Modifier = Modifier, detail: String? = null) {
+fun InfoCard(
+    icon: Painter,
+    title: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    style: InfoCardStyle = InfoCardStyle.Plain,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val isError = style == InfoCardStyle.Error
     Surface(
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         shape = RoundedCornerShape(Radius.md),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onBackground,
+        color = if (isError) scheme.errorContainer else scheme.surface,
+        contentColor = if (isError) scheme.onErrorContainer else scheme.onBackground,
     ) {
         Row(
             modifier = Modifier.padding(Spacing.md),
@@ -329,7 +347,7 @@ fun InfoCard(icon: Painter, title: String, modifier: Modifier = Modifier, detail
                 if (detail != null) {
                     Text(
                         text = hanziInText(detail),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isError) scheme.onErrorContainer else scheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -391,7 +409,7 @@ fun ProgressBar(
             .clip(RoundedCornerShape(Radius.full))
             .background(trackColor)
             .drawBehind {
-                val filled = size.width * progress().coerceIn(0f, 1f)
+                val filled = size.width * shownPart(progress)
                 val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - filled
                 drawRoundRect(
                     color = color,
@@ -403,6 +421,9 @@ fun ProgressBar(
     )
 }
 
+/** [progress] between 0 and 1. A part of nothing, 0 / 0, is NaN: it counts as 0, where the range info would throw. */
+private fun shownPart(progress: () -> Float): Float = progress().let { if (it.isNaN()) 0f else it.coerceIn(0f, 1f) }
+
 /** Says how far the progress is. The bar is too thin for a screen reader to focus, so its focus area is higher. */
 private fun Modifier.progressSemantics(progress: () -> Float): Modifier = this
     .layout { measurable, constraints ->
@@ -411,7 +432,7 @@ private fun Modifier.progressSemantics(progress: () -> Float): Modifier = this
         layout(placeable.width, placeable.height - 2 * extra) { placeable.place(0, -extra) }
     }
     .semantics(mergeDescendants = true) {
-        progressBarRangeInfo = ProgressBarRangeInfo(progress().coerceIn(0f, 1f), 0f..1f)
+        progressBarRangeInfo = ProgressBarRangeInfo(shownPart(progress), 0f..1f)
     }
     .padding(vertical = FocusPadding)
 
@@ -1054,6 +1075,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.vglstudio.tuthanh.core.designsystem.R
+import com.vglstudio.tuthanh.core.designsystem.component.InfoCard
+import com.vglstudio.tuthanh.core.designsystem.component.InfoCardStyle
 import com.vglstudio.tuthanh.core.designsystem.component.ResultBand
 import com.vglstudio.tuthanh.core.designsystem.component.ResultBandStyle
 import com.vglstudio.tuthanh.core.designsystem.component.ScoreGauge
@@ -1077,6 +1100,7 @@ fun ResultCatalog(modifier: Modifier = Modifier) {
             tones = Tone.entries.take(4),
             headline = "Giữ tiến độ của bạn",
         )
+        SubmitErrorCard()
     }
 }
 
@@ -1093,6 +1117,18 @@ internal fun FailedBand(modifier: Modifier = Modifier) {
     ) {
         ScoreGauge(score = 69, required = 80)
     }
+}
+
+/** As in the design `LessonResultScreen_submit-error_light`. */
+@Composable
+internal fun SubmitErrorCard(modifier: Modifier = Modifier) {
+    InfoCard(
+        icon = painterResource(R.drawable.ic_cloud_off),
+        title = "Chưa gửi được kết quả",
+        modifier = modifier,
+        detail = "Kết quả đã giữ trên máy này. Gửi được thì bài 4 mở.",
+        style = InfoCardStyle.Error,
+    )
 }
 ```
 
@@ -1240,9 +1276,9 @@ internal val SampleTabs = listOf(
 | Tạo | `core/designsystem/src/main/res/values-vi/strings_result.xml` | Chữ hiển thị tiếng Việt |
 | Tạo | `core/designsystem/src/main/res/values/strings_result.xml` | Chữ hiển thị tiếng Anh |
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/BottomNav.kt` | `BottomNav`, `BottomNavItem` |
-| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ExactLineHeight.kt` | `exactLineHeight`, `internal` |
-| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/HanziInText.kt` | `hanziInText`, `internal` |
-| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/InfoCard.kt` | `InfoCard` |
+| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ExactLineHeight.kt` | `exactLineHeight`, công khai |
+| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/HanziInText.kt` | `hanziInText`, công khai |
+| Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/InfoCard.kt` | `InfoCard`, `InfoCardStyle` |
 | Sửa | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ProgressBar.kt` | Tự vẽ nền liền và phần đã làm |
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ResultBand.kt` | `ResultBand` (hai hàm), `ResultBandStyle` |
 | Tạo | `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ScoreGauge.kt` | `ScoreGauge` |
@@ -1327,9 +1363,9 @@ internal val SampleTabs = listOf(
 
 Thứ tự làm:
 
-1. Chắc rằng T-009 đã có trên nhánh đang làm. Lần chạy thử của plan không có T-009 và dùng bản khác của `StateCatalogScreenshotTest.kt` (mục 4.1), nên mọi bước dưới đây, kể cả mọi đột biến, chạy lại trên nền mới.
-2. Viết 19 file test, hai file chữ (mục 3.1) và 13 file khung (cuối mục này). Chưa chạm `ProgressBar.kt`, chưa tạo `HanziInText.kt`. Chạy lệnh test bên dưới, phải thấy 78 test, 57 đỏ, 21 xanh. Commit test gồm các file đó.
-3. Viết 15 file code của mục 3.1: 13 file đè lên khung, `HanziInText.kt` mới, `ProgressBar.kt` thay cả file. Chạy lại: 78 test xanh. Commit code trước khi làm đột biến.
+1. Chắc rằng T-009 đã có trên nhánh đang làm. Lần chạy thử dùng bản ghép với code của plan T-009 (mục 4.1), nên mọi bước dưới đây vẫn chạy lại trên T-009 đã merge.
+2. Viết 19 file test, hai file chữ (mục 3.1) và 13 file khung (cuối mục này). Chưa chạm `ProgressBar.kt`, chưa tạo `HanziInText.kt`. Chạy lệnh test bên dưới, phải thấy 82 test, 61 đỏ, 21 xanh. Commit test gồm các file đó.
+3. Viết 15 file code của mục 3.1: 13 file đè lên khung, `HanziInText.kt` mới, `ProgressBar.kt` thay cả file. Chạy lại: 82 test xanh. Commit code trước khi làm đột biến.
 4. Ghi ảnh của hai module, mở xem cả 21 ảnh của mục 3.2, rồi chạy `scripts/check.sh`. Commit ảnh.
 
 ```bash
@@ -1339,13 +1375,13 @@ Thứ tự làm:
 
 Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Unknown command-line option".
 
-**78 test gồm 68 test mới và 10 test có sẵn của `ComponentsTest`.** 21 test xanh ở khung là bình thường:
+**82 test gồm 72 test mới và 10 test có sẵn của `ComponentsTest`.** 21 test xanh ở khung là bình thường:
 
 - 10 test của `ComponentsTest`, không đổi;
 - 8 screenshot test, vì `testDebugUnitTest` không so ảnh;
 - 3 test của `ProgressBarTest` giữ hành vi đã đúng từ trước: `hundred_showsNoTrack`, `zero_showsOnlyTheTrack`, `focusArea_isHigherThanTheBar`. Đột biến p2 chứng minh cả ba có thể đỏ.
 
-57 test kia đỏ vì không tìm thấy node, "there is text", danh sách đọc rỗng, hay chiều cao `[172, 122, 50]` thay vì `[156, 120, 48]`; ba test còn lại của `ProgressBarTest` đỏ vì bản cũ vẽ sai. Lỗi biên dịch không tính là đỏ đúng lý do.
+61 test kia đỏ vì không tìm thấy node, "there is text", danh sách đọc rỗng, hay chiều cao `[172, 122, 50]` thay vì `[156, 120, 48]`; ba test còn lại về cách vẽ của `ProgressBarTest` đỏ vì bản cũ vẽ sai, `partOfNothing_isZero` đỏ vì bản cũ ném lỗi với NaN. Lỗi biên dịch không tính là đỏ đúng lý do.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
@@ -1361,16 +1397,18 @@ Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo "Un
 | DOD-4, tab đang chọn | Compose UI test | `BottomNavTest.selectedTab_isToldByTheScreenReader_andByAPill` |
 | DOD-4, khung chờ im lặng | Compose UI test | `SkeletonTest.isNotRead` |
 | PB, không dài quá, không khấc | Compose UI test | `ProgressBarTest.filledPart_endsAtTheProgress_onAWholeTrack`, `ProgressBarTest.track_hasNoNotchNextToTheFilledPart`, `ProgressBarTest.rightToLeft_startsAtTheRight`, `ProgressBarTest.zero_showsOnlyTheTrack`, `ProgressBarTest.hundred_showsNoTrack` |
+| PB, NaN coi là 0 | Compose UI test | `ProgressBarTest.partOfNothing_isZero`, kiểm cả phần vẽ và ngữ nghĩa |
 | PB, giữ ngữ nghĩa và cỡ | Compose UI test | Test có sẵn `ComponentsTest.progressBar_reportsProgress`, `ComponentsTest.progressBar_height_is8dp`, `ComponentsTest.progressBar_height_isConfigurable`, `ComponentsTest.progressBar_track_isOutlineVariant`; mới `ProgressBarTest.focusArea_isHigherThanTheBar` |
 | KB-43, kết quả luôn có chữ | Compose UI test | `ResultBandTest.headlineAlone_saysTheResult_inEveryStyle`, `ResultBandTest.heading_isTheLabel_orTheHeadlineWithoutOne`; thiếu cả hai thì không biên dịch được |
 | KB-43, chữ Hán đọc bằng giọng tiếng Trung | Compose UI test | `HanziInTextTest.chineseInASentence_hasItsFontAndLanguage_inEveryComponent`, `HanziInTextTest.textWithoutChinese_isLeftAlone` |
 | Cỡ, màu dải kết quả | Compose UI test | `ResultBandTest.passed_isWhereTheDesignHasIt` (đo tâm con số, 178, không đo mép trên, vì khung chữ cao hơn dòng thiết kế đều hai phía), `ResultBandTest.failed_isWhereTheDesignHasIt`, `ResultBandTest.withoutTones_leavesNoGap`, `ResultBandTest.colors_followTheStyleAndTheFirstTone`, `ResultBandTest.fourTones_keepTheirShape` |
-| Cỡ, vị trí phần khác | Compose UI test | `ScoreGaugeTest.gauge_isWhereTheDesignHasIt`, `WordRowTest.row_isWhereTheDesignHasIt`, `InfoCardTest.withoutDetail_leavesNoGap`, `StateMessageTest.error_isWhereTheDesignHasIt`, `StateMessageTest.withoutAction_leavesNoGap`, `StateMessageTest.errorAndNotice_haveTheirOwnColor` |
+| Cỡ, vị trí phần khác | Compose UI test | `ScoreGaugeTest.gauge_isWhereTheDesignHasIt`, `WordRowTest.row_isWhereTheDesignHasIt`, `InfoCardTest.withoutDetail_leavesNoGap`, `InfoCardTest.errorCard_isWhereTheDesignHasIt`, `StateMessageTest.error_isWhereTheDesignHasIt`, `StateMessageTest.withoutAction_leavesNoGap`, `StateMessageTest.errorAndNotice_haveTheirOwnColor` |
+| Màu hai kiểu thẻ: nền, biểu tượng, tiêu đề, chữ phụ | Compose UI test | `InfoCardTest.plainAndError_haveTheirOwnColors` |
 | Đường thanh trong ô | Compose UI test | `ToneMarkerTest.oneTone_isDrawnInTheMiddle`, `ToneMarkerTest.twoTones_areSideBySide_onTheColorOfTheFirst`, `ToneMarkerTest.threeTones_areInOneRow`, `ToneMarkerTest.fourTones_areTwoByTwo`, `ToneMarkerTest.withoutTones_isAPlainTile` |
 | Cách đọc chưa biết | Compose UI test | `WordRowTest.unknownReading_showsNoToneAtAll` |
 | Thông báo: tiêu đề, nút | Compose UI test | `StateMessageTest.title_isTheHeading_andTheActionTakesTaps` |
 | Khung chờ | Compose UI test | `SkeletonTest.size_isThatOfTheCaller_and16HighByDefault`, `SkeletonTest.blockOfTheDefaultHeight_isDrawnToItsEdges`, `SkeletonTest.pulsesForever_withinItsOwnColor`, `SkeletonWithoutMotionTest.staysInItsFullColor` |
-| Thanh tab | Compose UI test | `BottomNavTest.bar_hasTheSizeOfTheDesign_aboveTheNavigationBar`, `BottomNavTest.onlyTheSelectedTab_usesItsSelectedIcon`, `BottomNavTest.tap_tellsWhichTab`, `BottomNavTest.fontScale1_keepsTheSizeOfTheDesign` |
+| Thanh tab | Compose UI test | `BottomNavTest.bar_hasTheSizeOfTheDesign_aboveTheNavigationBar`, `BottomNavTest.pill_isWhereTheDesignHasIt`, `BottomNavTest.onlyTheSelectedTab_usesItsSelectedIcon`, `BottomNavTest.tap_tellsWhichTab`, `BottomNavTest.fontScale1_keepsTheSizeOfTheDesign` |
 | Ảnh đúng ý thiết kế | Kiểm tra thủ công (người: xem ảnh chuẩn) | Mở 21 ảnh của mục 3.2: chữ không bị cắt hay đè, kết quả phân biệt được không cần màu. 13 ảnh ghi lại chỉ được khác ảnh trước đó ở dải của thanh tiến độ |
 
 Các ảnh `LessonResultScreen_*` và `PathScreen_*` trong `design/screens/` là của ticket khác (T-016, T-019): task này không vẽ màn nào, nên không có screenshot test cùng tên và không chạy bước so ảnh với thiết kế. TalkBack trên máy thật chưa kiểm được vì chưa màn nào dùng; T-016, T-019, T-020 kiểm.
@@ -1387,7 +1425,7 @@ Danh sách phải đúng 8 ảnh mới và 13 ảnh ghi lại của mục 3.2. T
 
 **Ngoại lệ viết test trước:** tám screenshot test nói trên. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung rỗng: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Cả 39 đột biến đã chạy trên code cuối ở nền `ed2721a`, cái nào cũng có test đỏ, không cái nào đỏ vì lỗi biên dịch. Phiên làm task chạy lại ít nhất các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một dòng của bảng bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Dấu `<br>` là xuống dòng; nhiều chỗ đổi của một đột biến cách nhau bằng dấu chấm phẩy. Cột cuối là số test đỏ và tối đa hai ví dụ.
+**Đột biến đối chứng.** Cả 43 đột biến có test đỏ, không cái nào đỏ vì lỗi biên dịch. Mọi dòng của `InfoCard.kt`, `BottomNav.kt`, `ProgressBar.kt`, `ExactLineHeight.kt`, `HanziInText.kt` chạy trên code cuối ở bản ghép với T-009; các dòng khác chạy ở nền `ed2721a`, và file của chúng từ đó không đổi. Phiên làm task chạy lại ít nhất các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một dòng của bảng bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Dấu `<br>` là xuống dòng; nhiều chỗ đổi của một đột biến cách nhau bằng dấu chấm phẩy. Cột cuối là số test đỏ và tối đa hai ví dụ.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -1409,27 +1447,31 @@ Danh sách phải đúng 8 ảnh mới và 13 ảnh ghi lại của mục 3.2. T
 | b5, chạy lại | `ResultBand.kt` | `if (label == null) Modifier.semantics` | `if (false) Modifier.semantics` | 2: `ResultBandTest.heading_isTheLabel_orTheHeadlineWithoutOne`, `ResultBandTest.headlineAlone_saysTheResult_inEveryStyle` |
 | l1, chạy lại | `ScoreLine.kt` | `FlowRow(`; `verticalArrangement = Arrangement.spacedBy(Spacing.sm),`; `itemVerticalAlignment`; `layout.FlowRow` | `Row(`; bỏ; `verticalAlignment`; `layout.Row` | 1: `ResultBandTest.fontScale2_textsFit` |
 | l2 | `ScoreLine.kt` | `modifier.semantics(mergeDescendants = true) {}` | `modifier` | 1: `ResultBandTest.isReadInOrder_withOneHeading` |
-| e1, chạy lại | `ExactLineHeight.kt` | `layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }` | `layout(placeable.width, placeable.height) { placeable.place(0, 0) }` | 7: `ExactLineHeightTest.marksAndTails_areNotCut`, `ExactLineHeightTest.lines_haveTheHeightOfTheDesign`, ... |
+| e1, chạy lại | `ExactLineHeight.kt` | `layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }` | `layout(placeable.width, placeable.height) { placeable.place(0, 0) }` | 8: `BottomNavTest.pill_isWhereTheDesignHasIt`, `ExactLineHeightTest.marksAndTails_areNotCut`, ... |
 | e2, chạy lại | `ExactLineHeight.kt` | `style.fontSize.toPx() * (style.lineHeight.value / style.fontSize.value)` | `style.lineHeight.toPx()` | 3: `ResultBandTest.fontScale2_textsFit`, `ScoreGaugeTest.fontScale2_labelsTouchNeitherEachOtherNorTheLine`, ... |
-| e3 | `ExactLineHeight.kt` | `val placeable = measurable.measure(constraints)` | `val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = style.lineHeight.toPx().roundToInt()))` | 8: `ExactLineHeightTest.marksAndTails_areNotCut`, `ExactLineHeightTest.fontScale2_marksAndTails_areNotCut`, ... |
+| e3 | `ExactLineHeight.kt` | `val placeable = measurable.measure(constraints)` | `val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = style.lineHeight.toPx().roundToInt()))` | 10: `BottomNavTest.fontScale2_labelsFit_atOneSize`, `ExactLineHeightTest.marksAndTails_areNotCut`, ... |
 | w1, chạy lại | `WordRow.kt` | `.takeIf { it.size == syllables.size }.orEmpty()` | bỏ | 1: `WordRowTest.unknownReading_showsNoToneAtAll` |
 | w2 | `WordRow.kt` | `.semantics(mergeDescendants = true) {}` | bỏ | 1: `WordRowTest.row_isReadAsOne` |
 | h1, chạy lại | `HanziInText.kt` | `SpanStyle(fontFamily = HanziFamily, localeList = HanziLocale)` | `SpanStyle(fontFamily = HanziFamily)` | 1: `HanziInTextTest.chineseInASentence_hasItsFontAndLanguage_inEveryComponent` |
 | h2 | `HanziInText.kt` | `spanStyles = parts.toList()` | `spanStyles = parts.take(1).toList()` | 1: `HanziInTextTest.chineseInASentence_hasItsFontAndLanguage_inEveryComponent` |
 | h3 | `WordRow.kt` | `hanziInText(title)` | `title` | 1: `HanziInTextTest.chineseInASentence_hasItsFontAndLanguage_inEveryComponent` |
 | i1, chạy lại | `InfoCard.kt` | `.semantics(mergeDescendants = true) {}` | bỏ | 1: `InfoCardTest.card_isWhereTheDesignHasIt_andIsReadAsOne` |
+| i2, chạy lại | `InfoCard.kt` | `color = if (isError) scheme.onErrorContainer else scheme.onSurfaceVariant` | `color = scheme.onSurfaceVariant` | 1: `InfoCardTest.plainAndError_haveTheirOwnColors` |
+| i3 | `InfoCard.kt` | `color = if (isError) scheme.errorContainer else scheme.surface` | `color = scheme.surface` | 1: `InfoCardTest.plainAndError_haveTheirOwnColors` |
 | m1, chạy lại | `StateMessage.kt` | `if (isError) scheme.errorContainer` | `if (!isError) scheme.errorContainer` | 1: `StateMessageTest.errorAndNotice_haveTheirOwnColor` |
 | m2 | `StateMessage.kt` | `Box(modifier = Modifier.padding(top = Spacing.md))` | `Box(modifier = Modifier)` | 1: `StateMessageTest.error_isWhereTheDesignHasIt` |
 | m3 | `StateMessage.kt` | `modifier = Modifier.semantics { heading() },` | `modifier = Modifier,` | 1: `StateMessageTest.title_isTheHeading_andTheActionTakesTaps` |
 | k1, chạy lại | `Skeleton.kt` | `this.alpha = alpha.value` | `this.alpha = 1f` | 1: `SkeletonTest.pulsesForever_withinItsOwnColor` |
 | k2 | `Skeleton.kt` | `.defaultMinSize(minHeight = Spacing.md)` | bỏ | 1: `SkeletonTest.size_isThatOfTheCaller_and16HighByDefault` |
 | n1, chạy lại | `BottomNav.kt` | `.selectable(selected = selected,` | `.selectable(selected = false,` | 1: `BottomNavTest.selectedTab_isToldByTheScreenReader_andByAPill` |
-| n2 | `BottomNav.kt` | `.background(if (selected) scheme.primary else Color.Transparent,` | `.background(Color.Transparent,` | 1: `BottomNavTest.selectedTab_isToldByTheScreenReader_andByAPill` |
+| n2 | `BottomNav.kt` | `.background(if (selected) scheme.primary else Color.Transparent,` | `.background(Color.Transparent,` | 2: `BottomNavTest.selectedTab_isToldByTheScreenReader_andByAPill`, `BottomNavTest.pill_isWhereTheDesignHasIt` |
 | n3 | `BottomNav.kt` | `if (selected) item.selectedIcon else item.icon` | `if (selected) item.icon else item.selectedIcon` | 1: `BottomNavTest.onlyTheSelectedTab_usesItsSelectedIcon` |
 | n4, chạy lại | `BottomNav.kt` | `if (factor >= 1f) style` | `if (true) style` | 1: `BottomNavTest.fontScale2_labelsFit_atOneSize` |
 | n5 | `BottomNav.kt` | `Modifier.windowInsetsPadding(windowInsets)` | `Modifier` | 1: `BottomNavTest.bar_hasTheSizeOfTheDesign_aboveTheNavigationBar` |
+| n6, chạy lại | `BottomNav.kt` | `modifier = Modifier.exactLineHeight(labelStyle),` | bỏ | 1: `BottomNavTest.pill_isWhereTheDesignHasIt` |
 | p1, chạy lại | `ProgressBar.kt` | `if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - filled` | `0f` | 1: `ProgressBarTest.rightToLeft_startsAtTheRight` |
 | p2, chạy lại | `ProgressBar.kt` | `.padding(vertical = FocusPadding)` | bỏ | 14: `ComponentsTest.progressBar_height_isConfigurable`, `ComponentsTest.progressBar_track_isOutlineVariant`, ... |
+| p3, chạy lại | `ProgressBar.kt` | `if (it.isNaN()) 0f else it.coerceIn(0f, 1f)` | `it.coerceIn(0f, 1f)` | 1: `ProgressBarTest.partOfNothing_isZero` |
 
 k2 chỉ bị test đo cỡ bắt, không bị test vẽ, vì điểm đo rơi vào khối bên dưới.
 
@@ -1588,6 +1630,18 @@ class BottomNavTest {
             val middle = 411f / 4 * (index + 0.5f)
             assertEquals("tab $index", color, hexOf(nav().pixelAt(window, (middle - 24).dp, 24.dp)))
         }
+    }
+
+    @Test
+    fun pill_isWhereTheDesignHasIt() {
+        setNav()
+
+        // Down the pill, 13 left of its middle: between its round corner, until 14, and its icon, from 12.
+        val window = composeRule.drawWindow()
+        val x = (411f / 8 - 13).dp
+        val rows = (0 until 64 * 3).filter { hexOf(nav().pixelAt(window, x, (it / 3f + 0.1f).dp)) == "#2338DB" }
+        assertEquals("height", 32f, rows.size / 3f, 0.01f)
+        assertEquals("top", 8f, rows.first() / 3f, 0.5f)
     }
 
     @Test
@@ -1838,7 +1892,10 @@ class HanziInTextTest {
 ```kotlin
 package com.vglstudio.tuthanh.core.designsystem
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.assert
@@ -1846,9 +1903,12 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.catalog.SpeakingScoreCard
+import com.vglstudio.tuthanh.core.designsystem.catalog.SubmitErrorCard
 import com.vglstudio.tuthanh.core.designsystem.component.InfoCard
+import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -1873,7 +1933,35 @@ class InfoCardTest {
         assertEquals("title top", 16f, title.top.value, 0.5f)
         composeRule
             .onNode(hasText("Điểm nói: 78%"))
-            .assert(hasText("3 câu nói, không tính vào điểm bài"))
+            .assert(hasText(PLAIN_DETAIL))
+    }
+
+    @Test
+    fun errorCard_isWhereTheDesignHasIt() {
+        composeRule.setInFrame {
+            SubmitErrorCard(modifier = Modifier.padding(horizontal = Spacing.md).testTag(CARD))
+        }
+
+        // The detail needs two lines in the width of the design.
+        composeRule.onNodeWithTag(CARD).assertSize(width = 379f, height = 96f)
+        assertEquals("detail top", 40f, composeRule.frameText(ERROR_DETAIL).getUnclippedBoundsInRoot().top.value, 0.5f)
+    }
+
+    @Test
+    fun plainAndError_haveTheirOwnColors() {
+        composeRule.setInFrame {
+            SpeakingScoreCard(modifier = Modifier.testTag(CARD))
+            SubmitErrorCard(modifier = Modifier.testTag(ERROR_CARD))
+        }
+
+        assertColors(CARD, "#FFFFFF", icon = 0xFF12152B, "Điểm nói: 78%" to 0xFF12152B, PLAIN_DETAIL to 0xFF505672)
+        assertColors(
+            ERROR_CARD,
+            "#FFE6DE",
+            icon = 0xFF7F1B04,
+            "Chưa gửi được kết quả" to 0xFF7F1B04,
+            ERROR_DETAIL to 0xFF7F1B04,
+        )
     }
 
     @Test
@@ -1893,13 +1981,36 @@ class InfoCardTest {
     @Test
     @Config(qualifiers = "vi-w360dp-h640dp-xxhdpi")
     fun fontScale2_textsFit() {
-        composeRule.setInFrame(fontScale = 2f) { SpeakingScoreCard() }
+        composeRule.setInFrame(fontScale = 2f) {
+            SpeakingScoreCard()
+            SubmitErrorCard()
+        }
 
         composeRule.assertTextsFit()
     }
 
+    /** Each part shows its own color and none of the other text colors. */
+    private fun assertColors(tag: String, ground: String, icon: Long, vararg texts: Pair<String, Long>) {
+        val window = composeRule.drawWindow()
+        val card = composeRule.onNodeWithTag(tag)
+        assertEquals("ground of $tag", ground, hexOf(card.pixelAt(window, 200.dp, 8.dp)))
+        // The icon is 32 wide, after the padding of 16.
+        val iconArea = card.rect.run { Rect(left + 48f, top, left + 144f, bottom) }
+        val parts = texts.map { (text, color) -> Triple(text, composeRule.frameText(text).rect, color) }
+        (parts + Triple("icon of $tag", iconArea, icon)).forEach { (name, area, color) ->
+            val shown = TextColors.filter { window.shows(Color(it), area) }
+            assertEquals(name, listOf(color), shown)
+        }
+    }
+
     private companion object {
         const val CARD = "card"
+        const val ERROR_CARD = "error card"
+        const val PLAIN_DETAIL = "3 câu nói, không tính vào điểm bài"
+        const val ERROR_DETAIL = "Kết quả đã giữ trên máy này. Gửi được thì bài 4 mở."
+
+        /** onBackground, onSurfaceVariant, onErrorContainer. */
+        val TextColors = listOf(0xFF12152B, 0xFF505672, 0xFF7F1B04)
     }
 }
 ```
@@ -1917,8 +2028,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
@@ -1968,6 +2081,16 @@ class ProgressBarTest {
 
         assertFalse(composeRule.drawWindow().shows(Color(0xFF2338DB), composeRule.onNodeWithTag(BAR).rect))
         assertPixels(4f to TRACK, 196f to TRACK)
+    }
+
+    @Test
+    fun partOfNothing_isZero() {
+        setBar(0f / 0f)
+
+        assertFalse(composeRule.drawWindow().shows(Color(0xFF2338DB), composeRule.onNodeWithTag(BAR).rect))
+        composeRule
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            .assertRangeInfoEquals(ProgressBarRangeInfo(0f, 0f..1f))
     }
 
     @Test
@@ -2246,8 +2369,8 @@ class ResultCatalogLayoutTest {
         composeRule.assertCatalogPageFitsFrame { ResultCatalog() }
 
         composeRule.assertTextsFit()
-        mapOf("Đạt bài 3" to 1, "Cần thêm 11%" to 1, "Cần 80%" to 1).forEach { (text, count) ->
-            composeRule.onAllNodesWithText(text, useUnmergedTree = true).assertCountEquals(count)
+        listOf("Đạt bài 3", "Cần thêm 11%", "Cần 80%", "Chưa gửi được kết quả").forEach { text ->
+            composeRule.onAllNodesWithText(text, useUnmergedTree = true).assertCountEquals(1)
         }
     }
 }
@@ -3158,6 +3281,10 @@ fun ResultCatalog(modifier: Modifier = Modifier) {
 /** Empty until the commit with the code. */
 @Composable
 internal fun FailedBand(modifier: Modifier = Modifier) = Unit
+
+/** Empty until the commit with the code. */
+@Composable
+internal fun SubmitErrorCard(modifier: Modifier = Modifier) = Unit
 ```
 
 `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/catalog/ResultDetailCatalog.kt`:
@@ -3241,7 +3368,7 @@ import androidx.compose.ui.text.TextStyle
 
 /** Does nothing until the commit with the code. */
 @Suppress("UnusedParameter")
-internal fun Modifier.exactLineHeight(style: TextStyle): Modifier = this
+fun Modifier.exactLineHeight(style: TextStyle): Modifier = this
 ```
 
 `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/InfoCard.kt`:
@@ -3253,9 +3380,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 
+/** What an [InfoCard] is about: a plain fact, or something that failed. */
+enum class InfoCardStyle { Plain, Error }
+
 /** Empty until the commit with the code. */
 @Composable
-fun InfoCard(icon: Painter, title: String, modifier: Modifier = Modifier, detail: String? = null) = Unit
+fun InfoCard(
+    icon: Painter,
+    title: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    style: InfoCardStyle = InfoCardStyle.Plain,
+) = Unit
 ```
 
 `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/ResultBand.kt`:
@@ -3401,43 +3537,46 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh T-008 ở commit `ed2721a`, **chưa có T-009**. `core/designsystem` và `feature/loading` của nhánh chính ở `0b8a5b4` giống hệt `ed2721a`.
-- **Task chạy sau T-009 và chạy lại cả mục 4.** Chưa chạy lần nào với code của hai task cùng lúc. Suy ra, chưa đo: 254 test ở `:core:designsystem` (206 cộng 48 test của T-009).
+- **Đã chạy thử** toàn bộ code, test và khung của plan, ngày 2027-01-02, máy macOS, trên **bản ghép**: nhánh chính `0b8a5b4` (T-004), cộng code và ảnh của plan T-009, cộng code của plan này. T-009 lúc đó chưa merge, nên task vẫn chạy lại cả mục 4 trên T-009 đã merge.
 
 | Lệnh (`./gradlew ...`) | Trên | Kết quả |
 | --- | --- | --- |
-| lệnh test ở mục 4 | khung, `ProgressBar.kt` cũ | 78 test, 57 đỏ, 21 xanh |
-| lệnh test ở mục 4 | code | 78 test xanh |
+| lệnh test ở mục 4 | khung, `ProgressBar.kt` cũ | 82 test, 61 đỏ, 21 xanh |
+| lệnh test ở mục 4 | code | 82 test xanh |
 | `:core:designsystem:ktlintCheck` | khung; code | xanh cả hai |
-| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 206 test xanh |
+| `:core:designsystem:recordRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | code | 258 test xanh, trong đó 48 test của T-009 |
 | `:feature:loading:recordRoborazziDebug :feature:loading:testDebugUnitTest --rerun` | code | xanh |
-| một lệnh gồm: verifyRoborazzi, test, ktlint, lintDebug của `:core:designsystem`; verify, test của `:feature:loading`; verify của `:feature:sample`; `:app:verifyRoborazziStagingDebug`; `checkModuleDependencies` | code | xanh, 206 test ở `:core:designsystem` |
+| một lệnh gồm: verifyRoborazzi, test, ktlint, lintDebug của `:core:designsystem`; `checkModuleDependencies` | code | xanh |
+| `bash scripts/check.sh` trọn bộ | code, kèm ảnh | **chưa có kết quả khi viết dòng này** |
+| `:app:assembleStagingRelease` | code | **chưa có kết quả khi viết dòng này** |
 
-- **Đột biến:** 39 trên 39 đỏ, trên `ed2721a`.
-- **Ảnh:** thêm 8 ảnh mới; đúng 10 ảnh cũ đổi, mọi điểm khác nằm trong dải của thanh tiến độ. Ảnh của `:app` và `:feature:sample` không đổi.
-- **Số của nền cũ** (`e702d96` cộng code nháp của T-008), không chạy lại trên `ed2721a`:
+- **Ảnh:** lệnh ghi ảnh làm đổi đúng 21 ảnh của mục 3.2: 8 ảnh mới, 13 ảnh ghi lại, không ảnh nào khác. So từng điểm với bản trước: 13 ảnh ghi lại, kể cả ba ảnh của T-009, chỉ khác ở các hàng của thanh tiến độ. Đã mở xem cả 21 ảnh: chữ không cắt, không đè, thẻ lỗi đúng màu ở nền sáng và tối.
+- **Đột biến:** 43 trên 43 đỏ. 18 đột biến (i1 tới i3, n1 tới n6, p1 tới p3, h1 tới h3, e1 tới e3) chạy trên bản ghép; 25 đột biến còn lại chạy ở `ed2721a`, file của chúng không đổi từ đó. Trên bản ghép, vài đột biến ở các file khác nhau chạy chung một lượt, test đỏ được chia theo lớp test của từng file.
+- **Viên nền của tab**, đo điểm ảnh so với `PathScreen_error_light.png` (3 điểm ảnh mỗi dp, tính từ mép trên của thanh):
+
+| | Hàng của viên nền | Cao |
+| --- | --- | --- |
+| Thiết kế | 24 tới 119 | 32 dp |
+| Nhãn không có `exactLineHeight` | 22 tới 117 | 32 dp |
+| Nhãn có `exactLineHeight` (bản của plan) | 23 tới 118 | 32 dp |
+
+- **Số của các nền cũ**, không chạy lại trên bản ghép:
   - `ScoreGaugeTest` với `ProgressBar` cũ: 2 test đỏ, 79% và 80% vẽ quá vạch;
   - `:feature:loading:verifyRoborazziDebug` với `ProgressBar` cũ: xanh, tức ảnh loading chỉ đổi vì `ProgressBar`;
-  - bảng so với thiết kế dưới đây, đo trước khi `ResultBand` tách thành hai hàm; việc tách không đổi cách vẽ.
+  - bảng so với thiết kế dưới đây, đo trước khi `ResultBand` tách thành hai hàm (việc tách không đổi cách vẽ) và trước khi sửa viên nền của tab.
 
 | Màn dựng tạm từ các thành phần (nền cũ, test tạm đã xóa) | Tỉ lệ điểm ảnh lệch rõ |
 | --- | --- |
 | `LessonResultScreen_passed` sáng, tối | dải 0,76%; dòng từ 1,2%; thẻ 4,6 tới 4,7% (khác biểu tượng) |
 | `LessonResultScreen_failed` sáng | dải 1,28%; thang điểm 2,13%; dòng từ 2,53% |
-| `PathScreen_error` sáng | thông báo 1,36%; thanh tab 2,44% |
+| `PathScreen_error` sáng | thông báo 1,36%; thanh tab 2,44% (bản của plan: 1,91%, đo trên bản ghép) |
 | `PathScreen_loading` sáng | khung chờ 0% (ngưỡng 6/255) |
 
-- Đã mở ảnh ghép `failed`, `error`, `loading` và `passed` sáng: vị trí, cỡ, màu, chỗ ngắt dòng khớp, nét chữ mảnh hơn một chút; viên nền của tab đang chọn cao hơn thiết kế khoảng 1 dp.
-- Đã mở cả 8 ảnh mới trên `ed2721a`: chữ không cắt, không đè.
+- Đã mở ảnh ghép `failed`, `error`, `loading` và `passed` sáng: vị trí, cỡ, màu, chỗ ngắt dòng khớp, nét chữ mảnh hơn một chút. Ảnh ghép `passed` tối chưa mở, mới có tỉ lệ lệch.
 
-**Chưa làm**, phiên làm task phải làm hay người duyệt cần biết:
+- Thẻ lỗi ở `DesignSystem_results_light.png` so với `LessonResultScreen_submit-error_light.png`, đã mở ảnh ghép: cỡ, màu, chỗ ngắt dòng khớp; lệch rõ 4,2%, do nét chữ mảnh hơn và dòng chữ dài hơn vài điểm ảnh.
 
-- `StateCatalogScreenshotTest.kt` trong plan khác bản đã chạy thử và **chưa biên dịch, chưa chạy, chưa qua ktlint**. Bản đã chạy truyền đường dẫn ảnh qua tham số của một hàm chung, mà `scripts/check.sh` bắt ghi thẳng đường dẫn. Bản trong plan ghi thẳng ở từng test; nội dung vẽ và thời điểm dừng đồng hồ giữ nguyên, nên ảnh phải không đổi.
-
-- `scripts/check.sh` trọn bộ và build release (`./gradlew :app:assembleStagingRelease`) chưa chạy.
-- 10 ảnh cũ đổi chưa mở lại trên `ed2721a`; 4 trong số đó đã xem ở nền cũ.
-- Ảnh ghép `LessonResultScreen_passed` tối chưa mở, mới có tỉ lệ lệch.
-- Ba ảnh của T-009 chưa được vẽ với `ProgressBar` mới.
+**Chưa làm:** TalkBack trên máy thật chưa kiểm.
 
 ## 5. Chấm rủi ro
 
@@ -3455,7 +3594,7 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 ## 6. Ảnh hưởng chéo
 
 - File hoặc thành phần dùng chung bị chạm: `ProgressBar.kt`. Nơi dùng: `BrandCatalog`, `ButtonCatalog`, `ScoreGauge`, `LoadingScreen`, và `LessonTopBar` của T-009.
-- **T-009** merge trước: xem "File trùng với T-009" và "Cách ghép" ở mục 3.2. `TopBarTest` tìm thanh tiến độ bằng `ProgressBarRangeInfo`; `ProgressBar` mới giữ thông tin đó, nhưng hai bên chưa chạy cùng nhau.
+- **T-009** merge trước: xem "File trùng với T-009" và "Cách ghép" ở mục 3.2. `TopBarTest` tìm thanh tiến độ bằng `ProgressBarRangeInfo`; `ProgressBar` mới giữ thông tin đó, và test của T-009 xanh trên bản ghép (mục 4.1).
 - **T-012** có chín ảnh mang thanh trên. T-010 chạy trước T-012 thì T-012 ghi ảnh với thanh mới và plan này không phải đổi. T-012 merge trước thì phải thêm chín ảnh đó vào mục 3.2 trước khi bắt đầu.
 - Đề xuất thứ tự chạy: T-009, T-010, T-012.
 - Chưa đề xuất về dự án mẫu. `ProgressBar` của dự án mẫu có thể có cùng lỗi; chưa kiểm.
@@ -3466,15 +3605,18 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
   - `ResultBand` là hai hàm: truyền `label` (có thể kèm `headline`) hoặc chỉ `headline`. Không truyền chuỗi rỗng. `label` là tiêu đề của màn cho trình đọc; chỉ có `headline` thì `headline` là tiêu đề.
   - `ScoreGauge` nhận số nguyên: làm tròn điểm xuống, ngưỡng lên, để 79,9% không thành 80%. Trình đọc chỉ nghe hai con số, không nghe đạt hay chưa: chữ của dải phải nói.
   - Dùng khóa `result_gauge_*` có sẵn trong thành phần, không khai báo `lesson_result_gauge_*`.
+  - Thẻ "Chưa gửi được kết quả" dùng `InfoCard(..., style = InfoCardStyle.Error)`, không tự chép thẻ khác.
+  - Thẻ lỗi và `StateMessage` không tự báo cho TalkBack khi hiện ra: màn quyết định có gắn `liveRegion` vào `modifier` không, và có test cho quyết định đó.
   - Cần thêm `ic_mic`, `ic_style` và `FactRow` nếu màn dùng. Trạng thái chưa tính được điểm dùng `StateMessage` kiểu `Notice`.
-- T-017: màn đang tải dùng `Skeleton`, màn lỗi dùng `StateMessage`, theo các ý ghi cho T-019 dưới đây.
+- T-017: màn đang tải dùng `Skeleton`, màn lỗi dùng `StateMessage`, theo các ý ghi cho T-019 dưới đây, kể cả ý về `liveRegion`.
 - T-019:
   - Ô mốc dùng `ToneMarker` với `border`. Nó im lặng với trình đọc, nên trạng thái khóa, đang học, đã xong phải có chữ.
   - Vùng chứa `Skeleton` tự ghi mô tả "đang tải". Test có `Skeleton` phải dừng đồng hồ: `mainClock.autoAdvance = false`.
-  - `StateMessage` do nơi gọi căn giữa và cho cuộn.
+  - `StateMessage` do nơi gọi căn giữa và cho cuộn. Nó không tự báo cho TalkBack khi hiện ra: màn quyết định có gắn `liveRegion` vào `modifier` không.
+  - Chữ do màn tự vẽ bằng `Text`, như tên bài có chữ Hán: `Text(text = hanziInText(tênBài), ...)`, và `Modifier.exactLineHeight(style)` cùng `style` của chữ khi cần đúng chiều cao dòng của thiết kế. Hai hàm này công khai, không chép lại.
   - Ở bài khóa vì điểm, lý do phải nằm trong chữ cạnh `ScoreGauge`. Dùng khóa `result_gauge_*`, không khai báo `path_score_*`.
 - T-020: `BottomNavItem` có `selectedIcon`; chưa có `ic_school` bản viền cho tab Học khi không chọn, phải thêm. `BottomNav` tự chừa thanh điều hướng, nơi gọi không cộng thêm. Phần khuyết của màn khi máy nằm ngang do vỏ app lo.
-- Mọi ticket: chữ Hán trong câu truyền vào năm thành phần có tham số `String` ở mục 3.1 tự có phông và ngôn ngữ, không dựng `AnnotatedString`.
+- Mọi ticket: chữ Hán trong câu truyền vào năm thành phần có tham số `String` ở mục 3.1 tự có phông và ngôn ngữ, không dựng `AnnotatedString`. Chữ màn tự vẽ bằng `Text` thì gọi `hanziInText`.
 
 ## 7. Điều kiện dừng riêng
 
@@ -3499,9 +3641,9 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 
 **Câu hỏi còn mở:**
 
-1. Viên nền của tab đang chọn trông cao hơn ảnh thiết kế khoảng 1 dp, dù code dùng đúng token 60 x 32 (`components.md`, `BottomNav`). Nguyên nhân chưa rõ. Có chấp nhận không? Đề xuất: giữ 32 theo số liệu thiết kế, không sửa theo ảnh. Trả lời (AI theo ADR-1008): đồng ý, giữ 32 dp.
+1. Viên nền của tab đang chọn cao đúng 32 dp, nhưng nằm lệch lên so với ảnh thiết kế. Trước khi sửa lệch 2 điểm ảnh (0,67 dp); cho nhãn dùng `exactLineHeight` thì còn 1 điểm ảnh (0,33 dp), hàng chữ của nhãn trùng thiết kế, sai không quá 1 điểm ảnh. Có chấp nhận phần còn lại không? Đề xuất: chấp nhận, không thêm số bù riêng cho một điểm ảnh. Trả lời (AI theo ADR-1008): đồng ý, giữ `exactLineHeight`, giữ 32 dp.
 2. `loading_footer` đang là "A private space for your work" ("Không gian riêng cho việc của bạn"), chữ của dự án mẫu, không hợp app học tiếng Trung. Task này đã ghi lại sáu ảnh loading. Có sửa chữ trong task này không? Đề xuất: không, làm ở ticket riêng. Sửa chữ cần câu mới được duyệt ở hai ngôn ngữ, đổi `strings.xml` và `LoadingScreenLanguageTest` của `:feature:loading` ngoài phạm vi ticket, và làm mất cách kiểm "ảnh chỉ đổi ở dải thanh tiến độ". Cái giá là các ảnh loading có dòng này phải ghi lại thêm một lần. Trả lời (AI theo ADR-1008): đồng ý, không sửa ở đây; ticket riêng sửa cả `loading_footer` và `loading_guidance`.
-3. `scripts/check.sh` trọn bộ và build release chưa chạy, và chưa lần nào chạy cùng T-009. Duyệt ngay hay chờ? Đề xuất: khi T-009 đã merge thì chạy lại mục 4, `scripts/check.sh` và `./gradlew :app:assembleStagingRelease`, ghi kết quả vào mục 4.1 rồi mới duyệt. Trả lời (AI theo ADR-1008): không chờ merge. Duyệt khi `scripts/check.sh` và build release qua trên bản sao đã ghép T-009 với T-010, kết quả ghi ở mục 4.1; khi bắt đầu task vẫn chạy lại mục 4 trên T-009 đã merge.
+3. Duyệt ngay hay chờ T-009 merge? Trả lời (AI theo ADR-1008): không chờ merge. Duyệt khi `scripts/check.sh` và build release qua trên bản ghép T-009 với T-010; kết quả ở mục 4.1. Khi bắt đầu task vẫn chạy lại mục 4 trên T-009 đã merge.
 
 ## 9. Quyết định duyệt
 
