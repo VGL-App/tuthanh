@@ -6,6 +6,7 @@
     <string name="exercise_pinyin" translatable="false">Pinyin</string>
     <string name="exercise_exit_description">Exit</string>
     <string name="exercise_listen_description">Listen</string>
+    <string name="exercise_listen_loading">Loading</string>
     <string name="exercise_listen_playing">Playing</string>
     <string name="exercise_listen_failed">Audio could not be loaded</string>
     <string name="exercise_listen_retry">Try again</string>

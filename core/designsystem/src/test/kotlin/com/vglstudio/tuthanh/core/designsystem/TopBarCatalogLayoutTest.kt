@@ -24,7 +24,7 @@ class TopBarCatalogLayoutTest {
         composeRule.assertCatalogPageFitsFrame { TopBarCatalog() }
 
         composeRule.assertNoTextIsCut()
-        mapOf("Câu 6 trên 14" to 3, "Thoát bài" to 6, "Nghe" to 2, "Thử lại, Nghe" to 1).forEach { (name, count) ->
+        mapOf("Câu 6 trên 14" to 3, "Thoát bài" to 6, "Nghe" to 3, "Thử lại, Nghe" to 1).forEach { (name, count) ->
             composeRule.onAllNodesWithContentDescription(name).assertCountEquals(count)
         }
         composeRule.onAllNodesWithText("Pinyin").assertCountEquals(2)
