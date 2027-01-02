@@ -266,6 +266,7 @@ Ba kiểu đề phân biệt bằng trường `promptMode` ([hợp đồng dữ 
 - [ ] Khi đề là chữ Hán (`hanzi`) thì có loa và các lựa chọn là nghĩa tiếng Việt.
 - [ ] Khi đề là nghe (`listen`) thì tiếng tự phát một lần lúc vào câu, chỉ thấy loa, các lựa chọn là nghĩa tiếng Việt; chữ Hán hiện khi câu đã xong.
 - [ ] Khi đề là tiếng Việt (`text`) thì các lựa chọn là chữ Hán kèm pinyin; pinyin ẩn hay hiện theo nút "Pinyin" (KB-2).
+- [ ] Khi đề gồm từ hai từ trở lên thì tiêu đề gọi là "câu" ("Câu này nghĩa là gì?", "Câu bạn nghe có nghĩa là gì?"), không gọi là "từ".
 - [ ] Khi chọn 东西 là "đông và tây" thì lời giải thích nói đây là nghĩa của từng chữ, ghép lại là từ khác.
 
 ### KB-14. Chọn hình
@@ -955,3 +956,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới khi soạn T-012, giữ `confirmed`: câu có nhiều từ có Hán Việt thì mỗi phần ghi rõ là của từ nào (KB-3); sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích của lựa chọn đã chọn (KB-4). Đã rà soát độc lập cùng plan T-012, không có điểm chặn |
 | 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới ở KB-1 khi viết plan T-021, giữ `confirmed`: file âm thanh đã tải mà máy không phát được thì coi như thiếu file; loa lỗi thì có dòng "Chưa tải được tiếng" ngay dưới hàng loa |
 | 2027-01-02 | AI theo ADR-1008 | Làm rõ mục 6 khi chạy thử T-015, giữ `confirmed`, không thêm sự kiện hay tham số: `lesson_completed` ghi khi lượt gửi đầu có kết cục, vì chỉ máy chủ biết câu nào bị từ chối; cách làm tròn `score`; `speaking_skipped` là số câu; `lesson_started` ghi cho cả lượt "Học lại" |
+| 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-13 khi chạy thử T-014, giữ `confirmed`: đề là cả câu thì tiêu đề gọi là "câu" |
