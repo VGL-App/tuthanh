@@ -18,7 +18,7 @@ lane:
 
 ## 1. Tóm tắt
 
-Nối loa của câu hỏi với `:core:audio` (chạm để nghe, nghe chậm, tự phát một lần), thêm trạng thái đang tải và thiếu file có dòng chữ nói lý do, khóa "Kiểm tra" khi câu phải nghe chưa có tiếng, nút "Bỏ qua câu này", và chỗ lưu công tắc Pinyin. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 38 test mới trong `:core:exercise`, test sửa của T-009 và T-012 (mục 3.5), năm ảnh chuẩn mới và hai ảnh ghi lại.
+Nối loa của câu hỏi với `:core:audio` (chạm để nghe, nghe chậm, tự phát một lần), thêm trạng thái đang tải và thiếu file có dòng chữ nói lý do, khóa "Kiểm tra" khi câu phải nghe chưa có tiếng, nút "Bỏ qua câu này", và chỗ lưu công tắc Pinyin. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 47 test mới trong `:core:exercise`, test sửa của T-009 và T-012 (mục 3.5), năm ảnh chuẩn mới và hai ảnh ghi lại.
 
 **Nền.** Nhánh chính ở `b5d7986`: T-005, T-006, T-008 tới T-012 đã merge. Task này không dùng code của T-005. Lần chạy thử trên nền này chỉ thêm đúng các file ở mục 3.2 (mục 4.1).
 
@@ -52,6 +52,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 
 - `LessonSounds` nằm cạnh `LessonRun` trong ViewModel, mỗi lượt học một cái mới. Nó nhớ câu nào đã tự phát, nên xoay máy không cắt tiếng và không phát lại. Nó theo dõi `run.state`: câu đổi hay bài kết thúc thì dừng tiếng của câu cũ.
 - **Thoát bài thì nơi gọi dừng tiếng bằng `LessonSounds.stop()`**, ngay ở hành động xác nhận thoát (T-015, T-017), đúng lời dặn của plan T-006, mục 6. `viewModelScope` chỉ bị hủy sau khi hiệu ứng chuyển màn xong (khoảng 700 ms), nên nếu chỉ dựa vào đó thì tiếng còn kêu trên màn lộ trình. Việc `scope` bị hủy cũng dừng tiếng, nhưng chỉ là lưới an toàn. Sau `stop()`, câu đang mở không tự phát nữa, kể cả khi file về sau đó. Chạm loa vẫn phát được và câu sau vẫn tự phát, phòng khi người học ở lại bài.
+- **Chạm loa đang phát chỉ dừng tiếng** (`silence()`, nội bộ module), không gọi `stop()`. `stop()` lấy lượt tự phát của câu mà `LessonRun` đang hỏi. Ngay sau "Tiếp tục", màn còn vẽ loa của câu cũ trong một khung hình; chạm đúng lúc đó mà gọi `stop()` thì câu nghe kế tiếp im lặng.
 - `rememberQuestionAudio` trả một `QuestionAudio` mới mỗi khi trạng thái bộ phát hay file đổi, nên loa luôn vẽ lại. `QuestionFrame` vẫn không giữ trạng thái nào của tiếng.
 - **Tự phát chờ `withResumed`.** File về lúc app ở nền thì bộ phát từ chối; phát ngay thì lần tự phát duy nhất bị mất. Plan T-006, mục 6, từng đề xuất tính lượt đó là đã phát; ở đây chọn chờ, vì câu phải nghe mới làm được. Đã tự phát rồi mà rời app thì quay lại không phát.
 - Câu được tự phát là câu có `Exercise.openingSound`; `requiredFiles` giờ suy ra từ nó, nên "phải nghe" và "tự phát" không thể lệch nhau. Câu đúng sai có lời thoại trên màn thì không tự phát. Làm lại lần hai không tự phát.
@@ -70,6 +71,7 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 
 - Dùng lại khóa `exercise_listen_failed` của `:core:designsystem`, chữ `bodyMedium`, màu `onSurfaceVariant`, cách hàng loa `Spacing.sm`. Không dùng màu lỗi: màu đó đang có nghĩa "trả lời sai", còn đây không phải lỗi của người học.
 - Dòng chữ nằm trong vùng `liveRegion = Polite` có sẵn từ trước, cao 1 px khi rỗng và không chiếm chỗ, cùng cách với bảng phản hồi của T-012. Vì vậy câu không lỗi giữ nguyên bố cục và ảnh chuẩn.
+- Vùng đó rộng bằng bề rộng tối đa khi bề rộng có giới hạn, không thì theo bề rộng của chữ; chiều cao tối đa khi đo ít nhất là 1 px. Nhờ vậy hàng cuộn ngang, cha dùng `IntrinsicSize` hay khung vừa đúng chiều cao của loa không làm app dừng. Ở khung quá thấp, dòng chữ bị cắt.
 - Trình đọc màn hình chỉ gặp câu này một lần: `AudioButton` và `audioSemantics` có tham số `failureInView`, bật thì loa lỗi không đọc trạng thái nữa, chỉ đọc "Thử lại, Nghe". Mặc định tắt: loa dùng ngoài khung câu hỏi vẫn tự nói trạng thái như T-009.
 
 **Thiếu file và bỏ qua câu.**
@@ -444,14 +446,15 @@ class LessonSounds(
 
     /**
      * Silences the lesson at once. The question on screen does not start by itself any more, also when its file is
-     * still on the way. A tap still plays, for a learner who stays after all.
+     * still on the way. A tap still plays, for a learner who stays after all. Only for leaving the lesson.
      */
     fun stop() {
         run.state.value.asking?.let { opened += it.exercise.id }
         silence()
     }
 
-    private fun silence() {
+    /** Only ends the sound. No question loses its turn: the run may already be at the next one when a tap comes. */
+    internal fun silence() {
         turn?.handle?.stop()
         turn = null
     }
@@ -499,7 +502,7 @@ private class DrawnAudio(
         when (stateOf(sound)) {
             AudioButtonState.Loading -> Unit
             AudioButtonState.Idle -> sounds.play(exercise, sound)
-            AudioButtonState.Playing -> sounds.stop()
+            AudioButtonState.Playing -> sounds.silence()
             AudioButtonState.Failed -> sounds.loadAgain(exercise)
         }
     }
@@ -671,9 +674,17 @@ internal fun SoundsWithNotice(
     }
 }
 
-/** No height while empty, except for one pixel over the buttons: Android does not know a node without a size. */
+/**
+ * No height while empty, except for one pixel over the buttons: Android does not know a node without a size. A row that
+ * scrolls sideways has no width to fill, and the buttons may have taken all the height there is.
+ */
 private val NoticeHeight = Modifier.layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth, minHeight = 1))
+    val room = constraints.copy(
+        minWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth,
+        minHeight = 1,
+        maxHeight = constraints.maxHeight.coerceAtLeast(1),
+    )
+    val placeable = measurable.measure(room)
     val height = if (placeable.height > 1) placeable.height else 0
     layout(placeable.width, height) { placeable.place(0, height - placeable.height) }
 }
@@ -1176,6 +1187,7 @@ sealed interface FileState {
 | Sửa | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionFrameTest.kt` | Truyền `files`, `audio` |
 | Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionSoundTest.kt` | Test ở mục 4 |
 | Sửa | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/SmallScreenTest.kt` | Tìm bảng bằng `panelRegion` |
+| Tạo | `core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/SoundsWithNoticeTest.kt` | Test ở mục 4 |
 | Sửa | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/AudioButtonTest.kt` | Mục 3.5 |
 | Sửa | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/TopBarCatalogLayoutTest.kt` | Số nút "Nghe": 3 |
 | Sửa | `core/designsystem/src/test/kotlin/com/vglstudio/tuthanh/core/designsystem/TopBarCatalogScreenshotTest.kt` | Chụp với đồng hồ đứng |
@@ -1225,7 +1237,7 @@ Chín ảnh chuẩn của T-012 và mọi ảnh khác của hai module không đ
 Thứ tự làm:
 
 1. So các file "Sửa" với `b5d7986` như mục 3.1 nói.
-2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 143 test, 33 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
+2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 152 test, 42 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
 3. Viết các file của mục 3.1, đè lên khung. Chạy lại: mọi test xanh.
 4. Ghi ảnh, mở xem cả bảy ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code, chữ và bảy ảnh.
 
@@ -1244,12 +1256,14 @@ Thứ tự làm:
 | DOD-1, nghe chậm | Compose UI test | `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
 | DOD-1, xoay máy, rời app | Compose UI test, dựng lại activity và đưa ra nền | `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound`, `comingBack_doesNotRepeatTheSound`, `fileThatComesInBackground_playsOnReturn` |
 | KB-2, tiếng dừng khi rời câu | Compose UI test | `QuestionSoundTest.nextQuestion_stopsTheSoundBefore`, `questionThatIsGone_staysSilent`, `endOfTheLesson_stopsTheSound`, `leavingTheLesson_stopsTheSoundForGood` |
-| KB-2, tiếng dừng ngay khi xác nhận thoát | Compose UI test | `QuestionSoundTest.exitConfirmed_stopsTheSoundAtOnce`, `exitConfirmed_beforeTheFileIsHere_staysSilent`; ở lại bài: `stayingAfterAll_canStillBeHeard` |
+| KB-2, tiếng dừng ngay khi xác nhận thoát | Compose UI test | `QuestionSoundTest.exitConfirmed_stopsTheSoundAtOnce`, `exitConfirmed_beforeTheFileIsHere_staysSilent`, `exitConfirmed_thenFileComesInBackground_staysSilentOnReturn`; ở lại bài: `stayingAfterAll_canStillBeHeard` |
+| KB-2, chạm dừng loa của câu cũ không lấy lượt tự phát của câu sau | Compose UI test, đồng hồ đứng | `QuestionSoundTest.tapThatStopsTheQuestionBefore_leavesTheNextOneItsTurn` |
 | DOD-2 | Compose UI test | `MissingFileTest.missing_canBeLoadedAgain`, `missingAgain_canBeSkipped`, `skip_ignoresATapTheMomentItAppears`, `questionThatCanDoWithoutItsSound_isNotHeldUp` |
 | DOD-3, DOD-4 | Compose UI test | `MissingFileTest.loading_isShownAndLocksCheck`, `missing_canBeLoadedAgain` |
 | KB-1, file không phát được | Compose UI test | `MissingFileTest.brokenFile_isLikeAMissingOne`, `brokenAgain_canBeSkipped`, `fileThatBreaksWhilePlaying_isLikeAMissingOne`, `fileThatBreaksAfterTheAnswer_doesNotHoldUpTheLesson`, `questionThatCanDoWithoutItsSound_isNotHeldUpByABrokenFile`; máy bận ở `QuestionSoundTest.soundThatIsRefused_isNotAMissingFile` |
 | KB-1, dòng chữ khi loa lỗi | Compose UI test | `assertSaysWhy` trong mọi test thiếu file ở hai dòng trên: có một dòng, nằm dưới các loa, loa không đọc lại câu đó. Không có dòng khi đang tải hay đã tải xong: `MissingFileTest.loading_isShownAndLocksCheck`, `missing_canBeLoadedAgain` |
-| Dòng chữ tự đọc | Compose UI test | `MissingFileTest.words_areReadOutWhenTheyAppear`: vùng `liveRegion` có trước khi có chữ, và chữ nằm trong vùng đó |
+| Dòng chữ tự đọc | Compose UI test | `MissingFileTest.words_areReadOutWhenTheyAppear`: vùng `liveRegion` có trước khi có chữ, và chữ nằm trong vùng đó. `SoundsWithNoticeTest.ordinaryPlace_emptyRegionHasASize`: vùng rỗng vẫn có cỡ |
+| Hàng loa ở nơi bố cục chật hay không giới hạn | Compose UI test, loa thường và loa lỗi | `SoundsWithNoticeTest.scrollingRow_idle`, `scrollingRow_failed`, `intrinsicWidth_idle`, `intrinsicWidth_failed`, `heightOfTheButton_idle`, `heightOfTheButton_failed`: không ném lỗi, loa giữ cỡ tự nhiên |
 | DOD-5 | Unit test | `PinyinPreferenceTest.choice_isKeptForTheNextStart`, `choiceThatCannotBeSaved_stillHoldsAndIsLogged`, `choice_showsBeforeItIsSaved`, `savedChoice_comesOnceItCanBeRead` |
 | DOD-6 | Compose UI test | Loa: `AudioButtonTest.everyState_isAButtonWithANameAndAState`; tên và trạng thái đọc qua `spokenState` ở `MissingFileTest`, `QuestionSoundTest`. Công tắc Pinyin, test có sẵn của T-009: `AppChipTest.isASwitch` (vai trò, bật tắt, nhãn), `TopBarTest.lessonTopBar_isReadInWords`, `TopBarTest.lessonTopBar_withoutPinyinSwitch`. "Bỏ qua câu này", tìm và bấm bằng chính nhãn: `MissingFileTest.missingAgain_canBeSkipped`, `MissingFileSmallScreenTest.upright_everythingCanBeReached` |
 | DOD-7 | Compose UI test, chữ 200% | `MissingFileSmallScreenTest.upright_everythingCanBeReached`, `turned_everythingCanBeReached`: cuộn tới được hai loa, dòng chữ và lựa chọn cuối; hai nút đáy hiện đủ; không chữ nào bị cắt |
@@ -1269,32 +1283,33 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** năm screenshot test mới. `PinyinModule.kt` chỉ là phần nối Hilt, đã thử ở mục 4.1. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Đã thử 50 đột biến, tất cả có test đỏ. Tất cả chạy trên code cuối, nền `b5d7986`. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
+**Đột biến đối chứng.** Đã thử 54 đột biến, tất cả có test đỏ. Tất cả chạy trên code cuối, nền `b5d7986`. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
-| s01, chạy lại | `LessonSounds.kt` | `if (opened.add(exercise.id)) play` | `play` | 3, `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound` |
+| s01, chạy lại | `LessonSounds.kt` | `if (opened.add(exercise.id)) play` | `play` | 4, `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound` |
 | s02, chạy lại | `LessonSounds.kt` | `lifecycle.withResumed { sounds.open(exercise, opening) }` | `sounds.open(exercise, opening)` | 1, `QuestionSoundTest.fileThatComesInBackground_playsOnReturn` |
 | s05, chạy lại | `LessonSounds.kt` | `if (it.asking?.exercise?.id != turn?.exerciseId) silence()` | `Unit` | 3, `QuestionSoundTest.nextQuestion_stopsTheSoundBefore` |
 | s06 | `LessonSounds.kt` | `} finally {`<br>`silence()`<br>`}` | `} finally {`<br>`}` | 1, `QuestionSoundTest.leavingTheLesson_stopsTheSoundForGood` |
-| s49, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }` | bỏ | 1, `QuestionSoundTest.exitConfirmed_beforeTheFileIsHere_staysSilent` |
-| s50, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` | `run.state.value.asking?.let { opened += it.exercise.id }` | 3, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
-| s51, chạy lại | `LessonSounds.kt` | `!= turn?.exerciseId) silence()` | `!= turn?.exerciseId) stop()` | 18, `MissingFileTest.missing_canBeLoadedAgain` |
-| s52 | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` và `import kotlinx.coroutines.flow.StateFlow` | `silence()`<br>`scope.cancel()` và `import kotlinx.coroutines.cancel`<br>`import kotlinx.coroutines.flow.StateFlow` | 2, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
+| s49, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }` | bỏ | 2, `QuestionSoundTest.exitConfirmed_beforeTheFileIsHere_staysSilent` |
+| s50, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` | `run.state.value.asking?.let { opened += it.exercise.id }` | 2, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
+| s51, chạy lại | `LessonSounds.kt` | `!= turn?.exerciseId) silence()` | `!= turn?.exerciseId) stop()` | 19, `MissingFileTest.missing_canBeLoadedAgain` |
+| s52 | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` và `import kotlinx.coroutines.flow.StateFlow` | `silence()`<br>`scope.cancel()` và `import kotlinx.coroutines.cancel`<br>`import kotlinx.coroutines.flow.StateFlow` | 3, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
 | s07 | `LessonSounds.kt` | `!scope.isActive \|\|` | bỏ | 1, `QuestionSoundTest.leavingTheLesson_stopsTheSoundForGood` |
 | s08 | `LessonSounds.kt` | `\|\| run.state.value.asking?.exercise?.id != exercise.id) return`<br>`val file` | `) return`<br>`val file` | 1, `QuestionSoundTest.questionThatIsGone_staysSilent` |
 | s40 | `LessonFiles.kt` | `set(path, FileState.Missing(AssetFailureReason.OTHER))` | bỏ | 5, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s09 | `LessonSounds.kt` | `player.play(file, sound.speed)` | `player.play(file, AudioSpeed.NORMAL)` | 1, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
 | s10 | `LessonSounds.kt` | `AudioState.Playing(file.file, sound.speed) ->` | `(playing as? AudioState.Playing)?.takeIf { it.file == file.file } ->` | 2, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
-| s11 | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, files)` | 3, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
-| s12, chạy lại | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, playing)` | 8, `MissingFileTest.missing_canBeLoadedAgain` |
+| s11 | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, files)` | 4, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
+| s12, chạy lại | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, playing)` | 9, `MissingFileTest.missing_canBeLoadedAgain` |
 | s13 | `LessonSounds.kt` | `player.state.value == AudioState.Failed(it.file, AudioFailure.UNPLAYABLE_FILE)` | `(player.state.value as? AudioState.Failed)?.file == it.file` | 1, `QuestionSoundTest.soundThatIsRefused_isNotAMissingFile` |
 | s14, chạy lại | `LessonSounds.kt` | `files.reject(broken.path)` | bỏ | 5, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s15 | `LessonSounds.kt` | `opened -= broken.exerciseId` | bỏ | 3, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s16, chạy lại | `LessonSounds.kt` | `rejectBrokenFile()`<br>`}`<br>``<br>`/** Another` | `}`<br>``<br>`/** Another` | 3, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s17 | `LessonSounds.kt` | `scope.launch { player.state.collect { rejectBrokenFile() } }` | bỏ | 2, `MissingFileTest.fileThatBreaksWhilePlaying_isLikeAMissingOne` |
 | s18 | `LessonSounds.kt` | `null, FileState.Loading -> AudioButtonState.Loading` | `null, FileState.Loading -> AudioButtonState.Idle` | 2, `MissingFileTest.missing_canBeLoadedAgain` |
-| s19 | `LessonSounds.kt` | `AudioButtonState.Playing -> sounds.stop()` | `AudioButtonState.Playing -> sounds.play(exercise, sound)` | 1, `QuestionSoundTest.questionWithItsTextInView_onlyPlaysOnATap` |
+| s19 | `LessonSounds.kt` | `AudioButtonState.Playing -> sounds.silence()` | `AudioButtonState.Playing -> sounds.play(exercise, sound)` | 1, `QuestionSoundTest.questionWithItsTextInView_onlyPlaysOnATap` |
+| s53, chạy lại | `LessonSounds.kt` | `AudioButtonState.Playing -> sounds.silence()` | `AudioButtonState.Playing -> sounds.stop()` | 1, `QuestionSoundTest.tapThatStopsTheQuestionBefore_leavesTheNextOneItsTurn` |
 | s20, chạy lại | `LessonSounds.kt` | `AudioButtonState.Failed -> sounds.loadAgain(exercise)` | `AudioButtonState.Failed -> Unit` | 8, `MissingFileTest.missing_canBeLoadedAgain` |
 | s21, chạy lại | `QuestionFrame.kt` | `&& !question.files.isBlocked(question.exercise)` | bỏ | 6, `MissingFileTest.missing_canBeLoadedAgain` |
 | s22, chạy lại | `QuestionFrame.kt` | `if (files.canSkip(exercise)) {` | `if (true) {` | 6, `MissingFileTest.missing_canBeLoadedAgain` |
@@ -1312,17 +1327,20 @@ git status --short -- '*/src/test/screenshots/*'
 | s34 | `PinyinPreference.kt` | `if (attempt == 0L)` | bỏ | 1, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
 | s35 | `PinyinPreference.kt` | `"exercise_pinyin_shown"` | `"pinyin"` | 1, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
 | s36 | `PinyinPreference.kt` | `?: true }` | `?: false }` | 3, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
-| s37 | `QuestionAudio.kt` | `if (slow) R.string.exercise_action_listen_slow else R.string.exercise_action_listen` | `R.string.exercise_action_listen` | 18, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
+| s37 | `QuestionAudio.kt` | `if (slow) R.string.exercise_action_listen_slow else R.string.exercise_action_listen` | `R.string.exercise_action_listen` | 20, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
 | s38 | `QuestionAudio.kt` | `enabled = state != AudioButtonState.Loading` | `enabled = true` | 1, `MissingFileTest.loading_isShownAndLocksCheck` |
 | s39 | `QuestionAudio.kt` | `modifier = modifier.audioSemantics(state, sound.defaultName, failureInView = true)` | `modifier = modifier` | 7, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
-| s41, chạy lại | `QuestionAudio.kt` | `if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) {` | `if (false) {` | 9, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
+| s41, chạy lại | `QuestionAudio.kt` | `if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) {` | `if (false) {` | 12, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
 | s42 | `QuestionAudio.kt` | `if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) {` | `if (sounds.any { audio.stateOf(it) != AudioButtonState.Idle }) {` | 2, `MissingFileTest.missing_canBeLoadedAgain` |
-| s43, chạy lại | `QuestionAudio.kt` | `.semantics { liveRegion = LiveRegionMode.Polite },` | `,` | 1, `MissingFileTest.words_areReadOutWhenTheyAppear` |
-| s44, chạy lại | `QuestionAudio.kt` | `.semantics { liveRegion = LiveRegionMode.Polite },` | `.semantics { if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) liveRegion = LiveRegionMode.Polite },` | 1, `MissingFileTest.words_areReadOutWhenTheyAppear` |
+| s43, chạy lại | `QuestionAudio.kt` | `.semantics { liveRegion = LiveRegionMode.Polite },` | `,` | 8, `MissingFileTest.words_areReadOutWhenTheyAppear` |
+| s44, chạy lại | `QuestionAudio.kt` | `.semantics { liveRegion = LiveRegionMode.Polite },` | `.semantics { if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) liveRegion = LiveRegionMode.Polite },` | 5, `MissingFileTest.words_areReadOutWhenTheyAppear` |
 | s45 | `AudioButton.kt` | `if (failureInView) null else stringResource(R.string.exercise_listen_failed)` | `stringResource(R.string.exercise_listen_failed)` | 7, `MissingFileTest.missing_canBeLoadedAgain` |
 | s46, chạy lại | `QuestionAudio.kt` | `sound.defaultName, failureInView = true)` | `sound.defaultName)` | 2, `MissingFileTest.missing_canBeLoadedAgain` |
 | s48, chạy lại | `QuestionFrame.kt` | `.then(PanelHeight)`<br>`.semantics { liveRegion = LiveRegionMode.Polite },` | `.then(PanelHeight),` | 19, `FeedbackPanelTest.typeWithoutOneAnswer_onlySaysWrong` |
 | s47, chạy lại | `QuestionAudio.kt` | `failureInView = true,` | bỏ | 6, `MissingFileTest.missing_canBeLoadedAgain` |
+| s54, chạy lại | `QuestionAudio.kt` | `if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth` | `constraints.maxWidth` | 4, `SoundsWithNoticeTest.intrinsicWidth_failed` |
+| s55, chạy lại | `QuestionAudio.kt` | `maxHeight = constraints.maxHeight.coerceAtLeast(1),` | bỏ | 3, `SoundsWithNoticeTest.intrinsicWidth_idle` |
+| s56 | `QuestionAudio.kt` | `if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth` | `constraints.minWidth` | 1, `SoundsWithNoticeTest.ordinaryPlace_emptyRegionHasASize` |
 
 **Test.** `SoundFixture.kt` có file giả chờ tới khi test cho về (`WaitingAssets`), bộ phát giả từ chối lúc ở nền (`ForegroundPlayer`, luật mà `FakeAudioPlayer` bỏ qua), và `LessonInViewModel` ghép `LessonFiles`, `LessonRun`, `LessonSounds` thật. `SoundTestBase.kt` mở câu trong một activity riêng, xoay và đưa ra nền được.
 
@@ -2891,12 +2909,16 @@ class QuestionFrameTest {
 ```kotlin
 package com.vglstudio.tuthanh.core.exercise.question
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.audio.AudioFailure
 import com.vglstudio.tuthanh.core.audio.AudioState
+import com.vglstudio.tuthanh.core.exercise.run.askedId
 import com.vglstudio.tuthanh.core.exercise.run.audioOf
 import com.vglstudio.tuthanh.core.exercise.run.card
 import com.vglstudio.tuthanh.core.exercise.run.listen
@@ -3045,6 +3067,26 @@ class QuestionSoundTest : SoundTestBase() {
         assertEquals(normal("q2"), lesson.playing)
     }
 
+    /** The run is already at the next question, but the screen still shows the button of the one before. */
+    @Test
+    fun tapThatStopsTheQuestionBefore_leavesTheNextOneItsTurn() {
+        open(listen("q1"), listen("q2"))
+        arrive("q1")
+        choose("nghĩa a")
+        press("Kiểm tra")
+        composeRule.passTapGuard()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onNodeWithText("Tiếp tục").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals("q2", lesson.run.askedId)
+        assertEquals("the old button is still there", "Đang phát", spokenState("Nghe"))
+        composeRule.onNodeWithContentDescription("Nghe").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.mainClock.autoAdvance = true
+        arrive("q2")
+
+        assertEquals(listOf(normal("q1"), normal("q2")), lesson.plays)
+    }
+
     /** A question can stay in view for a moment after the next one has come. */
     @Test
     fun questionThatIsGone_staysSilent() {
@@ -3123,6 +3165,21 @@ class QuestionSoundTest : SoundTestBase() {
         arrive("q1")
 
         assertEquals(emptyList<AudioState>(), lesson.plays)
+        assertNull("ready for a tap", spokenState("Nghe"))
+    }
+
+    /** The app goes to background while the next screen comes in, and the lesson is still there on return. */
+    @Test
+    fun exitConfirmed_thenFileComesInBackground_staysSilentOnReturn() {
+        open(listen("q1"))
+        lesson.sounds.stop()
+        leave()
+        arrive("q1")
+
+        comeBack()
+
+        assertEquals(emptyList<AudioState>(), lesson.plays)
+        assertEquals(0, lesson.player.refusals)
         assertNull("ready for a tap", spokenState("Nghe"))
     }
 
@@ -3293,6 +3350,121 @@ class SmallScreenTest {
         /** Status bar and `LessonTopBar`. */
         const val BARS_ON_TOP = 80f
     }
+}
+```
+
+`core/exercise/src/test/kotlin/com/vglstudio/tuthanh/core/exercise/question/SoundsWithNoticeTest.kt`:
+
+```kotlin
+package com.vglstudio.tuthanh.core.exercise.question
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
+import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
+import com.vglstudio.tuthanh.core.exercise.run.audioOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private class OneStateAudio(private val state: AudioButtonState) : QuestionAudio {
+    override fun stateOf(sound: Sound) = state
+
+    override fun onTap(sound: Sound) = Unit
+}
+
+/** Places a look may put its buttons in that give no width, or no height, for the words. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "vi-w411dp-h891dp-xxhdpi")
+class SoundsWithNoticeTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    /** The button keeps its size, and the words have their region, in view or not. */
+    private fun assertHolds(state: AudioButtonState, place: @Composable (@Composable () -> Unit) -> Unit) {
+        val audio = OneStateAudio(state)
+        val sound = Sound(audioOf("q1"))
+        composeRule.setContent {
+            AppTheme(darkTheme = false) {
+                place { SoundsWithNotice(audio, listOf(sound)) { SoundButton(audio, sound) } }
+            }
+        }
+
+        val failed = state == AudioButtonState.Failed
+        val button = composeRule.onNodeWithContentDescription(if (failed) "Thử lại, Nghe" else "Nghe")
+            .getUnclippedBoundsInRoot()
+        assertEquals("width", Sizes.audio.value, button.width.value, 0.5f)
+        assertEquals("height", Sizes.audio.value, button.height.value, 0.5f)
+        val polite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        composeRule.onAllNodes(polite).assertCountEquals(1)
+        composeRule.onAllNodes(hasText("Chưa tải được tiếng") and hasAnyAncestor(polite))
+            .assertCountEquals(if (failed) 1 else 0)
+    }
+
+    private fun assertHoldsInScrollingRow(state: AudioButtonState) = assertHolds(state) { buttons ->
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) { buttons() }
+    }
+
+    private fun assertHoldsInIntrinsicWidth(state: AudioButtonState) = assertHolds(state) { buttons ->
+        Box(modifier = Modifier.width(IntrinsicSize.Max)) { buttons() }
+    }
+
+    private fun assertHoldsInHeightOfTheButton(state: AudioButtonState) = assertHolds(state) { buttons ->
+        Box(modifier = Modifier.height(Sizes.audio)) { buttons() }
+    }
+
+    /** Android does not know a node without a size, and would not read out the words that come into it later. */
+    @Test
+    fun ordinaryPlace_emptyRegionHasASize() {
+        assertHolds(AudioButtonState.Idle) { buttons -> Box { buttons() } }
+
+        val polite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val region = composeRule.onNode(polite).fetchSemanticsNode().size
+        assertTrue("region of $region", region.width > 0 && region.height > 0)
+    }
+
+    @Test
+    fun scrollingRow_idle() = assertHoldsInScrollingRow(AudioButtonState.Idle)
+
+    @Test
+    fun scrollingRow_failed() = assertHoldsInScrollingRow(AudioButtonState.Failed)
+
+    @Test
+    fun intrinsicWidth_idle() = assertHoldsInIntrinsicWidth(AudioButtonState.Idle)
+
+    @Test
+    fun intrinsicWidth_failed() = assertHoldsInIntrinsicWidth(AudioButtonState.Failed)
+
+    @Test
+    fun heightOfTheButton_idle() = assertHoldsInHeightOfTheButton(AudioButtonState.Idle)
+
+    @Test
+    fun heightOfTheButton_failed() = assertHoldsInHeightOfTheButton(AudioButtonState.Failed)
 }
 ```
 
@@ -3949,14 +4121,14 @@ private const val PANEL_MAX_SHARE = 2f / 3
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 143 test, 33 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
+| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 152 test, 42 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
 | `:core:exercise:ktlintCheck :core:designsystem:ktlintCheck` | Khung, rồi code cuối | Qua |
-| `:core:exercise:testDebugUnitTest :core:exercise:verifyRoborazziDebug` | Code cuối | 143 test, 0 đỏ; ảnh khớp |
+| `:core:exercise:testDebugUnitTest :core:exercise:verifyRoborazziDebug` | Code cuối | 152 test, 0 đỏ; ảnh khớp |
 | `:core:designsystem:testDebugUnitTest :core:designsystem:verifyRoborazziDebug` | Code cuối | 258 test, 0 đỏ; ảnh khớp |
-| `:core:exercise:testDebugUnitTest`, ba file test của T-012 giữ cách tìm bảng cũ | Code cuối | 143 test, 16 đỏ, đúng các test kể ở mục 3.5 |
-| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3112 test, 0 lỗi, 142 ảnh |
+| `:core:exercise:testDebugUnitTest`, ba file test của T-012 giữ cách tìm bảng cũ | Code cuối | 152 test, 16 đỏ, đúng các test kể ở mục 3.5 |
+| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3121 test, 0 lỗi, 142 ảnh |
 | `:app:assembleStagingRelease` | Code cuối | Qua |
-| 50 đột biến của mục 4 | Code cuối | Cả 50 có test đỏ, không lỗi biên dịch |
+| 54 đột biến của mục 4 | Code cuối | Cả 54 có test đỏ, không lỗi biên dịch |
 
 **Hilt.** `:app` phụ thuộc tạm `:core:exercise`, một `@EntryPoint` lấy `PinyinPreference`, `:app:hiltJavaCompileStagingDebug` xanh; code sinh ra có một `DataStorePinyinPreference` dùng chung, nối với DataStore của `:core:data`. Chạy trên nền `b5d7986` với code cuối. Đã gỡ.
 
@@ -3965,6 +4137,8 @@ private const val PANEL_MAX_SHARE = 2f / 3
 - Cùng một file lỗi hai lần liên tiếp là một giá trị của `StateFlow`, nên lần hai không có tin báo. `LessonSounds.play` hỏi lại trạng thái ngay sau khi phát (đột biến s16).
 - Loa báo lỗi mà "Kiểm tra" vẫn mở khi file đã tải nhưng hỏng, nên thêm `LessonFiles.reject`.
 - Tiếng chỉ dừng khi `viewModelScope` bị hủy, tức còn kêu trong lúc chuyển màn, nên thêm `LessonSounds.stop()` công khai (đột biến s49 đến s52).
+- Chạm loa đang phát từng gọi `stop()`, nên có thể lấy mất lượt tự phát của câu kế tiếp. Giờ gọi `silence()` (đột biến s53).
+- `NoticeHeight` từng ném `IllegalArgumentException` ở hàng cuộn ngang, trong cha dùng `IntrinsicSize` và ở khung vừa đúng chiều cao của loa (đột biến s54, s55).
 - Ảnh của loa lỗi chỉ có hai hình mũi tên, không nói vì sao, nên thêm dòng chữ dưới hàng loa.
 - Vùng `liveRegion` của dòng chữ làm 16 test của T-012 đỏ, vì chúng tìm bảng phản hồi bằng vùng duy nhất đó. Cách tìm mới ở mục 3.5.
 
@@ -3993,7 +4167,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 **Cho ticket sau:**
 
 - T-013, T-014, T-022: bọc mỗi hàng có loa bằng `SoundsWithNotice(question.audio, sounds) { ... }`, `sounds` là mọi tiếng trong hàng đó. `SoundButton`, `SoundTextButton` không tự nói lý do lỗi nữa, nên loa đặt ngoài phần bọc này là lỗi: người học chỉ thấy mũi tên. Loa nằm cạnh chữ (`trailing` của `ToneWordHeadline`) thì bọc cả `ToneWordHeadline`. Một phần bọc cho cả nhóm loa gần nhau, để dòng chữ không lặp lại.
-- T-013, T-022: không đặt `SoundsWithNotice` ở nơi bề rộng không giới hạn (hàng cuộn ngang, phần tử đo với bề rộng vô hạn): phần này đòi bề rộng bằng bề rộng tối đa, nên bề rộng vô hạn làm Compose báo lỗi và app dừng, kể cả khi loa không lỗi (suy từ code `NoticeHeight`, chưa chạy thử). Hàng loa luôn nằm trong bề rộng của câu hỏi.
+- T-013, T-022: không đặt `SoundsWithNotice` trong hàng cuộn ngang, trong cha dùng `IntrinsicSize`, hay trong khung có chiều cao cố định vừa bằng loa. Các chỗ đó không làm app dừng (`SoundsWithNoticeTest`), nhưng khung quá thấp thì dòng "Chưa tải được tiếng" bị cắt, người học lại chỉ thấy mũi tên; trong hàng cuộn ngang, dòng chữ không xuống dòng và vùng rỗng có bề rộng 0 nên trình đọc có thể không tự đọc dòng chữ khi nó hiện ra. Hàng loa luôn nằm trong bề rộng của câu hỏi, chiều cao để tự do.
 - T-013: thẻ từ dùng `SoundButton(question.audio, Sound(file))`; thẻ câu dùng hai `SoundTextButton`. Nút có chữ lúc đang tải chỉ mờ đi, không có vòng chờ.
 - T-014: kiểu `listen` dùng `SoundButton`. Không tự gọi phát: khung lo phần tự phát.
 - T-022: nút tốc độ dạng hình (`AppIconButton`) tự gọi `question.audio.stateOf` và `onTap` với `Sound(file, slow = true)`, lời đọc qua `Modifier.audioSemantics(state, name, failureInView = true)`, và cũng nằm trong `SoundsWithNotice`.
@@ -4002,6 +4176,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 - T-015: tạo `LessonSounds` sau `LessonRun`, mỗi lượt học một cái mới, dùng đúng `LessonFiles` của lượt đó và `viewModelScope`.
 - T-015: gọi `files.enter(câu)` khi câu đổi; không gọi thì loa quay mãi. `QuestionAction.Skip` gọi `run.skipForMissingFile(mã câu)`.
 - T-015, T-017: gọi `LessonSounds.stop()` ngay ở hành động xác nhận thoát bài, trước khi điều hướng; không chờ `onCleared`. `onCleared` và việc hủy `viewModelScope` chỉ là lưới an toàn. Mở hộp thoại hỏi thoát thì chưa gọi: chỉ gọi khi người học đã xác nhận.
+- T-017: khi đã xác nhận thoát và màn đang trượt đi thì chặn chạm loa. Sau `stop()`, chạm loa vẫn phát (để dùng được khi người học ở lại bài), nên một lần chạm trong khoảng 700 ms đó làm tiếng kêu lại trên màn lộ trình.
 - T-015: gọi `PinyinPreference.setShown(...)` từ ViewModel khi người học chạm công tắc Pinyin. Khung chỉ báo lần chạm ra ngoài, không tự lưu.
 - T-015: đọc `PinyinPreference.shown` trước khi rời màn chờ. Không dùng `null` cho "chưa biết", vì `pinyinShown = null` là giấu công tắc.
 - T-017: truyền `audio = rememberQuestionAudio(sounds, câu, files)` và `files` đã `collectAsState`, cùng một giá trị cho cả hai.
@@ -4025,7 +4200,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 4. Tiếng về lúc app ở nền thì mất lượt tự phát, hay chờ người học quay lại? Trả lời (AI theo ADR-1008): chờ. Lý do ở mục 3.1; đây là chỗ khác lời dặn trong plan T-006.
 5. Số nút "Nghe" trong `TopBarCatalogLayoutTest` đổi từ 2 thành 3 theo ADR nào? Trả lời (AI theo ADR-1008): ADR-0029, vì số đếm đổi chỉ do enum có thêm một dòng. Riêng `everyState_takesTaps` đổi câu khẳng định nên theo ADR-0031.
 6. Khóa mới `exercise_listen_loading` ("Đang tải", "Loading") không có trong bảng chữ thiết kế. Duyệt chữ này không? Trả lời (AI theo ADR-1008): đồng ý. Đã thêm một dòng vào `design/README.md` của `lesson`, mục 2.1, cùng plan này.
-7. Tiêu chí E là 2. Duyệt theo kết quả chạy thử nào? Trả lời (AI theo ADR-1008): theo mục 4.1, chạy trên nhánh chính ở `b5d7986`, gồm cả 50 đột biến.
+7. Tiêu chí E là 2. Duyệt theo kết quả chạy thử nào? Trả lời (AI theo ADR-1008): theo mục 4.1, chạy trên nhánh chính ở `b5d7986`, gồm cả 54 đột biến.
 
 ## 9. Quyết định duyệt
 
