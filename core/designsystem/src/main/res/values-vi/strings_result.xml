@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="result_gauge_yours">Bạn được %1$d%%</string>
+    <string name="result_gauge_required">Cần %1$d%%</string>
+    <string name="result_gauge_description">Được %1$d%%, cần %2$d%%</string>
+</resources>

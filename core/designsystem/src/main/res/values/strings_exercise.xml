@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts of the parts that every question shares. Keys are those of docs/features/lesson/design/README.md. -->
+    <string name="exercise_progress" translatable="false">%1$d/%2$d</string>
+    <string name="exercise_progress_description">Question %1$d of %2$d</string>
+    <string name="exercise_pinyin" translatable="false">Pinyin</string>
+    <string name="exercise_exit_description">Exit</string>
+    <string name="exercise_listen_description">Listen</string>
+    <string name="exercise_listen_playing">Playing</string>
+    <string name="exercise_listen_failed">Audio could not be loaded</string>
+    <string name="exercise_listen_retry">Try again</string>
+    <string name="exercise_feedback_correct">Correct</string>
+    <string name="exercise_answer_yours">Your answer</string>
+    <string name="exercise_answer_wrong_description">Not correct</string>
+    <string name="exercise_answer_correct">Answer</string>
+    <string name="exercise_hanviet_label">Sino-Vietnamese reading</string>
+    <string name="exercise_hanviet_mismatch_label">Misleading Sino-Vietnamese reading</string>
+    <string name="exercise_hanviet_of_word" translatable="false">%1$s: %2$s</string>
+    <string name="exercise_hanviet_mismatch">The Sino-Vietnamese reading is “%1$s”, but it means “%2$s”.</string>
+</resources>
