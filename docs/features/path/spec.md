@@ -163,6 +163,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Thử lại" thì hiện khung chờ rồi tải lại; được thì vào trang bình thường.
 - [ ] Khi trang đang lỗi thì bốn tab vẫn bấm được.
 - [ ] Khi chưa có số chuỗi ngày và số phút để hiện thì hai phần này ẩn, không hiện số 0 hay số đoán.
+- [ ] Khi máy chủ trả lộ trình không có bài nào thì hiện "Chưa có bài học", lời giải thích ngắn và nút "Thử lại", không để trang trống.
 
 ### Nhóm B. Thi vượt chặng
 
@@ -408,3 +409,4 @@ KB-12 áp cho mọi lát. Lát 3, 4, 5 không phụ thuộc nhau, trừ trườn
 | 2027-01-01 | AI theo ADR-1008 | Xác nhận spec và trả lời câu hỏi 1. AI xin dev (anh Nhật) duyệt spec này cùng các tài liệu khác; dev trả lời: "Đối với app này, tôi muốn bạn tự động hoá hoàn toàn, không cần hỏi ý kiến của tôi." Đây là lời giao chung, không phải lời duyệt riêng cho nội dung spec này |
 | 2027-01-01 | AI theo ADR-1008 | Rà soát độc lập lần hai: không có điểm chặn, 11 điểm nên sửa, đã sửa. Ở spec này: bài nổi bật khi gói hết hạn, chặng trước chỗ được xếp, thi lại từ đầu khi có lần thi dở, mất bộ câu, chạm bài khóa ở lát 1, lát 5 cần `lesson` lát 5 |
 | 2027-01-02 | AI theo ADR-1008 | Rà soát độc lập lần ba: không có điểm chặn, 6 điểm nên sửa, đã sửa; phần lớn ở spec `lesson` và hợp đồng dữ liệu. Ở spec này: kết quả và chỗ dở của bài HSK 2 khi gói hết hạn, lát 5 cần thêm `lesson` lát 4 |
+| 2027-01-02 | AI theo ADR-1008 | Thêm một tiêu chí vào KB-7 khi soạn plan T-019, giữ `confirmed`: lộ trình không có bài nào thì hiện "Chưa có bài học" kèm nút thử lại |

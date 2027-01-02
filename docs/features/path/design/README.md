@@ -58,6 +58,7 @@ Tổng cộng 12 ảnh: 11 sáng, 1 tối.
 | Vượt chặng cuối của HSK 1 mà chưa có gói | Như `CheckpointScreen_passed`, lời khác |
 | Chặng đã vượt (nhãn "Đã vượt"); đã học hết bài; nút của bài nổi bật là "Học" hay "Gửi lại" ("Học lại" có ở `PathScreen_locked-score`) | `StageHeader`, `Milestone`, thẻ bài nổi bật |
 | Chưa cập nhật được lộ trình; dòng "Gửi lại" ở đầu trang | `InfoCard` |
+| Chưa có bài học: máy chủ trả lộ trình không có bài nào (KB-7) | `StateMessage` kiểu báo tin, biểu tượng `ic_school_fill`, nút "Thử lại"; thanh đầu vẫn hiện |
 | Đã xong HSK 1, mời xem gói HSK 2 | Thẻ bài nổi bật, nút "Xem gói", lối phụ "Ôn tập" |
 | Cần cập nhật app để thi | Như `LessonScreen_error`, có lối mở Google Play |
 | "Thi tiếp từ câu 8"; tới từ một chặng khóa khác | Như `CheckpointScreen_intro`, thêm nút hay câu giải thích |
@@ -126,6 +127,8 @@ Quy ước:
 | chưa có thiết kế: bài nổi bật chưa học | `AppButton` | Học | `path_action_start` | Start | `labelLarge` |
 | chưa có thiết kế: bài nổi bật chưa học | `Milestone` | 6 phút | `path_lesson_minutes` (p) | %1$d minutes; `one`: %1$d minute | `bodyMedium` |
 | chưa có thiết kế: chưa cập nhật được lộ trình | `InfoCard`, nút dùng `path_action_retry` | Chưa cập nhật được lộ trình | `path_refresh_error` | Could not update your path | `titleSmall` |
+| chưa có thiết kế: chưa có bài học | `StateMessage`, tiêu đề | Chưa có bài học | `path_empty_title` | No lessons yet | `titleLarge` |
+| chưa có thiết kế: chưa có bài học | `StateMessage`, nút dùng `path_action_retry` | Lộ trình hiện chưa có bài nào. Thử lại sau ít phút. | `path_empty_message` | Your path has no lessons right now. Try again in a few minutes. | `bodyLarge` |
 
 Lát 1 (spec, bảng lát) chụp các trạng thái: khung chờ; lỗi; trang đã tải với nút "Học" và số phút của bài, không phải "Học tiếp" và "3 phút còn lại" như ảnh `PathScreen_default` (hai chữ này thuộc lát 2); bài nổi bật với nút "Học lại"; dòng chưa cập nhật được lộ trình.
 

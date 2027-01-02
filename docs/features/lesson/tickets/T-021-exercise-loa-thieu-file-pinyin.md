@@ -5,12 +5,12 @@ feature: lesson
 spec: features/lesson/spec.md
 scenarios: []
 owner: Nhật
-status: backlog
+status: approved
 risk: high
 size: M
 depends_on: [T-006, T-012]
 sprint:
-plan:
+plan: features/lesson/plans/T-021-loa-thieu-file-pinyin.md
 auto_run:
 created: 2027-01-02
 ---

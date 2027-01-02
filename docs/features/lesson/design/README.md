@@ -452,6 +452,7 @@ Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
 | Màn | Phần tử | Chữ | Khóa | Tiếng Anh |
 | --- | --- | --- | --- | --- |
 | mọi câu của phần học | `LessonTopBar`, thanh tiến độ và số đếm | Câu 6 trên 14 | `exercise_progress_description` | Question %1$d of %2$d |
+| mọi câu có loa | `AudioButton`, trạng thái đang tải, do plan T-021 đặt | Đang tải | `exercise_listen_loading` | Loading |
 | mọi câu có loa | `AudioButton`, trạng thái đang phát | Đang phát | `exercise_listen_playing` | Playing |
 | mọi câu có loa | `AudioButton`, trạng thái lỗi tải | Chưa tải được tiếng | `exercise_listen_failed` | Audio could not be loaded |
 | mọi câu có loa | `AudioButton`, lỗi tải, đọc trước tên loa: "Thử lại, Nghe chậm" | Thử lại | `exercise_listen_retry` | Try again |
