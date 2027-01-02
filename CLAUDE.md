@@ -16,8 +16,8 @@
 | `:core:designsystem` | Theme, màu, chữ, khoảng cách, thành phần giao diện dùng chung. Bản gốc của hệ thống thiết kế (ADR-0008) |
 | `:core:data` | DataStore dùng chung |
 | `:core:config` | Cờ tính năng và tham số kinh doanh (`RemoteSettings`), giá trị từ Firebase Remote Config (ADR-0003, ADR-0012) |
-| `:core:analytics` | Ghi sự kiện phân tích vào Firebase Analytics và AppsFlyer (ADR-0012, ADR-0027) |
-| `:core:ads` | Vị trí và định dạng quảng cáo, hộp thoại đồng ý, nhịp hiển thị theo AdsKit PARTNER, AdMob và mediation (ADR-0045) |
+| `:core:analytics` | Ghi sự kiện phân tích vào Firebase Analytics (ADR-0012); app này không có AppsFlyer (ADR-1006, mục 5) |
+| `:core:ads` | Vị trí và định dạng quảng cáo, hộp thoại đồng ý, nhịp hiển thị theo AdsKit PARTNER, AdMob và mediation (ADR-0045). Giữ để nhận đồng bộ từ dự án mẫu; vỏ app không khởi động quảng cáo (ADR-1006) |
 | `:core:assets` | Tải file tĩnh từ R2, giữ trên máy để dùng khi mất mạng (ADR-0006, ADR-0015) |
 | `:core:logging` | Ghi log hành vi của app vào logcat và Crashlytics để phân tích khi có lỗi (ADR-0019) |
 | `:core:network` | Theo dõi có Internet dùng được, popup mất mạng (ADR-0024) |
@@ -28,8 +28,8 @@
 | `:feature:<ten>` | Mỗi feature một module |
 | `:feature:sample` | Feature mẫu để làm theo (mục Viết một feature mới) |
 | `:feature:loading` | Màn loading khi mở app, chờ tải Remote Config (ADR-0018) |
-| `:feature:path` | Lộ trình học (trang Học): tải lộ trình từ `:core:api`, chọn bài để mở; chưa có màn hình |
-| `:feature:lesson` | Bài học, dùng `:core:exercise` và `:core:audio`; mới có khung module, chưa có code |
+| `:feature:path` | Lộ trình học (trang Học): tải lộ trình từ `:core:api`, chọn bài để mở |
+| `:feature:lesson` | Bài học, dùng `:core:exercise` và `:core:audio` |
 | `build-logic` | Convention plugin dùng chung cho mọi module |
 
 Quy tắc phụ thuộc (ADR-0001, kiểm tra tự động bằng `checkModuleDependencies` cho mọi module): feature chỉ phụ thuộc core, không bao giờ phụ thuộc feature khác; core chỉ phụ thuộc core; không module nào phụ thuộc `:app`. Cần dùng chung giữa các feature thì đề xuất đưa vào một module core.
