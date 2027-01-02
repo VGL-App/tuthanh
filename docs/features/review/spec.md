@@ -715,8 +715,8 @@ Mỗi lát chạy được trên bản staging với dữ liệu giả. Lát 1 l
 
 | Lát | Nội dung | Kịch bản | Cần có trước |
 | --- | --- | --- | --- |
-| 1 | Trang Ôn tập, lượt ôn hai loại thẻ nghĩa và cách đọc, hỏi lại từ quên, kết quả, gửi lên máy chủ giả. Gửi lỗi thì giữ trong lúc app còn mở, có "Gửi lại" | KB-1 tới KB-8, KB-9 và KB-11 (trừ phần đóng app), KB-10 | Khung bốn tab (T-020), loa khi thiếu tiếng (T-021), `lesson` lát 1 |
-| 2 | Giữ kết quả trên máy, tự gửi lại | Phần còn lại của KB-9, KB-11 | `review` lát 1, `lesson` lát 2 (T-027) |
+| 1 | Trang Ôn tập, lượt ôn hai loại thẻ nghĩa và cách đọc, hỏi lại từ quên, kết quả, gửi lên máy chủ giả. Gửi lỗi thì giữ trong lúc app còn mở, có "Gửi lại" | KB-1 tới KB-8 (trừ "Gửi lại" của bài tiếp ở KB-2), KB-9 và KB-11 (trừ phần đóng app), KB-10 | Khung bốn tab (T-020), loa khi thiếu tiếng (T-021), `lesson` lát 1 |
+| 2 | Giữ kết quả trên máy, tự gửi lại; "Gửi lại" của bài tiếp ở trang trống (T-067) | Phần còn lại của KB-2, KB-9, KB-11 | `review` lát 1, `path` lát 2 (T-023), `lesson` lát 2 (T-027) |
 | 3 | Từ đã lưu | KB-15, KB-16 | `review` lát 1. Dùng thật thì cần `lesson` lát 5 để lưu được từ |
 | 4 | Sổ lỗi sai, luyện lại các dạng chọn, ghép, xếp, gõ đã có | KB-13, KB-14 (trừ câu nói, câu viết) | `review` lát 1; dạng bài có tới đâu luyện được tới đó |
 | 5 | Thẻ viết chữ | KB-12 | `review` lát 1, `lesson` lát 10 (T-035) và spec luyện viết |
@@ -766,3 +766,4 @@ Mở cho người dùng thật được sau lát 1 tới 4; lát 5 và 6 không 
 | 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập (3 điểm chặn, 15 điểm nên sửa): lượt toàn thẻ hỏng, luật ngày khi qua nửa đêm hay gửi muộn, trình đọc màn hình dùng chung thẻ với mọi người, gửi trước phần hỏi lại; trả lời bảy câu hỏi mở. Đã rà lại phần đã đổi |
 | 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
 | 2027-01-02 | AI theo ADR-1008 | Sửa nhỏ khi tách ticket, giữ `confirmed`: lời lúc không còn từ đã lưu (KB-15), câu sai từ bài thi vượt chặng (KB-13, mẫu F), nút ở màn luyện xong (KB-14), thiết kế đã có trong repo với 4 màn tối |
+| 2027-01-02 | AI theo ADR-1008 | Bảng lát: "Gửi lại" của bài tiếp ở KB-2 chuyển từ lát 1 sang lát 2 (T-067), vì cần T-023 và T-027; giữ `confirmed` |
