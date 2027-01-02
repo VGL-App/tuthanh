@@ -29,6 +29,8 @@ Ghép khung câu hỏi, phần xử lý và màn kết quả thành một màn b
 - Đích điều hướng `@Serializable` và hàm mở rộng `NavGraphBuilder`, trả ra ngoài: về lộ trình, mở bài tiếp theo.
 - Giữ câu và lựa chọn khi xoay máy; có mạng lại thì vẫn ở đúng câu.
 - Sửa kèm test ở `LessonSounds.rejectBrokenFile()`: câu đã tự phát trọn rồi "Nghe chậm" báo file hỏng, hay người học ở lại sau `stop()` rồi chạm loa gặp file hỏng, thì "Thử lại" không được làm câu tự phát lần nữa (KB-2: tự phát một lần; rà soát PR #28).
+- Khung ngang: câu chọn nghĩa đề chữ Hán mở ra chưa thấy lựa chọn nào, chữ Hán bị mép vùng cuộn cắt (`LessonScreen_choose-meaning_turned`). Cho thấy ít nhất một phần của lựa chọn đầu để người học biết còn cuộn được, thêm test chữ 200% xoay ngang cho kiểu đề này (rà soát PR #32).
+- Câu hai từ mà chỉ một từ có file tiếng thì loa còn lại ghi rõ là của từ nào (`MeaningInWords`, rà soát PR #32).
 
 **Không bao gồm:**
 
@@ -46,6 +48,7 @@ Ghép khung câu hỏi, phần xử lý và màn kết quả thành một màn b
 - Plan `plans/T-010-thanh-phan-ket-qua-va-tab.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-017.
 - Plan `plans/T-012-khung-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-017.
 - Plan `plans/T-021-loa-thieu-file-pinyin.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-017.
+- Plan `plans/T-014-chon-nghia.md` và `plans/T-015-bai-hoc-phan-xu-ly.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-017.
 - Spec `lesson`, KB-1, KB-2, KB-5 (phần thoát), KB-11, KB-43 và mục 9.
 - `docs/features/lesson/design/context/`: `LessonScreen_loading_light.md`, `LessonScreen_error_light.md`, `LessonScreen_exit-dialog_light.md`; `components.md`, mục 4, phần `AppDialog`, `StateMessage`, `LessonTopBar`.
 - `docs/features/lesson/design/README.md`, mục 2.1, 4 và 6.
