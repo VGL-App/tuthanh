@@ -1327,8 +1327,20 @@ Mức trung bình từ -19 tới -20 dBFS ở mọi file, khoảng lặng đầu
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-03.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-03, phiên bản plan 1
+
+- **Kết quả:** đã merge (b5d7986)
+- **Nhánh, PR:** `claude/T-005-nguon-file-mau`, PR #24
+- **Đã làm:** `RemoteAssets` hỏi nguồn trong máy trước khi tải từ R2; staging có 17 file tiếng và 4 hình mẫu. 34 file, đúng mục 3.2; 21 file nhị phân đúng mã băm
+- **Test viết trước:** 22 test đỏ đúng lý do ở 94d0183 (4 ở `:core:assets`, 15 ở `:core:api-fake`, 3 ở `:app`). Code ở 306bc8a không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 5 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 3074 test, 137 ảnh, `:app:assembleStagingRelease` qua, APK có đủ 21 file mẫu đúng mã băm; 9/9 đột biến mà plan yêu cầu chạy lại đều đỏ đúng test
+- **Lệch so với plan:** đột biến áp bằng script, trả lại bằng `git checkout`. Không lệch về code
+- **Việc còn lại:** mở bản staging release trên máy và nghe tiếng (T-020); chưa có đường gọi `fail()`, `recover()` để thử lỗi bằng tay trên staging; `LocalAssetSourcesSourceTest` chỉ tìm dòng `import`, không thấy tên viết đầy đủ trong code; lỗi chép file mẫu không ghi log; mở issue đề xuất `LocalAssetSource` về dự án mẫu là việc của người
+- **Cần người xem:** nghe đủ 17 file trước khi đưa bản staging cho người học thử; ba điểm chưa chắc về giấy phép dữ liệu huấn luyện ở mục 3.1
