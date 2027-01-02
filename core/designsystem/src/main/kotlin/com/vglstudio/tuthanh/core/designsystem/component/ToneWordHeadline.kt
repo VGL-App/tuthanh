@@ -23,7 +23,7 @@ private val TallWindow = 700.dp
 /**
  * The word a question asks about: picks its size from the window and the width left beside [trailing], which is at the
  * right, or on its own line when no size leaves room for it. A lower window gives the word less height while
- * [feedbackOpen] says the answer is being shown.
+ * [feedbackOpen] says the answer is being shown. [wordLengths] is that of [ToneWord].
  *
  * Semantics are those of [ToneWord]. Do not put it in a parent that uses `IntrinsicSize`: it cannot be measured ahead.
  */
@@ -34,6 +34,7 @@ fun ToneWordHeadline(
     showPinyin: Boolean = true,
     feedbackOpen: Boolean = false,
     hanziScale: Float = LocalHanziScale.current,
+    wordLengths: List<Int> = listOf(syllables.size),
     trailing: @Composable () -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer()
@@ -62,7 +63,13 @@ fun ToneWordHeadline(
             loose
         }
         val word = subcompose(HeadlineSlot.Word) {
-            ToneWord(syllables, size = size, showPinyin = showPinyin, hanziScale = hanziScale)
+            ToneWord(
+                syllables = syllables,
+                size = size,
+                showPinyin = showPinyin,
+                hanziScale = hanziScale,
+                wordLengths = wordLengths,
+            )
         }.single().measure(room)
 
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else word.width + sideWidth

@@ -38,6 +38,7 @@ enum class AudioButtonState {
  * Button that plays one sound. The caller plays, stops or loads again in [onClick], depending on [state].
  * [contentDescription] says what is played; after a failed load "Try again" comes before it, so that
  * two buttons that failed can be told apart. Set [failureInView] when `exercise_listen_failed` is shown next to the button.
+ * [large] is the look for a question that is only heard.
  */
 @Composable
 fun AudioButton(
@@ -46,6 +47,7 @@ fun AudioButton(
     modifier: Modifier = Modifier,
     contentDescription: String = stringResource(R.string.exercise_listen_description),
     failureInView: Boolean = false,
+    large: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (state) {
@@ -59,11 +61,14 @@ fun AudioButton(
         AudioButtonState.Playing -> R.drawable.ic_stop_fill
         AudioButtonState.Failed -> R.drawable.ic_replay
     }
+    val iconSize = if (large) Sizes.iconXl else Sizes.icon
     Surface(
         onClick = onClick,
-        modifier = modifier.size(Sizes.audio).audioSemantics(state, contentDescription, failureInView),
+        modifier = modifier
+            .size(if (large) LargeAudio else Sizes.audio)
+            .audioSemantics(state, contentDescription, failureInView),
         enabled = state != AudioButtonState.Loading,
-        shape = RoundedCornerShape(Radius.md),
+        shape = RoundedCornerShape(if (large) Radius.lg else Radius.md),
         color = container,
         contentColor = content,
         border = if (state == AudioButtonState.Failed) BorderStroke(StrokeWidth.hair, colors.outline) else null,
@@ -73,17 +78,19 @@ fun AudioButton(
                 // The state of the button already says it is loading, so the spinner itself stays silent.
                 Box(modifier = Modifier.clearAndSetSemantics {}) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(Sizes.icon),
+                        modifier = Modifier.size(iconSize),
                         color = content,
                         strokeWidth = StrokeWidth.thin,
                     )
                 }
             } else {
-                Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(Sizes.icon))
+                Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(iconSize))
             }
         }
     }
 }
+
+private val LargeAudio = Sizes.pad / 2
 
 /**
  * What a screen reader says for a button that plays [name], the same for every look such a button has. After a failed
