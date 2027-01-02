@@ -25,6 +25,9 @@ Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu
 
 - Nối loa với `:core:audio`: phát khi chạm, tự phát một lần khi câu cần nghe, nghe chậm. Xoay máy thì không tự phát lại.
 - Thiếu file: nút thử lại ở câu dùng file; thử lại một lần vẫn không được thì có nút "Bỏ qua câu này". Câu không cần file đó vẫn trả lời được thì không bị chặn.
+- Câu bị chặn vì thiếu file (`LessonFilesState.isBlocked`): đưa vào khung để khóa "Kiểm tra", dù đã chọn đáp án. Khung của T-012 hiện bật nút ngay khi có lựa chọn, nên câu nghe chưa có tiếng vẫn kiểm tra được và bị tính sai.
+- Trạng thái chờ khi file của câu đang tải, khác với trạng thái thiếu file.
+- Nút loa đổi theo trạng thái khi câu đang mở: `QuestionAudio.stateOf` đọc trạng thái mà Compose theo dõi, không đọc `StateFlow.value`.
 - Công tắc Pinyin, lưu bằng DataStore, giữ qua câu sau và bài sau.
 - Trình đọc màn hình, phần của ticket này: nhãn và trạng thái của loa, nút thử lại, nút "Bỏ qua câu này" và công tắc Pinyin.
 
@@ -51,10 +54,14 @@ Thêm vào khung câu hỏi của T-012 phần nghe, phần xử lý khi thiếu
 
 Cao, do điểm chặn 7 (module core). Tự phát đúng một lần dễ sai khi xoay máy hay quay lại app. Cần gói thiết kế (PR #6) trong nhánh chính trước khi viết plan.
 
+Ticket này sửa khung của T-012 (`QuestionFrame.kt`, `Question.kt`), nên phải merge trước T-013, T-014 và T-022, không chạy cùng đợt song song với ba ticket đó.
+
 ## Định nghĩa hoàn thành
 
 - [ ] Test tự phát đúng một lần, nghe chậm, xoay máy không phát lại.
 - [ ] Test thiếu file, thử lại được, thử lại không được rồi bỏ qua câu, và câu không cần file thì không bị chặn.
+- [ ] Test câu nghe mà file đang tải hay bị thiếu: "Kiểm tra" khóa dù đã chọn đáp án, mở khi file tải xong; đang tải thì thấy trạng thái chờ.
+- [ ] Test nút loa đổi trạng thái khi câu đang mở.
 - [ ] Công tắc Pinyin giữ qua lần mở sau, có test; ghi DataStore lỗi thì app không dừng.
 - [ ] Trình đọc màn hình đọc được nhãn và trạng thái của các nút trên.
 - [ ] Ở khung 360 x 640 với chữ hệ thống 200%, các nút trên không bị che hay cắt.

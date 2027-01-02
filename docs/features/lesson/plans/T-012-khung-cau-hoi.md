@@ -18,7 +18,7 @@ lane:
 
 ## 1. Tóm tắt
 
-Thêm vào `:core:exercise` khung giao diện của mọi dạng bài: `QuestionFrame` (thanh trên và nút đáy ghim, câu hỏi cuộn ở giữa, bảng phản hồi), cách đăng ký dạng bài bằng `ExerciseType`, và các phần dùng lại cho T-013, T-014, T-021, T-022. Toàn bộ code, test và khung rỗng nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 53 test, trong đó một dạng bài giả chạy trọn một câu, và chín ảnh chuẩn mới.
+Thêm vào `:core:exercise` khung giao diện của mọi dạng bài: `QuestionFrame` (thanh trên và nút đáy ghim, câu hỏi cuộn ở giữa, bảng phản hồi), cách đăng ký dạng bài bằng `ExerciseType`, và các phần dùng lại cho T-013, T-014, T-021, T-022. Toàn bộ code, test và khung rỗng nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 55 test, trong đó một dạng bài giả chạy trọn một câu, và chín ảnh chuẩn mới.
 
 **Nền.** T-008 đã merge (`f96b4d1`). T-009 và T-011 chưa merge; lần chạy thử dùng code đúng từng byte như trong hai plan đó. Sau khi cả hai merge phải chạy lại mục 4 trên nhánh chính (mục 4.1, ý "Phải chạy lại").
 
@@ -64,6 +64,8 @@ Viết các file dưới đây đúng nguyên văn bằng Write. Gói mới `com
 - **Hán Việt của từ nào:** một khối cho mỗi từ có Hán Việt, theo thứ tự `wordIds`. Chỉ khi có từ hai khối mới truyền `word` cho `HanVietNote`. Câu hai từ mà một từ có Hán Việt thì không ghi tên từ. Plan T-009 đã có tham số `word`, nên không phải sửa plan T-009.
 - **Chữ Hán trong chữ của bài:** `withChinese` tự tìm đoạn chữ Hán, gắn phông và ngôn ngữ zh-Hans. Trong thân bảng dùng cỡ `hanziInline`, trong tiêu đề giữ cỡ của tiêu đề. Dấu câu toàn khổ đứng sau chữ Hán đi cùng đoạn đó.
 - `QuestionAudio` là chỗ nối cho T-021; ở ticket này mặc định là `None`, không có loa nào.
+- **Hình và file của bài:** `QuestionFrame` nhận `files: LessonFilesState` của T-011, `Question.imageOf(path)` trả file hình khi đã tải xong, không thì `null`. Truyền cả trạng thái, không truyền một hàm `(AssetPath) -> File?`: trạng thái là giá trị không đổi, có giá trị mới thì Compose vẽ lại, còn một hàm đọc `StateFlow.value` sẽ đứng ở hình cũ. T-021 cũng cần chính trạng thái này cho `isBlocked` và `canSkip`. Mặc định là chưa có file nào.
+- **Từ bị ghi hai lần trong `wordIds`** chỉ giải thích Hán Việt một lần, và không tính là hai từ.
 
 **Khác thiết kế, biết trước, không phải lỗi của task này:**
 
@@ -206,9 +208,13 @@ package com.vglstudio.tuthanh.core.exercise.question
 
 import com.vglstudio.tuthanh.core.api.Exercise
 import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.assets.AssetPath
 import com.vglstudio.tuthanh.core.designsystem.component.AnswerState
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+import com.vglstudio.tuthanh.core.exercise.run.FileState
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.isRight
+import java.io.File
 
 /** One question as it is on screen now, for the look of its type. */
 data class Question<out E : Exercise>(
@@ -221,14 +227,23 @@ data class Question<out E : Exercise>(
     val chosen: List<String>,
     /** Null while the learner can still choose. */
     val feedback: AnswerFeedback?,
+    /**
+     * What the learner chose with the switch. Also true when the question has no switch because its pinyin is the
+     * answer: a type that asks for the reading must keep the pinyin back itself until the question [isOver].
+     */
     val showPinyin: Boolean,
     val audio: QuestionAudio,
+    /** The files of the lesson as they are now. */
+    val files: LessonFilesState,
     /** Replaces [chosen]. Choosing is not answering: that is the main button. */
     val onChoose: (List<String>) -> Unit,
 ) {
     /** No try is left, so the question may show everything it kept back. */
     val isOver: Boolean
         get() = feedback == AnswerFeedback.CORRECT || feedback == AnswerFeedback.WRONG_FINAL
+
+    /** Null until the picture is here. The question is drawn again when that changes. */
+    fun imageOf(path: AssetPath): File? = (files.of(path) as? FileState.Ready)?.file
 }
 
 /** How to draw one option. After a first wrong try the right one looks like any other. */
@@ -269,7 +284,12 @@ import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
 /** One thing to hear. The same [file] at normal speed and slowly are two sounds, each with its own button. */
 data class Sound(val file: AssetPath, val slow: Boolean = false)
 
-/** The sounds of a question, for the looks of every type. A look never plays anything itself. */
+/**
+ * The sounds of a question, for the looks of every type. A look never plays anything itself.
+ *
+ * [stateOf] is called while drawing but is no composable. Read it from Compose state (`mutableStateOf`), or give the
+ * frame a new [QuestionAudio] for each change. With `StateFlow.value` the button would keep its old state.
+ */
 interface QuestionAudio {
     /** Null when there is nothing to offer: then no button shows. */
     fun stateOf(sound: Sound): AudioButtonState?
@@ -437,6 +457,7 @@ import com.vglstudio.tuthanh.core.designsystem.component.PrimaryButton
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import com.vglstudio.tuthanh.core.exercise.R
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.LessonProgress
 import com.vglstudio.tuthanh.core.exercise.run.LessonStage
 
@@ -446,7 +467,8 @@ import com.vglstudio.tuthanh.core.exercise.run.LessonStage
  *
  * [stage] and [progress] come from `LessonRun`, [words] from the lesson. Only what is chosen and not checked yet is
  * kept here. Give each [QuestionAction] to the function of `LessonRun` with its name. [pinyinShown] is null when the
- * question must not offer the switch. [windowInsets] is the part of the window this screen must not draw content in.
+ * question must not offer the switch. [files] is the state of `LessonFiles`, collected: give the new one on each change.
+ * [windowInsets] is the part of the window this screen must not draw content in.
  */
 @Composable
 fun QuestionFrame(
@@ -460,6 +482,7 @@ fun QuestionFrame(
     onPinyinShownChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     audio: QuestionAudio = QuestionAudio.None,
+    files: LessonFilesState = LessonFilesState(),
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
     val exercise = stage.exercise
@@ -473,6 +496,7 @@ fun QuestionFrame(
         feedback = stage.feedback,
         showPinyin = pinyinShown ?: true,
         audio = audio,
+        files = files,
         onChoose = { choice = it },
     )
     val sides = windowInsets.only(WindowInsetsSides.Horizontal)
@@ -616,9 +640,7 @@ internal fun FeedbackPanel(
         AnswerFeedback.WRONG_FINAL -> exercise.explanation ?: whyWrong
     }?.takeIf { it.isNotBlank() }
     val readings = if (question.isOver) {
-        exercise.wordIds.mapNotNull {
-            question.words[it]?.withReading()
-        }
+        exercise.wordIds.distinct().mapNotNull { question.words[it]?.withReading() }
     } else {
         emptyList()
     }
@@ -736,7 +758,7 @@ internal fun guardedTap(vararg meaning: Any?, onTap: () -> Unit): () -> Unit {
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/ExerciseType.kt` | `ExerciseType`, giao diện của một dạng bài |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/ExerciseTypeRegistry.kt` | `ExerciseTypeRegistry`, danh sách dạng app hiểu |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/FeedbackPanel.kt` | `FeedbackPanel` |
-| Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/Question.kt` | `Question`, `stateOf`, `QuestionAction` |
+| Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/Question.kt` | `Question`, `imageOf`, `stateOf`, `QuestionAction` |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionAudio.kt` | `Sound`, `QuestionAudio`, `SoundButton` |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionFrame.kt` | `QuestionFrame`, nút đáy, vùng tự đọc |
 | Tạo | `core/exercise/src/main/kotlin/com/vglstudio/tuthanh/core/exercise/question/QuestionParts.kt` | `QuestionTitle`, `AnswerOptions`, `toneSyllables` |
@@ -788,8 +810,8 @@ Không có: plan chỉ tạo file mới, không sửa hay xóa code Kotlin nào.
 Thứ tự làm:
 
 1. Chắc rằng T-009 và T-011 đã có trên nhánh đang làm, và mục 4 đã được chạy lại trên code đã merge của chúng (mục 4.1).
-2. Viết 10 file test, `robolectric.properties` và 8 file khung (cuối mục này). Chưa viết `TapGuard.kt`, `Choice.kt`, `FeedbackPanel.kt` và hai file chữ. Chạy lệnh test bên dưới, phải thấy 53 test, 44 đỏ, 9 xanh. Commit test gồm các file đó.
-3. Viết 13 file của mục 3.1, đè lên khung. Chạy lại: 53 test xanh.
+2. Viết 10 file test, `robolectric.properties` và 8 file khung (cuối mục này). Chưa viết `TapGuard.kt`, `Choice.kt`, `FeedbackPanel.kt` và hai file chữ. Chạy lệnh test bên dưới, phải thấy 55 test, 46 đỏ, 9 xanh. Commit test gồm các file đó.
+3. Viết 13 file của mục 3.1, đè lên khung. Chạy lại: 55 test xanh.
 4. Ghi ảnh, mở xem cả chín ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code, chữ và chín ảnh.
 
 ```bash
@@ -799,19 +821,20 @@ Thứ tự làm:
 
 Hai lệnh chạy riêng: `--tests` đi cùng `ktlintCheck` thì Gradle báo lỗi.
 
-**Chín screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, và commit test chưa có ảnh chuẩn, nên cả chín test của `QuestionFrameScreenshotTest` xanh dù khung chưa vẽ gì. 44 test kia đỏ vì không tìm thấy node, vì khẳng định sai, hay vì khung báo `No look for intro yet`. Lỗi biên dịch không tính là đỏ đúng lý do.
+**Chín screenshot test xanh ở khung là bình thường.** `testDebugUnitTest` không so ảnh, và commit test chưa có ảnh chuẩn, nên cả chín test của `QuestionFrameScreenshotTest` xanh dù khung chưa vẽ gì. 46 test kia đỏ vì không tìm thấy node, vì khẳng định sai, hay vì khung báo `No look for intro yet`. Lỗi biên dịch không tính là đỏ đúng lý do.
 
 | Tiêu chí chấp nhận | Loại test | Tên test hoặc cách kiểm tra |
 | --- | --- | --- |
 | DOD-1 | Compose UI test | `QuestionFrameTest.question_goesFromChoosingToTheNextOne`, kiểm cả bốn hành động gửi ra; thẻ không cần trả lời ở `card_goesOnWithoutAnAnswer` |
 | DOD-2 | Unit test | `ExerciseTypeRegistryTest.supportedTypes_areTheRegisteredOnes`, `question_isDrawnByItsType`, `twoLooksForOneType_stopTheApp` |
+| Dạng bài lấy được hình, hình tải xong sau thì vẫn hiện | Compose UI test | `QuestionFrameTest.picture_showsOnceItsFileIsHere`: chưa tải, đang tải và lỗi thì không có hình; tải xong thì hiện khi thẻ vẫn đang mở |
 | DOD-3 | Compose UI test | `TapGuardTest.doubleTapOnCheck_doesNotCloseThePanel`, `doubleTapOnCheck_afterAWrongAnswer_keepsTheReason`, `doubleTapOnContinue_doesNotPassTheNextCard`, `newQuestion_isGuardedFromTheStart`, `retry_guardsCheckAgain`: lần chạm thứ hai sau 400 ms bị bỏ, sau 600 ms thì nhận |
 | DOD-4 | Compose UI test, dựng lại activity | `TurnDeviceTest.choice_staysAndCanBeChecked`, `openPanel_staysWithTheAnswer`, `choiceOfAnotherQuestion_isDropped` |
 | DOD-5, KB-43 | Compose UI test 360 x 640, chữ 200% | `SmallScreenTest.choosing_everythingCanBeReached`, `wrongFirst_everythingCanBeReached`, `wrongFinal_everythingCanBeReached`, `correct_everythingCanBeReached`: nút hiện đủ, cao từ 52 dp, nằm trên thanh điều hướng; cuộn tới được mọi phần; không chữ nào bị cắt; câu hỏi còn ít nhất một phần ba chỗ |
 | KB-43, xoay ngang | Compose UI test 640 x 360, chữ 200% | `SmallScreenTest.turned_everythingCanBeReached`, `nextQuestion_startsAtItsTop`; tai thỏ bên trái ở `QuestionFrameTest.everyPart_staysOutOfTheSideInset` |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, trạng thái nhiều nội dung nhất | `LessonScreen_wrong-final_small.png`, thêm bản chữ 200% `LessonScreen_wrong-final_small-large-text.png` |
 | KB-2 | Compose UI test | `QuestionFrameTest.check_waitsForAChoiceThatCanStillChange`, `retry_startsWithNothingChosen`, `nextQuestion_startsWithNothingChosen`, `bar_leavesAndSwitchesPinyin` |
-| KB-3 | Compose UI test | `FeedbackPanelTest.correct_explains`, `sameMeaning_onlyShowsTheReading`, `withoutReadingAndExplanation_onlySaysRight`, `twoWordsWithAReading_eachSaysWhoseItIs`, `twoWordsOneReading_namesNoWord` |
+| KB-3 | Compose UI test | `FeedbackPanelTest.correct_explains`, `sameMeaning_onlyShowsTheReading`, `withoutReadingAndExplanation_onlySaysRight`, `twoWordsWithAReading_eachSaysWhoseItIs`, `twoWordsOneReading_namesNoWord`, `wordListedTwice_isExplainedOnce` |
 | KB-4, sai lần đầu | Compose UI test | `FeedbackPanelTest.wrongFirst_saysWhyButNotTheAnswer`, `wrongFirst_withoutAReason_leavesNoGap`; `QuestionFrameTest.firstWrongTry_marksOnlyTheChoice` |
 | KB-4, sai lần cuối | Compose UI test | `FeedbackPanelTest.wrongFinal_tellsTheAnswer`, `wrongFinal_withoutAnExplanation_saysWhyTheChoiceIsWrong`, `typeWithoutOneAnswer_onlySaysWrong`; `QuestionFrameTest.lastWrongTry_marksTheChoiceAndTheAnswer` |
 | KB-43, tự đọc bảng | Compose UI test, bật trình đọc màn hình giả | `PanelSpeechTest.panel_isReadByItself`: Android nhận đúng một báo đổi từ vùng đã biết trước; bật tắt Pinyin thì không đọc lại |
@@ -833,7 +856,7 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** chín screenshot test nói trên. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung rỗng: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Đã thử 37 đột biến, 36 có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó. Riêng q30 cần ảnh chuẩn đã ghi và chạy bằng `:core:exercise:verifyRoborazziDebug :core:exercise:testDebugUnitTest`.
+**Đột biến đối chứng.** Đã thử 40 đột biến, 39 có test đỏ (mục 4.1). Phiên làm task chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi một chỗ bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó. Riêng q30 cần ảnh chuẩn đã ghi và chạy bằng `:core:exercise:verifyRoborazziDebug :core:exercise:testDebugUnitTest`.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -844,7 +867,7 @@ git status --short -- '*/src/test/screenshots/*'
 | q05, chạy lại | `Choice.kt` | `if (saved.take(owner.size) == owner) mutableStateOf(saved.drop(owner.size)) else null` | `mutableStateOf(saved.drop(owner.size))` | 1, `TurnDeviceTest.choiceOfAnotherQuestion_isDropped` |
 | q06 | `Choice.kt` | `rememberSaveable(exerciseId, tryNumber, saver` | `rememberSaveable(saver` | 2, `QuestionFrameTest.retry_startsWithNothingChosen` |
 | q07 | `Choice.kt` | `rememberSaveable(exerciseId, tryNumber, saver` | `rememberSaveable(exerciseId, saver` | 1, `QuestionFrameTest.retry_startsWithNothingChosen` |
-| q08 | `QuestionFrame.kt` | `.semantics { liveRegion = LiveRegionMode.Polite }` | `.semantics {}` | 16, `FeedbackPanelTest.typeWithoutOneAnswer_onlySaysWrong` |
+| q08 | `QuestionFrame.kt` | `.semantics { liveRegion = LiveRegionMode.Polite }` | `.semantics {}` | 17, `FeedbackPanelTest.typeWithoutOneAnswer_onlySaysWrong` |
 | q09, chạy lại | `QuestionFrame.kt` | `Box(` có `liveRegion` | `if (stage.feedback != null) Box(` | 1, `PanelSpeechTest.panel_isReadByItself` |
 | q10, chạy lại | `QuestionFrame.kt` | `.verticalScroll(rememberScrollState())` | bỏ dòng | 9, `SmallScreenTest.correct_everythingCanBeReached` |
 | q11, chạy lại | `QuestionFrame.kt` | `PANEL_MAX_SHARE = 2f / 3` | `PANEL_MAX_SHARE = 1f` | 3, `SmallScreenTest.correct_everythingCanBeReached` |
@@ -866,14 +889,17 @@ git status --short -- '*/src/test/screenshots/*'
 | q27, chạy lại | `Question.kt` | `!isOver -> AnswerState.Default` | bỏ dòng | 1, `QuestionFrameTest.firstWrongTry_marksOnlyTheChoice` |
 | q28 | `QuestionParts.kt` | `enabled = question.feedback == null` | `enabled = true` | 2, `QuestionFrameTest.firstWrongTry_marksOnlyTheChoice` |
 | q29 | `ExerciseTypeRegistry.kt` | `byType.size == types.size` | `true` | 1, `ExerciseTypeRegistryTest.twoLooksForOneType_stopTheApp` |
-| q30 | `FeedbackPanel.kt` | `correct = feedback == AnswerFeedback.CORRECT` | `correct = true` | 7, `QuestionFrameScreenshotTest.wrongFirst_light` |
+| q30 | `FeedbackPanel.kt` | `correct = feedback == AnswerFeedback.CORRECT` | `correct = true` | 6, `QuestionFrameScreenshotTest.wrongFirst_light` |
 | q31 | `QuestionFrame.kt` | `question.optionIds.isEmpty() \|\| question.isOver` | `question.isOver` | 3, `QuestionFrameTest.card_goesOnWithoutAnAnswer` |
 | q32 | `FeedbackPanel.kt` | `stringResource(R.string.exercise_feedback_wrong_final, rightAnswer)` | `stringResource(DesignR.string.exercise_answer_wrong_description)` | 4, `FeedbackPanelTest.wrongFinal_tellsTheAnswer` |
 | q33, chạy lại | `QuestionFrame.kt` | `minHeight = 1,` | `minHeight = 0,` | 1, `PanelSpeechTest.panel_isReadByItself` |
 | q34 | `QuestionFrame.kt` | `private val PanelHeight = Modifier.layout` | `private val PanelHeight get() = Modifier.layout` | không có, xem dưới |
-| q35 | `FeedbackPanel.kt` | `readings.size > 1` | `readings.size > 0` | 4, `FeedbackPanelTest.correct_explains` |
+| q35 | `FeedbackPanel.kt` | `readings.size > 1` | `readings.size > 0` | 5, `FeedbackPanelTest.correct_explains` |
 | q36, chạy lại | `FeedbackPanel.kt` | `readings.size > 1` | `false` | 1, `FeedbackPanelTest.twoWordsWithAReading_eachSaysWhoseItIs` |
 | q37 | `FeedbackPanel.kt` | `exercise.explanation ?: whyWrong` | `whyWrong ?: exercise.explanation` | 5, `FeedbackPanelTest.chineseInTheTitleAndTheExplanation_isReadAsChinese` |
+| q38, chạy lại | `QuestionFrame.kt` | `files = files,` | `files = androidx.compose.runtime.remember { files },` | 1, `QuestionFrameTest.picture_showsOnceItsFileIsHere` |
+| q39 | `QuestionFrame.kt` | `files = files,` | `files = LessonFilesState(),` | 1, `QuestionFrameTest.picture_showsOnceItsFileIsHere` |
+| q40, chạy lại | `FeedbackPanel.kt` | `wordIds.distinct()` | `wordIds` | 1, `FeedbackPanelTest.wordListedTwice_isExplainedOnce` |
 
 **q34 không bắt được, và không cần test.** Đột biến này tạo một `Modifier` mới mỗi lần vẽ thay vì dùng chung một giá trị. Lo ngại ban đầu là Android sẽ báo bảng đổi và đọc lại. Chạy thử thì Android không báo gì thêm, kể cả khi bật tắt Pinyin lúc bảng đang mở: hành vi không đổi, nên không có gì cho test bắt. Code giữ một giá trị chung chỉ vì gọn.
 
@@ -913,6 +939,7 @@ import androidx.compose.ui.unit.dp
 import com.vglstudio.tuthanh.core.api.ChooseMeaningExercise
 import com.vglstudio.tuthanh.core.api.Exercise
 import com.vglstudio.tuthanh.core.api.ExerciseTypes
+import com.vglstudio.tuthanh.core.api.IntroBlock
 import com.vglstudio.tuthanh.core.api.IntroExercise
 import com.vglstudio.tuthanh.core.api.MeaningOption
 import com.vglstudio.tuthanh.core.api.MeaningPrompt
@@ -924,6 +951,7 @@ import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
 import com.vglstudio.tuthanh.core.designsystem.component.ToneWordHeadline
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.LessonProgress
 import com.vglstudio.tuthanh.core.exercise.run.LessonRun
 import com.vglstudio.tuthanh.core.exercise.run.LessonStage
@@ -1007,7 +1035,12 @@ internal class FakeCard : ExerciseType<IntroExercise> {
     override val type = ExerciseTypes.INTRO
 
     @Composable
-    override fun Content(question: Question<IntroExercise>) = QuestionTitle("Thẻ ${question.exercise.id}")
+    override fun Content(question: Question<IntroExercise>) {
+        QuestionTitle("Thẻ ${question.exercise.id}")
+        question.exercise.blocks.filterIsInstance<IntroBlock.WordCard>().forEach { card ->
+            card.image?.let { question.imageOf(it) }?.let { Text("Hình ${it.name}") }
+        }
+    }
 }
 
 internal val fakeTypes = ExerciseTypeRegistry(setOf(FakeChoice(), FakeCard()))
@@ -1073,6 +1106,7 @@ internal fun StillFrame(
     darkTheme: Boolean = false,
     words: List<Word> = listOf(thing),
     types: ExerciseTypeRegistry = fakeTypes,
+    files: LessonFilesState = LessonFilesState(),
     windowInsets: WindowInsets = WindowInsets(top = 24.dp, bottom = 24.dp),
 ) {
     CompositionLocalProvider(LocalDensity provides Density(density = 3f, fontScale = fontScale)) {
@@ -1087,6 +1121,7 @@ internal fun StillFrame(
                 pinyinShown = true,
                 onPinyinShownChange = {},
                 audio = ReadyAudio,
+                files = files,
                 windowInsets = windowInsets,
             )
         }
@@ -1316,6 +1351,14 @@ class FeedbackPanelTest {
                 words = listOf(thing, teacher.withReading(null)),
             )
         }
+
+        assertPanelSays("Đúng", "Hán Việt lệch nghĩa", MISMATCH, EXPLANATION, "Tiếp tục")
+    }
+
+    @Test
+    fun wordListedTwice_isExplainedOnce() {
+        val exercise = meaningOfThing().copy(wordIds = listOf(thing.id, thing.id))
+        composeRule.setContent { StillFrame(asking(AnswerFeedback.CORRECT, answer = RIGHT, exercise = exercise)) }
 
         assertPanelSays("Đúng", "Hán Việt lệch nghĩa", MISMATCH, EXPLANATION, "Tiếp tục")
     }
@@ -1612,12 +1655,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vglstudio.tuthanh.core.assets.AssetFailureReason
+import com.vglstudio.tuthanh.core.assets.AssetPath
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+import com.vglstudio.tuthanh.core.exercise.run.FileState
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.LessonProgress
 import com.vglstudio.tuthanh.core.exercise.run.card
 import com.vglstudio.tuthanh.core.exercise.run.lessonOf
 import com.vglstudio.tuthanh.core.exercise.run.runOf
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -1719,6 +1767,23 @@ class QuestionFrameTest {
 
         composeRule.onNodeWithText("Thẻ c2").assertIsDisplayed()
         assertEquals(listOf(QuestionAction.Next("c1")), actions)
+    }
+
+    /** The file of a card can come while the card is on screen. */
+    @Test
+    fun picture_showsOnceItsFileIsHere() {
+        val path = AssetPath("images/v1/c1.webp")
+        val files = mutableStateOf(LessonFilesState())
+        val stage = asking(exercise = card("c1"), optionIds = emptyList())
+        composeRule.setContent { StillFrame(stage, files = files.value) }
+
+        listOf(null, FileState.Loading, FileState.Missing(AssetFailureReason.NETWORK)).forEach { state ->
+            files.value = LessonFilesState(listOfNotNull(state).associateBy { path })
+            composeRule.onNodeWithText("Thẻ c1").assertIsDisplayed()
+            composeRule.onNodeWithText("Hình c1.webp").assertDoesNotExist()
+        }
+        files.value = LessonFilesState(mapOf(path to FileState.Ready(File("c1.webp"))))
+        composeRule.onNodeWithText("Hình c1.webp").assertIsDisplayed()
     }
 
     @Test
@@ -2244,9 +2309,13 @@ package com.vglstudio.tuthanh.core.exercise.question
 
 import com.vglstudio.tuthanh.core.api.Exercise
 import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.assets.AssetPath
 import com.vglstudio.tuthanh.core.designsystem.component.AnswerState
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
+import com.vglstudio.tuthanh.core.exercise.run.FileState
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.isRight
+import java.io.File
 
 /** One question as it is on screen now, for the look of its type. */
 data class Question<out E : Exercise>(
@@ -2259,14 +2328,23 @@ data class Question<out E : Exercise>(
     val chosen: List<String>,
     /** Null while the learner can still choose. */
     val feedback: AnswerFeedback?,
+    /**
+     * What the learner chose with the switch. Also true when the question has no switch because its pinyin is the
+     * answer: a type that asks for the reading must keep the pinyin back itself until the question [isOver].
+     */
     val showPinyin: Boolean,
     val audio: QuestionAudio,
+    /** The files of the lesson as they are now. */
+    val files: LessonFilesState,
     /** Replaces [chosen]. Choosing is not answering: that is the main button. */
     val onChoose: (List<String>) -> Unit,
 ) {
     /** No try is left, so the question may show everything it kept back. */
     val isOver: Boolean
         get() = feedback == AnswerFeedback.CORRECT || feedback == AnswerFeedback.WRONG_FINAL
+
+    /** Null until the picture is here. The question is drawn again when that changes. */
+    fun imageOf(path: AssetPath): File? = (files.of(path) as? FileState.Ready)?.file
 }
 
 /** How to draw one option. After a first wrong try the right one looks like any other. */
@@ -2307,7 +2385,12 @@ import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
 /** One thing to hear. The same [file] at normal speed and slowly are two sounds, each with its own button. */
 data class Sound(val file: AssetPath, val slow: Boolean = false)
 
-/** The sounds of a question, for the looks of every type. A look never plays anything itself. */
+/**
+ * The sounds of a question, for the looks of every type. A look never plays anything itself.
+ *
+ * [stateOf] is called while drawing but is no composable. Read it from Compose state (`mutableStateOf`), or give the
+ * frame a new [QuestionAudio] for each change. With `StateFlow.value` the button would keep its old state.
+ */
 interface QuestionAudio {
     /** Null when there is nothing to offer: then no button shows. */
     fun stateOf(sound: Sound): AudioButtonState?
@@ -2373,6 +2456,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.LessonProgress
 import com.vglstudio.tuthanh.core.exercise.run.LessonStage
 
@@ -2388,6 +2472,7 @@ fun QuestionFrame(
     onPinyinShownChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     audio: QuestionAudio = QuestionAudio.None,
+    files: LessonFilesState = LessonFilesState(),
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
 ) = Unit
 ```
@@ -2417,25 +2502,27 @@ internal val Word.toneSyllables: List<ToneSyllable> get() = emptyList()
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `40669dc` (có T-003) cộng `core/designsystem` của T-008 (commit `ed2721a`, giống hệt `f96b4d1` đã merge), cộng code của plan T-009 và plan T-011, cộng code của task này.
-- **Nền đã đối chiếu:** mọi khối code trong plan T-009 và plan T-011 hiện nay trùng từng byte với code đã dùng khi chạy thử. Bản sao chưa có T-006; task này không dùng `:core:audio`.
-- **Phải chạy lại** cả mục 4 sau khi T-009 và T-011 merge, trên nhánh chính: lệnh test trên khung và trên code, ghi và so ảnh, 36 đột biến, và `scripts/check.sh`. Hai ticket đó có thể đổi trong lúc làm, và ảnh của task này vẽ các thành phần của T-009.
-- **Đột biến q01 tới q19, trừ q16, chạy trước khi chép bản mới nhất của code T-009** (nhãn Hán Việt có tên từ và chiều cao dòng của nó). q16 và q20 tới q37 chạy sau. Vì vậy khi chạy lại mục 4 thì chạy lại cả bảng đột biến, không chỉ các dòng ghi "chạy lại".
-- **Chưa chạy:** `scripts/check.sh`, build release với R8, TalkBack trên máy thật. Ảnh cũng chưa vẽ trên CI Linux.
+- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `0b8a5b4` (có T-003, T-004, T-006, T-008), cộng code của plan T-009 và plan T-011, cộng code của task này. Lần chạy này làm lại từ đầu sau rà soát độc lập: khung, code, 40 đột biến, `scripts/check.sh` và build release. Ba dòng của bảng dưới là kết quả trước rà soát, không chạy lại riêng: ghi ảnh, test riêng của `:core:designsystem` (`check.sh` đã chạy trọn module này) và Hilt.
+- **Nền đã đối chiếu:** code T-009 và T-011 trên bản sao trùng từng byte với code đã dùng để viết hai plan đó.
+- **Phải chạy lại** cả mục 4 khi bắt đầu task, sau khi T-009 và T-011 merge, trên nhánh chính: lệnh test trên khung và trên code, ghi và so ảnh, các đột biến ghi "chạy lại", và `scripts/check.sh`. Code đã merge của T-009 hay T-011 khác code đã dùng ở đây thì chạy lại cả bảng đột biến. Hai ticket đó có thể đổi trong lúc làm, và ảnh của task này vẽ các thành phần của T-009.
+- **Chưa kiểm:** TalkBack trên máy thật; ảnh vẽ trên CI Linux; bản release chưa cài lên máy, và chưa màn nào dùng khung nên R8 có thể bỏ hết code của nó.
 
 | Lệnh (`./gradlew ...`) | Trên | Kết quả |
 | --- | --- | --- |
-| `:core:exercise:testDebugUnitTest --tests '*.question.*' --continue` | khung | 53 test, 44 đỏ, 9 xanh; không có lỗi biên dịch |
+| `:core:exercise:testDebugUnitTest --tests '*.question.*' --continue` | khung | 55 test, 46 đỏ, 9 xanh; không có lỗi biên dịch |
 | `:core:exercise:ktlintCheck` | khung | xanh |
-| `:core:exercise:recordRoborazziDebug :core:exercise:testDebugUnitTest --rerun` | code | 102 test xanh (53 của T-012, 49 của T-011), chín ảnh |
-| `:core:exercise:verifyRoborazziDebug :core:exercise:testDebugUnitTest :core:exercise:ktlintCheck :core:exercise:lintDebug checkModuleDependencies` | code | xanh, 102 test, lint không có mục nào |
+| `:core:exercise:recordRoborazziDebug :core:exercise:testDebugUnitTest --rerun` | code | xanh, chín ảnh. Chạy trước rà soát; code sửa sau đó vẽ ra đúng các ảnh này (dòng dưới) |
+| `:core:exercise:verifyRoborazziDebug :core:exercise:testDebugUnitTest :core:exercise:ktlintCheck :core:exercise:lintDebug checkModuleDependencies` | code | xanh, 104 test (55 của T-012, 49 của T-011), lint không có mục nào |
 | `:core:designsystem:testDebugUnitTest --tests '*HanVietNoteTest' --tests '*Feedback*' --tests '*BottomSheet*'` | T-008 thật cộng code T-009 | xanh |
 | `:app:hiltJavaCompileStagingDebug` | code thử tạm, đã gỡ | xanh, khi chưa có dạng nào và khi có một dạng `internal` |
+| `bash scripts/check.sh`, không phải lệnh Gradle | cả repo | QUA: 2932 test, 0 lỗi, 129 ảnh so khớp; riêng `:core:exercise` 104 test |
+| `:app:assembleStagingRelease` | cả repo, R8 | xanh, ra APK chưa ký |
 
 **Lỗi tìm ra khi chạy thử, đã sửa trong code và test của plan:**
 
 - Vùng `liveRegion` rỗng cỡ 0 thì Android không biết nó trước khi bảng mở, nên bảng không được đọc. Code cho vùng rỗng cao 1 px (đột biến q33).
 - Ở 360 x 640 chữ 200%, câu hỏi gần vừa khung nên test "câu sau bắt đầu ở đầu trang" không bắt được q16. Test đó chạy ở khung ngang 640 x 360.
+- Rà soát độc lập tìm ra, đã sửa: dạng bài không có đường lấy hình đã tải (thêm `files`, `imageOf`; đột biến q38, q39), và từ ghi hai lần trong `wordIds` bị giải thích hai lần (đột biến q40).
 - `PanelSpeechTest` chờ các sự kiện lúc mở màn phát xong rồi mới đếm, vì Compose gom sự kiện theo nhịp 100 ms.
 
 **Hilt.** `:app` phụ thuộc tạm `:core:exercise`, một `@EntryPoint` lấy `ExerciseTypeRegistry`. Tập rỗng và tập có một dạng gắn bằng `@Binds @IntoSet` trả `ExerciseType<*>` đều nối đúng. Trên nhánh chính `:app` chỉ có `:core:exercise` qua `:feature:lesson`; đường đó chưa thử.
@@ -2488,8 +2575,16 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 - T-017: công cụ so ảnh với thiết kế không thấy ảnh của `:core:exercise`, chỉ thấy ảnh của `:feature:lesson`.
 - T-017: `:app` chưa khai phụ thuộc trực tiếp `:core:exercise`, chỉ có qua `:feature:lesson`. Xem Hilt có gom được các dạng bài qua đường đó không; không được thì thêm phụ thuộc trực tiếp vào `app/build.gradle.kts`.
 - T-017: kiểm bằng TalkBack trên máy thật ba điều ở dòng "Trình đọc màn hình thật" của mục 4, khi có bản mở được màn bài học.
-- T-021: cài `QuestionAudio` (`stateOf`, `onTap`, `Sound(file, slow)`) rồi truyền vào `QuestionFrame`. `stateOf` trả `null` thì không có loa.
-- T-021: thêm `QuestionAction.Skip` và chỗ cho "Bỏ qua câu này" trên nút đáy. `pinyinShown = null` thì không có công tắc Pinyin.
+- **T-021 sẽ sửa khung** (`QuestionFrame.kt`, `Question.kt`), nên phải merge trước T-013, T-014 và T-022. Ba ticket đó đã ghi `depends_on: T-021`.
+- T-021: cài `QuestionAudio` (`stateOf`, `onTap`, `Sound(file, slow)`) rồi truyền vào `QuestionFrame`. `stateOf` trả `null` thì không có loa. `stateOf` không phải `@Composable`: nó phải đọc trạng thái mà Compose theo dõi (`mutableStateOf`), hoặc nơi gọi truyền một `QuestionAudio` mới mỗi khi trạng thái đổi. Đọc `StateFlow.value` thì nút loa đứng ở trạng thái cũ. Cần test đổi trạng thái khi câu đang mở; `ReadyAudio` của T-012 cố định nên không kiểm điều này.
+- T-021: đưa `isBlocked` vào khung để khóa "Kiểm tra". Hiện nút bật ngay khi có lựa chọn, nên câu nghe chưa có tiếng vẫn kiểm tra được và bị tính sai. Khung đã nhận `files`, dùng `files.isBlocked(exercise)`. Mặc định của `files` là chưa có file nào, tức câu nghe bị chặn, nên bỏ giá trị mặc định khi thêm phần này.
+- T-021: trạng thái chờ khi file của câu đang tải, khác với trạng thái thiếu file có nút thử lại.
+- T-021: thêm `QuestionAction.Skip` và chỗ cho "Bỏ qua câu này" trên nút đáy, hiện theo `files.canSkip(exercise)`. `pinyinShown = null` thì không có công tắc Pinyin.
+- T-013: lấy hình của thẻ từ bằng `question.imageOf(path)`; `null` thì bỏ hình, thẻ vẫn dùng được. Không gọi `RemoteAssets` trong giao diện.
+- T-015, T-017: truyền `LessonFiles.state` đã `collectAsState` vào `files` của `QuestionFrame`.
+- Lát 3, 4, câu hỏi cách đọc: câu đó truyền `pinyinShown = null`, và `question.showPinyin` khi đó vẫn là `true`. Dạng bài phải tự giấu pinyin tới khi `question.isOver`, không thì lộ đáp án.
+- Dạng điền nhiều ô ở lát sau: "Kiểm tra" bật khi danh sách đã chọn không rỗng. Dạng đó cần thêm cách báo "đã điền đủ" vào `ExerciseType`.
+- Trình đọc màn hình: test chỉ chứng minh Android nhận đúng một báo đổi, không chứng minh TalkBack đọc cả bảng.
 
 ## 7. Điều kiện dừng riêng
 
@@ -2507,7 +2602,7 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 6. Bảng cao nhất 2/3 phần dưới thanh trên? Trả lời (AI theo ADR-1008): đồng ý. Thiết kế không vẽ trường hợp chữ rất lớn; không giới hạn thì câu hỏi bị che hết.
 7. Có gộp `markChinese` với `hanziInText` của T-010 không? Trả lời (AI theo ADR-1008): không gộp ở T-012, có thể gộp sau, vì hai hàm khác nhau ở dấu câu, chữ ngoài BMP và cỡ chữ.
 8. Năm ảnh cùng tên ảnh thiết kế ở task này vẽ bằng dạng bài giả, còn T-014 cũng phải chụp đúng năm tên đó trong cùng module. Đề xuất: T-012 giữ năm ảnh; T-014 đổi năm test đó sang dạng chọn nghĩa thật rồi ghi lại ảnh, và ghi năm ảnh vào mục 3.2 của plan T-014. Trả lời (AI theo ADR-1008): đồng ý.
-9. Tiêu chí E là 2 nên phải chạy thử bằng `scripts/check.sh` trước khi duyệt, mà lần chạy thử này chưa chạy lệnh đó. Đề xuất: chưa duyệt plan; khi T-009 và T-011 đã merge thì chạy lại mục 4 cùng `scripts/check.sh` và `./gradlew :app:assembleStagingRelease`, ghi kết quả vào mục 4.1 rồi mới duyệt. Trả lời:
+9. Tiêu chí E là 2 nên phải chạy thử bằng `scripts/check.sh` trước khi duyệt, mà T-009 và T-011 chưa merge. Duyệt theo kết quả trên bản sao, hay chờ hai ticket đó? Trả lời (AI theo ADR-1008): duyệt theo kết quả `scripts/check.sh` và `:app:assembleStagingRelease` trên bản sao đã ghép T-008 (đã merge), T-009, T-011 và T-012 (mục 4.1). Vẫn phải chạy lại mục 4 khi bắt đầu task, sau khi T-009 và T-011 merge; đó là điều kiện ở mục 7.
 
 ## 9. Quyết định duyệt
 
