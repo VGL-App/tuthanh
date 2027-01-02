@@ -35,7 +35,7 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
       ],
       "meaning": "xin chào",
       "sinoVietnamese": { "reading": "nhĩ hảo", "note": "Tiếng Việt không dùng từ này để chào.", "sameMeaning": false },
-      "audio": "audio/w_nihao.a1b2c3d4.mp3",
+      "audio": "audio/w_nihao.a1b2c3d4.m4a",
       "hskLevel": 1
     }
   ],
@@ -48,7 +48,7 @@ Căn cứ: các dạng bài đã thấy ở [SuperChinese](com.superchinese.md),
       "type": "choose_meaning",
       "wordIds": ["w_nihao"],
       "skill": "listening",
-      "prompt": { "audio": "audio/w_nihao.a1b2c3d4.mp3", "hanzi": "你好" },
+      "prompt": { "audio": "audio/w_nihao.a1b2c3d4.m4a", "hanzi": "你好" },
       "payload": {
         "promptMode": "listen",
         "options": [
@@ -133,7 +133,7 @@ Mẫu cho thẻ từ, thẻ câu và câu đúng sai. Nội dung tiếng Trung l
             { "text": "？" }
           ],
           "meaning": "Đây là cái gì?",
-          "audio": "audio/s_zheshishenme.c3d4e5f6.mp3"
+          "audio": "audio/s_zheshishenme.c3d4e5f6.m4a"
         }
       ]
     }
@@ -145,7 +145,7 @@ Mẫu cho thẻ từ, thẻ câu và câu đúng sai. Nội dung tiếng Trung l
     "skill": "reading",
     "payload": {
       "context": {
-        "audio": "audio/d_nishilaoshima.d4e5f6a7.mp3",
+        "audio": "audio/d_nishilaoshima.d4e5f6a7.m4a",
         "lines": [
           {
             "speaker": "A",
@@ -205,7 +205,7 @@ Thiếu `promptMode` hay thiếu trường của kiểu đó thì câu là `inva
     "type": "choose_meaning",
     "wordIds": ["w_dongxi"],
     "skill": "reading",
-    "prompt": { "hanzi": "东西", "audio": "audio/w_dongxi.e5f6a7b8.mp3" },
+    "prompt": { "hanzi": "东西", "audio": "audio/w_dongxi.e5f6a7b8.m4a" },
     "payload": {
       "promptMode": "hanzi",
       "options": [
@@ -222,7 +222,7 @@ Thiếu `promptMode` hay thiếu trường của kiểu đó thì câu là `inva
     "type": "choose_meaning",
     "wordIds": ["w_laoshi"],
     "skill": "listening",
-    "prompt": { "audio": "audio/w_laoshi.f6a7b8c9.mp3", "hanzi": "老师" },
+    "prompt": { "audio": "audio/w_laoshi.f6a7b8c9.m4a", "hanzi": "老师" },
     "payload": {
       "promptMode": "listen",
       "options": [

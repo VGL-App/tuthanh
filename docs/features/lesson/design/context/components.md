@@ -199,6 +199,7 @@ Cỡ theo token: `size.contourLarge` 24, `size.syllableLarge` 72, `size.contourD
   - `syl`: không rộng tối thiểu
   - `syl > p.tN`: chữ pinyinSmall
   - `syl > h`: viền dưới 4 (thick) outlineVariant, chữ hanziMedium, màu chữ onSurfaceVariant
+- **Ẩn pinyin** (`showPinyin = false` của `ToneWord` trong `:core:designsystem`): bỏ cả pinyin lẫn đường thanh, không chừa chỗ cho chúng. Không âm tiết nào có bề rộng tối thiểu; khoảng cách giữa hai âm tiết là 0, riêng hai cỡ lớn và gọn của [display] (`Display`, `DisplayCompact`) giữ 16 (md). Từ 东西 khi đó, rộng x cao: `Display` 288 x 144, `DisplayCompact` 192 x 96, `Large` 112 x 64, `Medium` 56 x 36, `Small` 40 x 28. Đang hiện pinyin mà một âm tiết không rõ cách đọc thì chỉ âm tiết đó mất pinyin và đường thanh, còn bề rộng tối thiểu và khoảng cách giữ nguyên.
 - Bề rộng của [display] theo số chữ, đo với pinyin dài nhất ("zhuāng"), chữ hệ thống 100%. Quy tắc chọn cỡ ở README của bài học, mục 6:
 
 | Cỡ | Chữ Hán, pinyin, đường thanh | Cách giữa hai chữ | 1 chữ | 2 chữ | 3 chữ | 4 chữ | Cao |
@@ -207,9 +208,7 @@ Cỡ theo token: `size.contourLarge` 24, `size.syllableLarge` 72, `size.contourD
 | Gọn | `hanziDisplayCompact`, `pinyinMedium`, cao 36 | 16 (md) | 94 | 204 | 314 | 424 | 160 |
 | Nhỏ, tức [large] | `hanziLarge`, `pinyinMedium`, cao 24 | 8 (sm) | 72 | 152 | 232 | 312 | 116 |
 
-  Chữ hệ thống 200%, phóng tuyến tính (Android 13 trở xuống; chữ gấp đôi, đường thanh giữ nguyên dp): lớn 272, 560; gọn 176, 368, 560; nhỏ 140, 288, 436.
-
-  Chữ hệ thống 200%, Android 14 trở lên (phóng không tuyến tính; số ước tính từ bảng 2.0 của `FontScaleConverterFactory` trong SDK 36, chưa đo): 20sp thành 34dp, 32sp khoảng 40dp, 56sp khoảng 61dp, 88sp khoảng 89dp, từ 100sp giữ nguyên. Bề rộng 1, 2, 3 chữ: lớn khoảng 139, 294, 449; gọn khoảng 119, 254, 389; nhỏ khoảng 119, 246, 373. Ở cả ba cỡ, pinyin rộng hơn chữ Hán nên quyết định bề rộng.
+  Chữ hệ thống 200%: Compose phóng chữ không tuyến tính trên mọi bản Android, đường thanh giữ nguyên dp. Số ước tính từ bảng 2.0 của `FontScaleConverterFactory` trong SDK 36, mới có số 294 (lớn, 2 chữ) được test đo: 20sp thành 34dp, 32sp khoảng 40dp, 56sp khoảng 61dp, 88sp khoảng 89dp, từ 100sp giữ nguyên. Bề rộng 1, 2, 3 chữ: lớn khoảng 139, 294, 449; gọn khoảng 119, 254, 389; nhỏ khoảng 119, 246, 373. Ở cả ba cỡ, pinyin rộng hơn chữ Hán nên quyết định bề rộng.
 
   Hàng có `AudioButton` còn bề rộng khung trừ 32 lề, trừ 56 nút và 8 khoảng cách: 315 ở khung 411, 264 ở khung 360.
 
