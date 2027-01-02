@@ -11,7 +11,7 @@ size: L
 depends_on: [T-035, T-066]
 sprint:
 plan:
-auto_run:
+auto_run: false
 created: 2027-01-02
 ---
 
@@ -46,6 +46,8 @@ Làm `review` lát 5. Người học thấy nghĩa và pinyin, tự viết chữ
 - Ảnh thiết kế và số liệu cùng tên ở `docs/features/review/design/`: `ReviewScreen_card-writing_light`.
 
 ## Rủi ro sơ bộ
+
+Tạm ghi `auto_run: false` vì màn Cài đặt (`profile`) và spec luyện viết chưa có; có rồi thì thêm vào `depends_on` và bỏ giá trị này.
 
 Cao: thêm dữ liệu lưu trên máy, đổi `skills` của mọi lời gọi. Màn Cài đặt thuộc feature `profile`, chưa có spec; spec luyện viết cũng chưa có. Chưa viết plan trước khi có hai phần này. Báo dev trước khi duyệt plan.
 
