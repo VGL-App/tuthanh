@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_action_check">Kiểm tra</string>
+    <string name="exercise_action_continue">Tiếp tục</string>
+    <string name="exercise_action_retry">Làm lại</string>
+    <string name="exercise_feedback_wrong_first">Chưa đúng, thử lại nhé</string>
+    <string name="exercise_feedback_wrong_final">Chưa đúng. Đáp án: %1$s</string>
+</resources>
