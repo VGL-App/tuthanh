@@ -1338,7 +1338,7 @@ Mức trung bình từ -19 tới -20 dBFS ở mọi file, khoảng lặng đầu
 - **Kết quả:** đã merge (b5d7986)
 - **Nhánh, PR:** `claude/T-005-nguon-file-mau`, PR #24
 - **Đã làm:** `RemoteAssets` hỏi nguồn trong máy trước khi tải từ R2; staging có 17 file tiếng và 4 hình mẫu. 34 file, đúng mục 3.2; 21 file nhị phân đúng mã băm
-- **Test viết trước:** 22 test đỏ đúng lý do ở 94d0183 (4 ở `:core:assets`, 15 ở `:core:api-fake`, 3 ở `:app`). Code ở 306bc8a không sửa test
+- **Test viết trước:** 26 test ở 94d0183, 22 đỏ đúng lý do (4 ở `:core:assets`, 15 ở `:core:api-fake`, 3 ở `:app`), 4 xanh sẵn. Code ở 306bc8a không sửa test
 - **Rà soát độc lập:** 0 chặn, 0 nên sửa, 5 ghi chú
 - **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 3074 test, 137 ảnh, `:app:assembleStagingRelease` qua, APK có đủ 21 file mẫu đúng mã băm; 9/9 đột biến mà plan yêu cầu chạy lại đều đỏ đúng test
 - **Lệch so với plan:** đột biến áp bằng script, trả lại bằng `git checkout`. Không lệch về code

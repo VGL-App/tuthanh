@@ -3658,7 +3658,7 @@ fun WordRow(syllables: List<ToneSyllable>, title: String, modifier: Modifier = M
 - **Kết quả:** đã merge (9940850)
 - **Nhánh, PR:** `claude/T-010-ket-qua-va-tab`, PR #22
 - **Đã làm:** thành phần của màn kết quả, trạng thái tải, lỗi, trống, thanh tab và trang catalog; `ProgressBar` dừng đúng ở phần đã qua. 57 file, đúng mục 3.2, code và test trùng từng byte với khối code của plan
-- **Test viết trước:** 82 test ở a47980e, 61 đỏ đúng lý do, 21 xanh sẵn như plan ghi. Code ở 988f591 không sửa test; ảnh ở 0b541b1
+- **Test viết trước:** 82 test trong bộ lọc (72 mới) ở a47980e, 61 đỏ đúng lý do, 21 xanh sẵn như plan ghi. Code ở 988f591 không sửa test; ảnh ở 0b541b1
 - **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú; 13 ảnh ghi lại so từng điểm ảnh, chỉ khác ở thanh tiến độ
 - **Kết quả CI:** xanh ngay vòng đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 2992 test, 128 ảnh, `:app:assembleStagingRelease` qua; 20/20 đột biến mà mục 4 yêu cầu chạy lại đều đỏ đúng test
 - **Lệch so với plan:** commit ảnh trước khi chạy `check.sh`; đột biến áp bằng script, trả lại bằng `git checkout`
