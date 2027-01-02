@@ -112,9 +112,11 @@ Tiêu chí chấp nhận:
 | Máy đã có phiên mà chưa có mốc đã xong, ví dụ thoát giữa phần mở đầu, hay đã học từ trước khi bật tính năng | Hỏi máy chủ một lần: đã xong thì vào trang Học, chưa thì hiện phần mở đầu từ màn mục tiêu |
 
 - [ ] Khi ở một tình huống trong bảng thì app làm đúng cột bên phải. Mỗi dòng là một tiêu chí riêng, có test riêng.
-- [ ] Khi máy chưa có mốc và chưa có giá trị Remote Config nào thì app ở màn loading, chờ giá trị đầu tiên tối đa 5 giây tính từ lúc màn này hiện, rồi mới xét cờ. Chờ cùng lúc với các việc chuẩn bị khác, không hiện popup. Màn loading hiện cả khi cờ của chính nó chưa bật.
-- [ ] Khi hết 5 giây hay tải cấu hình lỗi thì app vào trang Học và không ghi mốc. Lần mở sau mà người học chưa có tiến độ thì xét lại từ đầu.
-- [ ] Khi phải hỏi máy chủ thì app vẫn ở màn loading, chờ tối đa 10 giây. Hết giờ hay máy chủ lỗi thì vào trang Học, không ghi mốc, lần mở sau hỏi lại. Lỗi kết nối hay hết giờ thì popup mất mạng chung hiện trên trang Học, không hiện trên màn loading (spec `network`, KB-1).
+- [ ] Khi máy chưa có mốc mà chưa biết cờ mở đầu bật hay tắt (bản build không bật sẵn, máy chưa có giá trị Remote Config nào) thì app phải chờ cấu hình rồi mới xét cờ. Bản build đã bật sẵn cờ thì không chờ vì cờ này.
+- [ ] Khi `feature_loading_enabled` đang bật thì việc chờ theo nguyên spec `loading`: lỗi thì báo và có "Thử lại", không có mốc 5 giây; xong màn loading mới xét phần mở đầu.
+- [ ] Khi `feature_loading_enabled` tắt hay chưa biết thì app hiện màn loading chỉ để chờ cấu hình, tối đa 5 giây. Lần chờ này không tải file, không có thời gian tối thiểu 2 giây, không ghi sự kiện `loading_completed`, không hiện popup.
+- [ ] Khi lần chờ riêng đó hết 5 giây hay lỗi thì app vào trang Học và không ghi mốc. Lần mở sau mà người học chưa có tiến độ thì xét lại từ đầu.
+- [ ] Khi phải hỏi máy chủ thì app vẫn ở màn loading, chờ tối đa 10 giây. Hết giờ hay máy chủ lỗi thì vào trang Học, không ghi mốc, lần mở sau hỏi lại. Popup mất mạng chung không hiện trên màn loading (spec `network`, KB-1); nó hiện trên trang Học khi máy mất mạng, hay khi chính trang Học tải lỗi kết nối. Trang Học tải được thì không có popup. Lâu nhất người học chờ 15 giây, chỉ ở lần đầu khi mạng rất chậm.
 - [ ] Khi trang Học đã hiện thì phần mở đầu không tự chen vào trong lần mở đó, trừ các việc người học tự làm ở dòng đăng xuất, xóa tài khoản của bảng.
 
 ### KB-5. Người đã có tài khoản đăng nhập ở màn đầu
@@ -219,7 +221,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi có kết quả thì dòng đầu nói việc nên làm: "Nên bắt đầu từ chặng 2", kèm tên chặng. Mọi chữ trên màn không dùng "trượt", "kém", "chưa đạt", "sai", và không dùng màu báo lỗi.
 - [ ] Khi đọc phần lý do thì mỗi chặng đã kiểm có một câu nói rõ nghĩa của con số, theo bảng dưới, để không hiểu ngược rằng đúng 2/6 câu ở chặng 2 là giỏi chặng 2.
 - [ ] Khi bấm "Học chặng 2" thì vào thẳng bài đầu của chặng 2. Trang Học ghi chặng 1 là "Đã vượt" và mọi bài của chặng 1 mở (spec `path`, KB-1).
-- [ ] Khi bấm "Bắt đầu từ chặng 1" thì vào bài 1, và lộ trình như của người mới: chặng 2 mở khi học xong hay thi vượt chặng 1. Cạnh nút này có câu nói trước điều đó: "Chặng 2 sẽ khóa lại tới khi bạn xong chặng 1." Không hỏi lại.
+- [ ] Khi bấm "Bắt đầu từ chặng 1" thì vào bài 1, và lộ trình như của người mới: chặng 2 mở khi học xong hay thi vượt chặng 1. Cạnh nút này có câu nói trước điều đó: "Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng." Bài thi vượt đã có thì câu này thêm "hay thi vượt". Không hỏi lại.
 - [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi.
 
 Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên.
@@ -241,7 +243,7 @@ Trường hợp đặc biệt:
 - [ ] Khi bấm nút quay lại của máy ở màn này thì vào trang Học theo chặng được xếp. Tắt app thì lần mở sau cũng vậy, không phải làm lại.
 - [ ] Khi máy chủ cho biết người học đã có tiến độ thì không hiện màn kết quả: app vào trang Học kèm câu giải thích như KB-6.
 - [ ] Khi bấm "Bắt đầu từ chặng 1" mà không lưu được thì như KB-6; "Học chặng 2" vẫn bấm được.
-- [ ] Khi lần lưu đó lỗi mà không rõ máy chủ đã lưu hay chưa (lỗi kết nối, hết giờ, máy chủ lỗi), rồi người học bấm "Học chặng 2", thì app xác nhận lại chặng được xếp với máy chủ trước khi vào bài. Nút hiện đang xử lý; lỗi thì như KB-6. Bấm quay lại thì vào trang Học theo chỗ máy chủ đang giữ. Không bao giờ mở bài của chặng đang khóa. Các trường hợp khác "Học chặng 2" vào bài ngay, không chờ.
+- [ ] Khi còn một lần lưu "học từ bài 1" không rõ máy chủ đã lưu hay chưa (lỗi kết nối, hết giờ, máy chủ lỗi), dù bấm ở màn kết quả hay ở màn "Chưa xếp được chặng" (KB-12), rồi người học bấm "Học chặng 2", thì app xác nhận lại chặng được xếp với máy chủ trước khi vào bài. Nút hiện đang xử lý; lỗi thì như KB-6. Bấm quay lại thì vào trang Học theo chỗ máy chủ đang giữ. Không bao giờ mở bài của chặng đang khóa. Các trường hợp khác "Học chặng 2" vào bài ngay, không chờ.
 - [ ] Khi làm xong bài kiểm tra thì số phút hôm nay vẫn là 0, chuỗi ngày không tăng, và không có câu nào vào ôn tập hay sổ lỗi sai.
 
 ### KB-12. Chưa xếp được chặng
@@ -339,7 +341,7 @@ Trạng thái có trong kịch bản mà chưa có màn thiết kế, dựng b�
 | Dữ liệu | Mục đích | Giữ trong bao lâu |
 | --- | --- | --- |
 | Mốc "đã xong phần mở đầu", gắn với người học | Không hỏi máy chủ ở mỗi lần mở app | Tới khi đăng xuất, xóa tài khoản, mất hẳn phiên hay xóa dữ liệu app |
-| Mức đang chọn, mã bộ câu, các câu đã trả lời, kết quả xếp chặng, việc lưu "Bắt đầu từ chặng 1" chưa rõ kết quả | Trở lại đúng chỗ khi hệ thống đóng app | Chỉ trong trạng thái tạm mà hệ thống giữ cho màn hình; tắt hẳn app là mất |
+| Mức đang chọn, mã bộ câu, các câu đã trả lời, kết quả xếp chặng, mã của mọi lần lưu chỗ bắt đầu chưa rõ kết quả | Trở lại đúng chỗ khi hệ thống đóng app | Chỉ trong trạng thái tạm mà hệ thống giữ cho màn hình; tắt hẳn app là mất |
 | Phiên khách và khóa chống trùng khi tạo khách | Theo ADR-1003 | Theo ADR-1003 |
 
 **Dữ liệu cá nhân đi qua:** mục tiêu ngày, câu trả lời bài kiểm tra và chặng được xếp, gắn với mã khách hay tài khoản. Không hỏi tên, tuổi, email, lý do học, vị trí, danh bạ. Không ghi câu trả lời, mã khách hay mã bộ câu vào log. Xóa dữ liệu hay xóa tài khoản thì máy chủ xóa cả ba thứ trên (ADR-1003). Data safety khai phần này cùng tiến độ học.
@@ -381,7 +383,7 @@ Năm lời gọi mới. Cột lỗi chỉ ghi lỗi riêng; lỗi mạng, 401, 4
 | a. Hỏi trạng thái mở đầu | Không có | `completed`, `dailyGoalMinutes` | Không có |
 | b. Lưu chỗ bắt đầu: bài 1, hay chặng đã xếp | `requestId`, `dailyGoalMinutes`, `placementId`, `supersedes` | Chỗ bắt đầu | `invalid_goal`, `placement_expired` |
 | c. Lấy bài kiểm tra | `supportedTypes`; thêm `placementId` khi lấy lại bộ câu cũ | Bộ câu | `placement_unavailable`, `placement_expired` |
-| d. Nộp bài kiểm tra | `placementId`, `dailyGoalMinutes`, `results`, `omitted` | Chỗ bắt đầu, kèm lý do | `placement_expired`, `incomplete_placement`, `invalid_goal` |
+| d. Nộp bài kiểm tra | `placementId`, `dailyGoalMinutes`, `results`, `omitted`, `supersedes` | Chỗ bắt đầu, kèm lý do | `placement_expired`, `incomplete_placement`, `invalid_goal` |
 | e. Đổi mục tiêu ngày, cho Cài đặt của `profile` | `requestId`, `dailyGoalMinutes` | `dailyGoalMinutes` | `invalid_goal` |
 
 Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trường `onboardingCompleted`, để app biết về trang Học hay làm tiếp phần mở đầu.
@@ -391,7 +393,7 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 **b. Lưu chỗ bắt đầu.**
 
 ```json
-{ "requestId": "0c9f5a52-5f0e-4c57-9d5e-7f6f0a8a1b11", "dailyGoalMinutes": 10, "placementId": null, "supersedes": null }
+{ "requestId": "0c9f5a52-5f0e-4c57-9d5e-7f6f0a8a1b11", "dailyGoalMinutes": 10, "placementId": null, "supersedes": [] }
 ```
 
 ```json
@@ -407,7 +409,7 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 - `placementId` có giá trị: chọn lại chặng mà lời gọi d đã xếp cho mã đó, kể cả khi bộ câu đã hết hạn. Chỉ dùng để xác nhận lại khi lần lưu "Bắt đầu từ chặng 1" lỗi không rõ kết quả (KB-11). Mã chưa có kết quả thì trả `placement_expired`.
 - Lời gọi b và d chỉ đặt hay bỏ trạng thái vượt do chính bài kiểm tra đầu vào tạo ra, không đụng chặng đã vượt bằng thi (spec `path`, KB-10).
 - Người học đã có tiến độ: lưu mục tiêu, không đổi chỗ học, trả `startApplied` là `false`. App vào trang Học kèm câu giải thích (KB-6).
-- `supersedes` là `requestId` của lần chọn trước mà app chưa biết kết quả, khi người học chọn khác đi; không có thì `null`. Lời gọi cũ đó tới máy chủ sau thì máy chủ không áp nữa và trả chỗ bắt đầu hiện tại, nên lựa chọn sau cùng luôn thắng.
+- `supersedes` là danh sách mọi lần chọn trước mà app chưa biết kết quả: `requestId` của lời gọi b, `placementId` của lời gọi d. Không có thì danh sách rỗng. Lời gọi d cũng có trường này. Lời gọi đã bị nêu tên mà tới máy chủ sau thì máy chủ không áp nữa và trả chỗ bắt đầu hiện tại, nên lựa chọn sau cùng luôn thắng. Riêng bài kiểm tra tới sau vẫn được chấm và giữ kết quả, chỉ không đổi chỗ học.
 - Gửi lại cùng `requestId` thì trả đúng câu trả lời cũ. Người học đổi mức rồi chạm lại thì app dùng `requestId` mới.
 
 **c. Lấy bài kiểm tra.** `words` và `exercises` đúng dạng ở mục 2 và 3 của `lesson-contract.md`. Mẫu rút gọn còn một câu mỗi chặng; bộ thật có 6 câu mỗi chặng:
@@ -501,7 +503,8 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
     { "exerciseId": "p01", "outcome": "correct", "answer": ["a"] },
     { "exerciseId": "p07", "outcome": "not_learned", "answer": [] }
   ],
-  "omitted": []
+  "omitted": [],
+  "supersedes": []
 }
 ```
 
@@ -543,7 +546,7 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 
 **Khi gộp khách vào tài khoản Google** (ADR-1003, mục 4): tài khoản đã xong phần mở đầu thì giữ mục tiêu của tài khoản; chưa xong thì nhận mục tiêu và chỗ bắt đầu của khách. Chặng đã vượt ở bên nào cũng được giữ là đã vượt.
 
-**Bản giả phải làm được:** người mới chưa có tiến độ, khác với lộ trình mẫu đang có sẵn vài bài đã xong; nhớ mục tiêu và chỗ bắt đầu qua các lần mở app; từng `reason` ở trên; tài khoản đã xong và chưa xong; lỗi mạng, lỗi máy chủ và từng mã lỗi riêng; `startApplied` là `false`; người chỉ mới vượt chặng bằng thi; mất câu trả lời sau khi máy chủ đã lưu. Phải có test "mất câu trả lời của 'Bắt đầu từ chặng 1' rồi bấm 'Học chặng 2'".
+**Bản giả phải làm được:** người mới chưa có tiến độ, khác với lộ trình mẫu đang có sẵn vài bài đã xong; nhớ mục tiêu và chỗ bắt đầu qua các lần mở app; từng `reason` ở trên; tài khoản đã xong và chưa xong; lỗi mạng, lỗi máy chủ và từng mã lỗi riêng; `startApplied` là `false`; người chỉ mới vượt chặng bằng thi; mất câu trả lời sau khi máy chủ đã lưu. Phải có test cho ba chuỗi: mất câu trả lời của "Bắt đầu từ chặng 1" rồi bấm "Học chặng 2"; mất câu trả lời của bài nộp, rồi của "Học từ bài 1", rồi "Gửi lại" và "Học chặng 2"; bài nộp tới máy chủ sau khi "Học từ bài 1" đã lưu.
 
 ## 7. File tĩnh trên R2
 
@@ -613,7 +616,7 @@ Số lát ở đây là của `onboarding`. Mỗi lát chạy được trên b�
 
 | Lát | Nội dung | Kịch bản | Cần có trước |
 | --- | --- | --- | --- |
-| 1 | Một màn: chọn mục tiêu rồi "Học bài 1" vào thẳng bài. Lời gọi a và b, mốc trên máy, hai cờ, máy chủ giả cho người mới. Chờ cấu hình từ xa ở màn loading: đổi `LoadingViewModel` của `:feature:loading` và chỗ `:app` chọn màn sau loading. Chưa có lối đăng nhập và dòng "Đổi trong Cài đặt" | KB-1, KB-2, KB-4, KB-6, KB-7, KB-14, trừ các tiêu chí ở bảng dưới | `path` lát 1 và `lesson` lát 1 đã nối với nhau (T-020) |
+| 1 | Một màn: chọn mục tiêu rồi "Học bài 1" vào thẳng bài. Lời gọi a và b, mốc trên máy, hai cờ, máy chủ giả cho người mới. Chờ cấu hình từ xa ở màn loading: đổi `LoadingViewModel` của `:feature:loading`, chỗ `:app` chọn màn sau loading, và `:core:config` để phân biệt "chưa biết" với "tắt". Chưa có lối đăng nhập và dòng "Đổi trong Cài đặt" | KB-1, KB-2, KB-4, KB-6, KB-7, KB-14, trừ các tiêu chí ở bảng dưới | `path` lát 1 và `lesson` lát 1 đã nối với nhau (T-020) |
 | 2 | Màn điểm bắt đầu; bài kiểm tra từ tải tới xếp chặng, lời gọi c và d, cách chạy mới trong `:core:exercise`; thoát có hỏi lại | KB-3, KB-8, KB-9, KB-10, KB-11, KB-12 và phần lát 1 để lại, trừ các tiêu chí ở bảng dưới | `onboarding` lát 1; dạng chọn nghĩa và đúng sai (T-014, T-022); `path` lát 2 (T-023) để có lộ trình nhiều chặng và chặng "Đã vượt", mà T-023 cần `lesson` lát 2 |
 | 3 | Làm tiếp sau khi hệ thống đóng app, bộ câu hết hạn | Phần lát 2 để lại ở KB-10 và KB-12 | `onboarding` lát 2 |
 | 4 | Lối đăng nhập ở màn đầu, phần mở đầu sau đăng xuất và xóa tài khoản, dòng "Đổi trong Cài đặt" | KB-5, phần còn lại của KB-4 và KB-2 | `onboarding` lát 1; phần đăng nhập và Cài đặt của feature `profile` |
@@ -636,13 +639,14 @@ KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu hỏi 
 
 - ADR-1001, ADR-1003, ADR-1005, ADR-1006: đã `accepted`. Chưa thấy cần ADR mới.
 - Spec `profile`, chưa viết: màn đăng nhập trả về kết quả cho phần mở đầu, mục sửa mục tiêu ngày trong Cài đặt.
-- Spec `loading`: thêm việc chờ ở KB-4 khi làm lát 1.
+- Spec `loading`, KB-4 ("mở thẳng vào màn hình chính" khi cờ tắt): thêm lần chờ cấu hình riêng của phần mở đầu, khi làm lát 1.
 - Lộ trình đọc mục tiêu và chặng đã vượt từ máy chủ, nên spec `path` không phải đổi.
 
 ### Điều kiện phát hành
 
 Không chặn việc viết code với dữ liệu giả. Thiếu một điều thì chưa mở cờ cho người dùng thật:
 
+- Chốt màn đích khi cấu hình từ xa chưa tải được ở lần mở đầu: `feature_path_enabled` lúc đó cũng chưa biết, nên bản production không được rơi về màn mẫu.
 - `feature_onboarding_enabled`: máy chủ thật có lời gọi a và b; lát 4 đã xong, để người đổi máy đăng nhập được ngay; có trang chính sách riêng tư và địa chỉ của nó đã khai trong app; người rành luật đã xem dòng báo về dữ liệu (câu hỏi 1); đã thử bản cài mới với cờ chỉ bật từ xa, thấy màn mục tiêu ở lần mở đầu tiên.
 - `feature_placement_enabled`: máy chủ thật có lời gọi c và d; thi vượt chặng đã có và đang bật, để người bị xếp thấp có lối đi tiếp; có nội dung thật của ít nhất hai chặng; kho câu kiểm tra đã được người biết tiếng Trung duyệt. Mốc nội dung đầu tiên mới có một chặng, nên cờ này có thể mở sau cờ trên.
 
