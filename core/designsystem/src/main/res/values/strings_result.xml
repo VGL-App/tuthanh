@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts of ScoreGauge, on the result of a lesson and on a lesson locked by its score. Both are whole percents. -->
+    <string name="result_gauge_yours">You scored %1$d%%</string>
+    <string name="result_gauge_required">%1$d%% needed</string>
+    <string name="result_gauge_description">Scored %1$d%%, %2$d%% needed</string>
+</resources>
