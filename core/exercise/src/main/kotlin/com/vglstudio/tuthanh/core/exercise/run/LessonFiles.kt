@@ -58,6 +58,16 @@ class LessonFiles(
         missing.forEach(::download)
     }
 
+    /**
+     * The file is here but cannot be played. For the learner that is the same as a file that did not come, so from now
+     * on it is missing: [retry] asks [RemoteAssets] for it again.
+     */
+    internal fun reject(path: AssetPath) {
+        if (state.value.of(path) !is FileState.Ready) return
+        logger.warn(TAG, "Lesson ${lesson.id}: a file cannot be played")
+        set(path, FileState.Missing(AssetFailureReason.OTHER))
+    }
+
     /** "Tải lại bài": downloads only what [questions] still need. Returns the ids of those that can be asked now. */
     suspend fun reload(questions: List<Exercise>): Set<String> {
         questions.flatMap { it.requiredFiles }.distinct().mapNotNull(::download).joinAll()
@@ -113,6 +123,6 @@ sealed interface FileState {
 
     data class Ready(val file: File) : FileState
 
-    /** [reason] is `NETWORK` for a lost connection; any other reason opens no dialog. */
+    /** Not here, or here but broken. [reason] is `NETWORK` for a lost connection; any other reason opens no dialog. */
     data class Missing(val reason: AssetFailureReason) : FileState
 }

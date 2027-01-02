@@ -1,5 +1,7 @@
 package com.vglstudio.tuthanh.core.exercise.question
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,11 +12,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -34,6 +39,7 @@ import com.vglstudio.tuthanh.core.api.Word
 import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
 import com.vglstudio.tuthanh.core.designsystem.component.ToneWordHeadline
 import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
+import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
 import com.vglstudio.tuthanh.core.exercise.run.AnswerFeedback
 import com.vglstudio.tuthanh.core.exercise.run.LessonFilesState
 import com.vglstudio.tuthanh.core.exercise.run.LessonProgress
@@ -90,14 +96,34 @@ internal open class FakeChoice : ExerciseType<ChooseMeaningExercise> {
 
     @Composable
     override fun Content(question: Question<ChooseMeaningExercise>) {
+        (question.exercise.prompt as? MeaningPrompt.Listen)?.let { return Listening(question, it) }
         QuestionTitle("Từ này nghĩa là gì?")
         question.exercise.wordIds.mapNotNull { question.words[it] }.forEach { word ->
-            ToneWordHeadline(
-                syllables = word.toneSyllables,
-                showPinyin = question.showPinyin,
-                feedbackOpen = question.feedback != null,
-                trailing = { word.audio?.let { SoundButton(question.audio, Sound(it), name = "Nghe") } },
-            )
+            SoundsWithNotice(question.audio, listOfNotNull(word.audio?.let { Sound(it) })) {
+                ToneWordHeadline(
+                    syllables = word.toneSyllables,
+                    showPinyin = question.showPinyin,
+                    feedbackOpen = question.feedback != null,
+                    trailing = { word.audio?.let { SoundButton(question.audio, Sound(it), name = "Nghe") } },
+                )
+            }
+        }
+        AnswerOptions(question) { Text(question.exercise.labelOf(it)) }
+    }
+
+    /** Both buttons a question can have for one file. */
+    @Composable
+    private fun Listening(question: Question<ChooseMeaningExercise>, prompt: MeaningPrompt.Listen) {
+        QuestionTitle("Nghe rồi chọn nghĩa")
+        val sounds = listOf(Sound(prompt.audio), Sound(prompt.audio, slow = true))
+        SoundsWithNotice(question.audio, sounds) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                SoundButton(question.audio, sounds.first())
+                SoundTextButton(question.audio, sounds.last())
+            }
         }
         AnswerOptions(question) { Text(question.exercise.labelOf(it)) }
     }
@@ -142,6 +168,8 @@ internal fun RunningFrame(
     words: Map<String, Word> = mapOf(thing.id to thing),
     actions: MutableList<QuestionAction> = mutableListOf(),
     fontScale: Float = 1f,
+    files: LessonFilesState = LessonFilesState(),
+    audioOf: @Composable (Exercise) -> QuestionAudio = { QuestionAudio.None },
 ) {
     val state by run.state.collectAsState()
     val stage = state.stage as? LessonStage.Asking ?: return
@@ -159,11 +187,14 @@ internal fun RunningFrame(
                         is QuestionAction.Check -> run.answer(action.exerciseId, action.answer)
                         is QuestionAction.Retry -> run.retry()
                         is QuestionAction.Next -> run.next(action.exerciseId)
+                        is QuestionAction.Skip -> run.skipForMissingFile(action.exerciseId)
                     }
                 },
                 onExit = {},
                 pinyinShown = pinyinShown,
                 onPinyinShownChange = { pinyinShown = it },
+                files = files,
+                audio = audioOf(stage.exercise),
             )
         }
     }
@@ -191,6 +222,7 @@ internal fun StillFrame(
     words: List<Word> = listOf(thing),
     types: ExerciseTypeRegistry = fakeTypes,
     files: LessonFilesState = LessonFilesState(),
+    audio: QuestionAudio = ReadyAudio,
     windowInsets: WindowInsets = WindowInsets(top = 24.dp, bottom = 24.dp),
 ) {
     CompositionLocalProvider(LocalDensity provides Density(density = 3f, fontScale = fontScale)) {
@@ -204,13 +236,18 @@ internal fun StillFrame(
                 onExit = {},
                 pinyinShown = true,
                 onPinyinShownChange = {},
-                audio = ReadyAudio,
                 files = files,
+                audio = audio,
                 windowInsets = windowInsets,
             )
         }
     }
 }
+
+/** The live region of the answer. The other ones, under the buttons to listen, scroll with the question. */
+internal val panelRegion =
+    SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite) and
+        !hasAnyAncestor(hasScrollAction())
 
 /** Waits until the main button takes taps again. */
 internal fun ComposeTestRule.passTapGuard() = mainClock.advanceTimeBy(600)

@@ -1,8 +1,5 @@
 package com.vglstudio.tuthanh.core.exercise.question
 
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -36,8 +33,6 @@ class SmallScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val panel = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
-
     private fun show(stage: LessonStage.Asking) = composeRule.setContent { StillFrame(stage, fontScale = 2f) }
 
     /** All of the button is on screen, above the navigation bar, and not pressed flat. */
@@ -53,7 +48,7 @@ class SmallScreenTest {
     /** At least a third of the room between the bar and the bottom is left to scroll the question in. */
     private fun assertQuestionHasRoom() {
         val screen = composeRule.onRoot().getUnclippedBoundsInRoot()
-        val panelTop = composeRule.onNode(panel).getUnclippedBoundsInRoot().top.value
+        val panelTop = composeRule.onNode(panelRegion).getUnclippedBoundsInRoot().top.value
         val room = panelTop - BARS_ON_TOP
         assertTrue("room is $room", room >= (screen.bottom.value - BARS_ON_TOP) / 3 - 1)
     }

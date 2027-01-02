@@ -4,6 +4,9 @@
     <string name="exercise_action_check">Check</string>
     <string name="exercise_action_continue">Continue</string>
     <string name="exercise_action_retry">Try again</string>
+    <string name="exercise_action_listen">Listen</string>
+    <string name="exercise_action_listen_slow">Listen slowly</string>
+    <string name="exercise_action_skip_question">Skip this question</string>
     <string name="exercise_feedback_wrong_first">Not quite, try again</string>
     <string name="exercise_feedback_wrong_final">Not quite. Answer: %1$s</string>
 </resources>

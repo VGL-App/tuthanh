@@ -52,7 +52,7 @@ internal fun Question<*>.stateOf(optionId: String): AnswerState {
     }
 }
 
-/** What the main button asks for. Each names the question the button was drawn for, see `LessonRun`. */
+/** What a button at the bottom asks for. Each names the question the button was drawn for, see `LessonRun`. */
 sealed interface QuestionAction {
     val exerciseId: String
 
@@ -61,4 +61,7 @@ sealed interface QuestionAction {
     data class Retry(override val exerciseId: String) : QuestionAction
 
     data class Next(override val exerciseId: String) : QuestionAction
+
+    /** "Bỏ qua câu này": give it to `LessonRun.skipForMissingFile`. */
+    data class Skip(override val exerciseId: String) : QuestionAction
 }

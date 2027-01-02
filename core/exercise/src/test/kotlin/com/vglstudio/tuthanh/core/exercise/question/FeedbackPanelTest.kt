@@ -1,9 +1,6 @@
 package com.vglstudio.tuthanh.core.exercise.question
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.intl.LocaleList
@@ -28,13 +25,11 @@ class FeedbackPanelTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val panel = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
-
-    private fun panelTexts() = composeRule.onNode(panel, useUnmergedTree = true).fetchSemanticsNode().texts()
+    private fun panelTexts() = composeRule.onNode(panelRegion, useUnmergedTree = true).fetchSemanticsNode().texts()
 
     private fun assertPanelSays(vararg texts: String) = assertEquals(texts.toList(), panelTexts().map { it.text })
 
-    private fun panelHeight() = composeRule.onNode(panel).getUnclippedBoundsInRoot().height.value
+    private fun panelHeight() = composeRule.onNode(panelRegion).getUnclippedBoundsInRoot().height.value
 
     @Test
     fun correct_explains() {

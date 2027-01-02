@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -37,12 +38,14 @@ class AudioButtonTest {
         AudioButtonState.entries.forEach { AudioButton(it, { clicks += it }, Modifier.testTag(it.name)) }
         AudioButton(AudioButtonState.Idle, {}, Modifier.testTag(SAMPLE), contentDescription = "Nghe giọng mẫu")
         AudioButton(AudioButtonState.Failed, {}, Modifier.testTag(SLOW), contentDescription = "Nghe chậm")
+        AudioButton(AudioButtonState.Failed, {}, Modifier.testTag(EXPLAINED), failureInView = true)
     }
 
     @Test
     fun everyState_hasItsSizeColorsAndIcon() {
         val window = composeRule.drawWindow()
         val expected = mapOf(
+            AudioButtonState.Loading to "#DFE4FF",
             AudioButtonState.Idle to "#DFE4FF",
             AudioButtonState.Playing to "#2338DB",
             AudioButtonState.Failed to "#FFFFFF",
@@ -54,7 +57,7 @@ class AudioButtonTest {
             // Where the icon, 24 dp in the middle, differs from the ground.
             (16..39).flatMap { y -> (16..39).map { x -> hexOf(button.pixelAt(window, x.dp, y.dp)) != ground } }
         }
-        assertEquals("three different icons", 3, shapes.toSet().size)
+        assertEquals("four different icons", 4, shapes.toSet().size)
         // The stop icon is a filled square.
         assertEquals("#FFFFFF", hexOf(composeRule.onNodeWithTag("Playing").pixelAt(window, 28.dp, 28.dp)))
     }
@@ -67,21 +70,27 @@ class AudioButtonTest {
             button.assertContentDescriptionEquals(name)
             assertEquals("$tag state", state, button.spokenState())
         }
+        check("Loading", "Nghe", "Đang tải")
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            .assertDoesNotExist()
         check("Idle", "Nghe", null)
         check("Playing", "Nghe", "Đang phát")
         check("Failed", "Thử lại, Nghe", "Chưa tải được tiếng")
         check(SLOW, "Thử lại, Nghe chậm", "Chưa tải được tiếng")
+        check(EXPLAINED, "Thử lại, Nghe", null)
         check(SAMPLE, "Nghe giọng mẫu", null)
     }
 
     @Test
-    fun everyState_takesTaps() {
+    fun everyState_takesTaps_exceptLoading() {
         AudioButtonState.entries.forEach { composeRule.onNodeWithTag(it.name).performClick() }
-        assertEquals(AudioButtonState.entries.toList(), clicks)
+        assertEquals(listOf(AudioButtonState.Idle, AudioButtonState.Playing, AudioButtonState.Failed), clicks)
+        composeRule.onNodeWithTag("Loading").assertIsNotEnabled()
     }
 
     private companion object {
         const val SAMPLE = "sample"
         const val SLOW = "slow"
+        const val EXPLAINED = "explained"
     }
 }
