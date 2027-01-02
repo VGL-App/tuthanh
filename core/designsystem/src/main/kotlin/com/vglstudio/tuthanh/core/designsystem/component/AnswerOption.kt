@@ -1,7 +1,38 @@
 package com.vglstudio.tuthanh.core.designsystem.component
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import com.vglstudio.tuthanh.core.designsystem.R
+import com.vglstudio.tuthanh.core.designsystem.theme.AppTheme
+import com.vglstudio.tuthanh.core.designsystem.theme.Radius
+import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
+import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
+import com.vglstudio.tuthanh.core.designsystem.theme.StrokeWidth
 
 /** What an [AnswerOption] shows. The three states with a result also have a word and an icon, never only a color. */
 enum class AnswerState {
@@ -30,8 +61,9 @@ fun AnswerOption(
     state: AnswerState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    enabled: Boolean = state.canBeChosen,
 ) {
+    AnswerOption(state = state, onClick = onClick, modifier = modifier, enabled = enabled) { Text(text = text) }
 }
 
 /**
@@ -44,7 +76,85 @@ fun AnswerOption(
     state: AnswerState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    enabled: Boolean = state.canBeChosen,
     content: @Composable () -> Unit,
 ) {
+    val look = state.look()
+    val shape = RoundedCornerShape(Radius.md)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.answer)
+            .clip(shape)
+            .background(look.container)
+            .border(look.borderWidth, look.border, shape)
+            .selectable(
+                selected = state.isChosen,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            // Compose draws the border inside the option; the design adds it to the padding.
+            .padding(horizontal = Spacing.md + look.borderWidth, vertical = Spacing.sm + look.borderWidth),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides look.content) {
+            Box(modifier = Modifier.weight(1f)) {
+                ProvideTextStyle(MaterialTheme.typography.titleSmall, content)
+            }
+            state.mark?.let { ResultMark(it) }
+        }
+    }
+}
+
+@Composable
+private fun ResultMark(mark: Mark) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        Text(text = stringResource(mark.text), style = MaterialTheme.typography.labelMedium)
+        Icon(
+            painter = painterResource(if (mark.right) R.drawable.ic_check else R.drawable.ic_close),
+            // "Your answer" alone does not say that it is wrong; the words of the other two do say they are right.
+            contentDescription = if (mark.right) null else stringResource(R.string.exercise_answer_wrong_description),
+            modifier = Modifier.size(Sizes.icon),
+        )
+    }
+}
+
+private class Mark(@param:StringRes val text: Int, val right: Boolean)
+
+private class AnswerLook(val container: Color, val content: Color, val border: Color, val borderWidth: Dp)
+
+private val AnswerState.canBeChosen: Boolean
+    get() = this == AnswerState.Default || this == AnswerState.Selected
+
+private val AnswerState.isChosen: Boolean
+    get() = this == AnswerState.Selected || this == AnswerState.Correct || this == AnswerState.Wrong
+
+private val AnswerState.mark: Mark?
+    get() = when (this) {
+        AnswerState.Correct -> Mark(R.string.exercise_feedback_correct, right = true)
+        AnswerState.Solution -> Mark(R.string.exercise_answer_correct, right = true)
+        AnswerState.Wrong -> Mark(R.string.exercise_answer_yours, right = false)
+        AnswerState.Default, AnswerState.Selected, AnswerState.Faded -> null
+    }
+
+@Composable
+private fun AnswerState.look(): AnswerLook {
+    val scheme = MaterialTheme.colorScheme
+    val app = AppTheme.colors
+    return when (this) {
+        AnswerState.Default -> AnswerLook(scheme.surface, scheme.onSurface, scheme.outline, StrokeWidth.hair)
+
+        AnswerState.Selected ->
+            AnswerLook(scheme.primaryContainer, scheme.onPrimaryContainer, scheme.primary, StrokeWidth.thin)
+
+        AnswerState.Correct, AnswerState.Solution ->
+            AnswerLook(app.successContainer, app.onSuccessContainer, app.success, StrokeWidth.thin)
+
+        AnswerState.Wrong -> AnswerLook(scheme.errorContainer, scheme.onErrorContainer, scheme.error, StrokeWidth.thin)
+
+        AnswerState.Faded ->
+            AnswerLook(scheme.surfaceVariant, scheme.onSurfaceVariant, scheme.surfaceVariant, StrokeWidth.hair)
+    }
 }
