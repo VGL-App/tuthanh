@@ -42,6 +42,7 @@ fun ToneWord(
     showPinyin: Boolean = true,
     color: Color = MaterialTheme.colorScheme.onBackground,
     hanziScale: Float = LocalHanziScale.current,
+    wordLengths: List<Int> = listOf(syllables.size),
 ) {
     val spoken = spokenHanzi(
         hanzi = syllables.joinToString("") { it.hanzi },

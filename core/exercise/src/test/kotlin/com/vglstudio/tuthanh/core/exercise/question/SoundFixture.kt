@@ -91,11 +91,12 @@ internal class LessonInViewModel(vararg exercises: Exercise) {
 }
 
 @Composable
-internal fun SoundingFrame(lesson: LessonInViewModel) {
+internal fun SoundingFrame(lesson: LessonInViewModel, types: ExerciseTypeRegistry = fakeTypes) {
     val files by lesson.files.state.collectAsState()
     RunningFrame(
         run = lesson.run,
         files = files,
+        types = types,
         audioOf = { rememberQuestionAudio(lesson.sounds, it, files) },
     )
 }

@@ -90,7 +90,7 @@ internal fun meaningOfThing(id: String = "q6", explanation: String? = EXPLANATIO
     answerId = RIGHT,
 )
 
-/** Stands in for the type of T-014, close enough to compare the frame with the design. */
+/** A type for the tests of the frame, which must not depend on how a real type looks. */
 internal open class FakeChoice : ExerciseType<ChooseMeaningExercise> {
     override val type = ExerciseTypes.CHOOSE_MEANING
 
@@ -169,6 +169,7 @@ internal fun RunningFrame(
     actions: MutableList<QuestionAction> = mutableListOf(),
     fontScale: Float = 1f,
     files: LessonFilesState = LessonFilesState(),
+    types: ExerciseTypeRegistry = fakeTypes,
     audioOf: @Composable (Exercise) -> QuestionAudio = { QuestionAudio.None },
 ) {
     val state by run.state.collectAsState()
@@ -180,7 +181,7 @@ internal fun RunningFrame(
                 stage = stage,
                 progress = state.progress,
                 words = words,
-                types = fakeTypes,
+                types = types,
                 onAction = { action ->
                     actions += action
                     when (action) {
@@ -224,6 +225,7 @@ internal fun StillFrame(
     files: LessonFilesState = LessonFilesState(),
     audio: QuestionAudio = ReadyAudio,
     windowInsets: WindowInsets = WindowInsets(top = 24.dp, bottom = 24.dp),
+    pinyinShown: Boolean = true,
 ) {
     CompositionLocalProvider(LocalDensity provides Density(density = 3f, fontScale = fontScale)) {
         AppTheme(darkTheme = darkTheme) {
@@ -234,7 +236,7 @@ internal fun StillFrame(
                 types = types,
                 onAction = {},
                 onExit = {},
-                pinyinShown = true,
+                pinyinShown = pinyinShown,
                 onPinyinShownChange = {},
                 files = files,
                 audio = audio,

@@ -46,6 +46,7 @@ fun AudioButton(
     modifier: Modifier = Modifier,
     contentDescription: String = stringResource(R.string.exercise_listen_description),
     failureInView: Boolean = false,
+    large: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (state) {
