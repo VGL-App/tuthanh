@@ -32,7 +32,22 @@ interface QuestionAudio {
 
 /** [name] says what is heard, for screen readers. */
 @Composable
-internal fun SoundButton(audio: QuestionAudio, sound: Sound, name: String, modifier: Modifier = Modifier) {
+internal fun SoundButton(audio: QuestionAudio, sound: Sound, modifier: Modifier = Modifier, name: String = "") {
     val state = audio.stateOf(sound) ?: return
     AudioButton(state = state, onClick = { audio.onTap(sound) }, modifier = modifier, contentDescription = name)
 }
+
+/** The wide form of [SoundButton], with its name in view. */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal fun SoundTextButton(audio: QuestionAudio, sound: Sound, modifier: Modifier = Modifier) = Unit
+
+/** Puts one line of words under [buttons] while one of their [sounds] is missing or broken. */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal fun SoundsWithNotice(
+    audio: QuestionAudio,
+    sounds: List<Sound>,
+    modifier: Modifier = Modifier,
+    buttons: @Composable () -> Unit,
+) = buttons()

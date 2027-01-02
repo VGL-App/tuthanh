@@ -23,6 +23,8 @@ import com.vglstudio.tuthanh.core.designsystem.theme.Sizes
 import com.vglstudio.tuthanh.core.designsystem.theme.StrokeWidth
 
 enum class AudioButtonState {
+    /** The sound file is still being loaded. The button takes no taps. */
+    Loading,
     Idle,
     Playing,
 
@@ -41,15 +43,16 @@ fun AudioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String = stringResource(R.string.exercise_listen_description),
+    failureInView: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (state) {
-        AudioButtonState.Idle -> colors.primaryContainer to colors.onPrimaryContainer
+        AudioButtonState.Loading, AudioButtonState.Idle -> colors.primaryContainer to colors.onPrimaryContainer
         AudioButtonState.Playing -> colors.primary to colors.onPrimary
         AudioButtonState.Failed -> colors.surface to colors.onSurface
     }
     val icon = when (state) {
-        AudioButtonState.Idle -> R.drawable.ic_volume_up
+        AudioButtonState.Loading, AudioButtonState.Idle -> R.drawable.ic_volume_up
         AudioButtonState.Playing -> R.drawable.ic_stop_fill
         AudioButtonState.Failed -> R.drawable.ic_replay
     }
@@ -57,7 +60,7 @@ fun AudioButton(
     val retry = stringResource(R.string.exercise_listen_retry)
     val spokenName = if (failed) "$retry, $contentDescription" else contentDescription
     val spokenState = when (state) {
-        AudioButtonState.Idle -> null
+        AudioButtonState.Loading, AudioButtonState.Idle -> null
         AudioButtonState.Playing -> stringResource(R.string.exercise_listen_playing)
         AudioButtonState.Failed -> stringResource(R.string.exercise_listen_failed)
     }

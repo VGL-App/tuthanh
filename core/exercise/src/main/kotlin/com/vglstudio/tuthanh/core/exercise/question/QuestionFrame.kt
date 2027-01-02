@@ -54,9 +54,9 @@ fun QuestionFrame(
     onExit: () -> Unit,
     pinyinShown: Boolean?,
     onPinyinShownChange: (Boolean) -> Unit,
+    files: LessonFilesState,
+    audio: QuestionAudio,
     modifier: Modifier = Modifier,
-    audio: QuestionAudio = QuestionAudio.None,
-    files: LessonFilesState = LessonFilesState(),
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
     val exercise = stage.exercise
