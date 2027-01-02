@@ -1,7 +1,7 @@
 ---
 ticket: T-012
 title: Module core:exercise, khung câu hỏi
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -2606,8 +2606,20 @@ Nhìn bằng mắt thì bố cục khớp. Ngoài các khác biệt ở mục 3.
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-03.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-03, phiên bản plan 1
+
+- **Kết quả:** đã merge (887411f)
+- **Nhánh, PR:** `claude/T-012-khung-cau-hoi`, PR #23
+- **Đã làm:** khung câu hỏi, bảng phản hồi và chỗ cắm dạng câu (`ExerciseType` qua Hilt). 33 file, đúng mục 3.2; 24 file chữ trùng khối code của plan, trừ một dòng của `FeedbackPanel.kt` và một test ở lượt sửa
+- **Test viết trước:** 55 test ở e7f35b6, 46 đỏ đúng lý do, 9 test ảnh xanh. Code kèm ảnh ở 1d95282, không sửa test
+- **Rà soát độc lập:** 0 chặn, 1 nên sửa, 5 ghi chú. Điểm nên sửa: máy chủ trả `explanation` là chuỗi trắng thì bảng bỏ luôn lời giải thích riêng `whyWrong` khi sai lần cuối, trái KB-4. Đã sửa ở 758dee6, test viết trước và đỏ đúng lý do; rà lại phần sửa không còn điểm nào
+- **Kết quả CI:** xanh, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 3048 test, 137 ảnh, `:app:assembleStagingRelease` qua; 17/17 đột biến mà mục 4 yêu cầu chạy lại đều đỏ đúng test
+- **Lệch so với plan:** dòng chọn lời giải thích của `FeedbackPanel.kt` khác khối code ở mục 3 (lỗi của plan); đột biến áp bằng bản vá trong một script, trả lại bằng `git checkout`
+- **Việc còn lại:** T-021 chặn nút "Kiểm tra" khi câu nghe chưa có file, phải xong trước khi mở màn bài học; T-015 truyền đúng danh sách dạng câu đã đăng ký và có test, vì dạng chưa đăng ký làm app dừng; T-017 nghe TalkBack trên máy thật khi bảng phản hồi mở; nút cờ báo lỗi và màu thanh của pinyin trong lời giải thích chưa có
+- **Cần người xem:** 9 ảnh chuẩn mới `LessonScreen_*` ở `core/exercise/src/test/screenshots/`

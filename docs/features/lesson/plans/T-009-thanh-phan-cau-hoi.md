@@ -1,7 +1,7 @@
 ---
 ticket: T-009
 title: Thành phần của màn câu hỏi
-status: approved
+status: done
 version: 1
 risk_score:
 risk_level: high
@@ -2722,8 +2722,20 @@ fun LessonTopBar(
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:** , **duyệt chéo:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008, **duyệt chéo:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-03.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-03, phiên bản plan 1
+
+- **Kết quả:** đã merge (aaa4c19)
+- **Nhánh, PR:** `claude/T-009-thanh-phan-cau-hoi`, PR #21
+- **Đã làm:** sáu thành phần của màn câu hỏi, ba trang catalog, chữ hai ngôn ngữ; 30 file mới, đúng mục 3.2, file chữ trùng từng chữ với khối code của plan
+- **Test viết trước:** 48 test ở 2b10cc6, 41 đỏ đúng lý do, 7 xanh sẵn như plan ghi. Code ở 820389e không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú; đã mở cả 7 ảnh
+- **Kết quả CI:** xanh ngay vòng đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 2920 test, 120 ảnh, `:app:assembleStagingRelease` qua; 13/13 đột biến mà mục 4 yêu cầu chạy lại đều đỏ đúng test
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** trang catalog chưa có dạng "Hán Việt: 老师", ảnh của T-012 dùng dạng đó; câu trả lời dài ở chữ 200% mới kiểm với nhãn tiếng Việt, T-014 kiểm thêm nhãn tiếng Anh "Your answer"
+- **Cần người xem:** 7 ảnh chuẩn mới `DesignSystem_answers_*`, `DesignSystem_feedback_*`, `DesignSystem_top_bars_*`
