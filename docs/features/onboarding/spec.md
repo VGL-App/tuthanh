@@ -1,13 +1,13 @@
 ---
 feature: onboarding
-status: draft                # draft | confirmed | changed
+status: confirmed                # draft | confirmed | changed
 owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-02-mo-dau.md
 design: design/README.md     # chưa có trong repo, xem mục 4
 created: 2027-01-02
-confirmed:
+confirmed: 2027-01-02
 ---
 
 # SPEC: LẦN MỞ ĐẦU VÀ KIỂM TRA ĐẦU VÀO
@@ -114,9 +114,9 @@ Tiêu chí chấp nhận:
 - [ ] Khi ở một tình huống trong bảng thì app làm đúng cột bên phải. Mỗi dòng là một tiêu chí riêng, có test riêng.
 - [ ] Khi máy chưa có mốc mà chưa biết cờ mở đầu bật hay tắt (bản build không bật sẵn, máy chưa có giá trị Remote Config nào) thì app phải chờ cấu hình rồi mới xét cờ. Bản build đã bật sẵn cờ thì không chờ vì cờ này.
 - [ ] Khi `feature_loading_enabled` đang bật thì việc chờ theo nguyên spec `loading`: lỗi thì báo và có "Thử lại", không có mốc 5 giây; xong màn loading mới xét phần mở đầu.
-- [ ] Khi `feature_loading_enabled` tắt hay chưa biết thì app hiện màn loading chỉ để chờ cấu hình, tối đa 5 giây. Lần chờ này không tải file, không có thời gian tối thiểu 2 giây, không ghi sự kiện `loading_completed`, không hiện popup.
+- [ ] Khi `feature_loading_enabled` tắt hay chưa biết thì app hiện màn loading chỉ để chờ cấu hình, tối đa 5 giây. Lần chờ này không tải file, không có thời gian tối thiểu 2 giây, không ghi sự kiện `loading_completed`, không hiện popup. Cấu hình về mà cho biết cờ loading bật thì lần mở này vẫn không chuyển sang màn loading đầy đủ.
 - [ ] Khi lần chờ riêng đó hết 5 giây hay lỗi thì app vào trang Học và không ghi mốc. Lần mở sau mà người học chưa có tiến độ thì xét lại từ đầu.
-- [ ] Khi phải hỏi máy chủ thì app vẫn ở màn loading, chờ tối đa 10 giây. Hết giờ hay máy chủ lỗi thì vào trang Học, không ghi mốc, lần mở sau hỏi lại. Popup mất mạng chung không hiện trên màn loading (spec `network`, KB-1); nó hiện trên trang Học khi máy mất mạng, hay khi chính trang Học tải lỗi kết nối. Trang Học tải được thì không có popup. Lâu nhất người học chờ 15 giây, chỉ ở lần đầu khi mạng rất chậm.
+- [ ] Khi phải hỏi máy chủ thì app vẫn ở màn loading, chờ tối đa 10 giây. Hết giờ hay máy chủ lỗi thì vào trang Học, không ghi mốc, lần mở sau hỏi lại. Popup mất mạng chung không hiện trên màn loading (spec `network`, KB-1); nó hiện trên trang Học khi máy mất mạng, hay khi chính trang Học tải lỗi kết nối. Trang Học tải được thì không có popup. Khi `feature_loading_enabled` tắt hay chưa biết, người học chờ lâu nhất 15 giây, chỉ ở lần đầu khi mạng rất chậm.
 - [ ] Khi trang Học đã hiện thì phần mở đầu không tự chen vào trong lần mở đó, trừ các việc người học tự làm ở dòng đăng xuất, xóa tài khoản của bảng.
 
 ### KB-5. Người đã có tài khoản đăng nhập ở màn đầu
@@ -406,10 +406,10 @@ Câu trả lời của lời gọi đăng nhập Google (ADR-1003) thêm trườ
 ```
 
 - `placementId` là `null`: học từ bài 1. Dùng cho "Học bài 1", "Bỏ qua, học từ bài 1" và "Bắt đầu từ chặng 1" ở màn kết quả. Gọi sau lời gọi d thì thay chặng đã xếp.
-- `placementId` có giá trị: chọn lại chặng mà lời gọi d đã xếp cho mã đó, kể cả khi bộ câu đã hết hạn. Chỉ dùng để xác nhận lại khi lần lưu "Bắt đầu từ chặng 1" lỗi không rõ kết quả (KB-11). Mã chưa có kết quả thì trả `placement_expired`.
+- `placementId` có giá trị: chọn lại chặng mà lời gọi d đã xếp cho mã đó, kể cả khi bộ câu đã hết hạn. Chỉ dùng để xác nhận lại khi một lần lưu "học từ bài 1" lỗi không rõ kết quả (KB-11, KB-12). Mã chưa có kết quả thì trả `placement_expired`.
 - Lời gọi b và d chỉ đặt hay bỏ trạng thái vượt do chính bài kiểm tra đầu vào tạo ra, không đụng chặng đã vượt bằng thi (spec `path`, KB-10).
 - Người học đã có tiến độ: lưu mục tiêu, không đổi chỗ học, trả `startApplied` là `false`. App vào trang Học kèm câu giải thích (KB-6).
-- `supersedes` là danh sách mọi lần chọn trước mà app chưa biết kết quả: `requestId` của lời gọi b, `placementId` của lời gọi d. Không có thì danh sách rỗng. Lời gọi d cũng có trường này. Lời gọi đã bị nêu tên mà tới máy chủ sau thì máy chủ không áp nữa và trả chỗ bắt đầu hiện tại, nên lựa chọn sau cùng luôn thắng. Riêng bài kiểm tra tới sau vẫn được chấm và giữ kết quả, chỉ không đổi chỗ học.
+- `supersedes` là danh sách mọi lần chọn trước mà app chưa biết kết quả: `requestId` của lời gọi b, `placementId` của lời gọi d. Không có thì danh sách rỗng. Lời gọi d cũng có trường này. Lời gọi đã bị nêu tên mà tới máy chủ sau thì máy chủ không áp nữa và trả chỗ bắt đầu hiện tại, nên lựa chọn sau cùng luôn thắng. Riêng lời gọi d tới sau vẫn được chấm và giữ kết quả, chỉ không đổi chỗ học; câu trả lời của nó luôn là chặng đã chấm, và `startApplied` chỉ là `false` khi người học đã có tiến độ.
 - Gửi lại cùng `requestId` thì trả đúng câu trả lời cũ. Người học đổi mức rồi chạm lại thì app dùng `requestId` mới.
 
 **c. Lấy bài kiểm tra.** `words` và `exercises` đúng dạng ở mục 2 và 3 của `lesson-contract.md`. Mẫu rút gọn còn một câu mỗi chặng; bộ thật có 6 câu mỗi chặng:
@@ -639,7 +639,7 @@ KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu hỏi 
 
 - ADR-1001, ADR-1003, ADR-1005, ADR-1006: đã `accepted`. Chưa thấy cần ADR mới.
 - Spec `profile`, chưa viết: màn đăng nhập trả về kết quả cho phần mở đầu, mục sửa mục tiêu ngày trong Cài đặt.
-- Spec `loading`, KB-4 ("mở thẳng vào màn hình chính" khi cờ tắt): thêm lần chờ cấu hình riêng của phần mở đầu, khi làm lát 1.
+- Spec `loading`, KB-4 ("mở thẳng vào màn hình chính" khi cờ tắt): thêm lần chờ cấu hình riêng của phần mở đầu, khi làm lát 1. Spec `network`, KB-1, ghi thêm là popup không hiện trong lần chờ này.
 - Lộ trình đọc mục tiêu và chặng đã vượt từ máy chủ, nên spec `path` không phải đổi.
 
 ### Điều kiện phát hành
@@ -673,4 +673,5 @@ Không chặn việc viết code với dữ liệu giả. Thiếu một điều 
 | Ngày | Người | Nội dung |
 | --- | --- | --- |
 | 2027-01-02 | AI | Tạo bản đầu từ yêu cầu và đề xuất đã duyệt |
-| 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập: chờ cấu hình từ xa ở lần mở đầu, xác nhận lại chặng khi mất câu trả lời, giữ chặng vượt bằng thi, chữ ở màn kết quả, bảng lát; trả lời năm câu hỏi. Chờ rà lại phần đổi |
+| 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập: chờ cấu hình từ xa ở lần mở đầu, xác nhận lại chặng khi mất câu trả lời, giữ chặng vượt bằng thi, chữ ở màn kết quả, bảng lát; trả lời năm câu hỏi. Đã rà lại phần đổi |
+| 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |

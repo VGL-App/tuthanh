@@ -1,13 +1,13 @@
 ---
 feature: review
-status: draft                # draft | confirmed | changed
+status: confirmed                # draft | confirmed | changed
 owner: Nhật
 product_owner: Nhật
 requests:
   - requests/2027-01-02-on-tap.md
 design: design/README.md     # chưa có trong repo, xem mục 4
 created: 2027-01-02
-confirmed:
+confirmed: 2027-01-02
 ---
 
 # SPEC: ÔN TẬP, SỔ LỖI SAI, TỪ ĐÃ LƯU
@@ -74,7 +74,7 @@ Tiêu chí chấp nhận:
 Trường hợp đặc biệt:
 
 - [ ] Khi quay lại tab, hay mở lại app vào ngày khác, thì trang tự tải lại; nội dung cũ vẫn hiện trong lúc chờ, không nháy khung chờ.
-- [ ] Khi tải lại không được thì nội dung cũ vẫn hiện, kèm dòng "Chưa cập nhật được phần ôn" và nút "Thử lại". Trừ lúc vừa gửi xong kết quả ôn: số cũ không được hiện lại, phần số và nút "Ôn" là khung chờ tới khi tải được; tải lỗi thì chỉ có dòng này và "Thử lại".
+- [ ] Khi tải lại không được thì nội dung cũ vẫn hiện, kèm dòng "Chưa cập nhật được phần ôn" và nút "Thử lại". Trừ lúc vừa gửi xong kết quả ôn: số cũ không được hiện lại, phần số, nút "Ôn" và "Ôn từ đã lưu" là khung chờ tới khi tải được; tải lỗi thì chỉ có dòng này và "Thử lại".
 - [ ] Khi gửi xong kết quả ôn rồi về lộ trình thì lộ trình tải lại, số trên thẻ từ đến hạn khớp với trang này. Chưa tải lại được thì ẩn thẻ, không hiện số cũ.
 - [ ] Khi kết quả ôn đang gửi hay chờ gửi, hoặc `feature_review_enabled` tắt, thì lộ trình ẩn thẻ từ đến hạn.
 
@@ -170,7 +170,7 @@ Trường hợp đặc biệt:
 
 Tiêu chí chấp nhận:
 
-- [ ] Khi mọi thẻ đã có lần trả lời đầu thì kết quả được gửi ngay, trước phần hỏi lại; máy chủ lỗi thì không ngắt phần hỏi lại, màn kết quả mới báo. Mất mạng thì popup chung hiện như mọi màn (ADR-0024), đóng popup rồi hỏi lại tiếp.
+- [ ] Khi mọi thẻ đã có lần trả lời đầu thì kết quả được gửi ngay, trước phần hỏi lại; máy chủ lỗi thì không ngắt phần hỏi lại, màn kết quả mới báo. Mất mạng thì popup chung hiện như mọi màn (ADR-0024), có mạng lại, popup đóng thì hỏi lại tiếp.
 - [ ] Khi hết các thẻ mà có từ quên thì từng từ đó được hỏi lại một lần, cùng kỹ năng; đầu màn ghi "Hỏi lại 1/3" thay cho "12/12".
 - [ ] Khi hỏi lại mà vẫn quên thì không hỏi thêm lần nữa.
 - [ ] Khi hỏi lại mà nhớ thì số nhớ ngay, số quên không đổi và từ vẫn ra lại ngày mai.
@@ -231,7 +231,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi bấm "Quên" lúc chưa viết xong thì chữ mẫu hiện ra, kèm nút "Tiếp tục".
 - [ ] Khi bấm "Viết lại" thì ô trống lại; việc đã xin gợi ý hay đã sai nét vẫn được tính.
 - [ ] Khi từ có nhiều chữ thì viết lần lượt từng chữ trong cùng một thẻ; một chữ bị đề xuất Quên thì cả từ là Quên.
-- [ ] Khi ở thẻ viết thì ai cũng có nút "Bỏ qua thẻ này"; bỏ qua thì từ không tính là nhớ hay quên, tổng số thẻ của lượt giảm một và từ ra lại ngày mai. Bỏ qua hết mà chưa trả lời thẻ nào thì app báo máy chủ rồi về trang Ôn tập, không hiện màn kết quả. Không tải được nét của chữ thì có thêm nút thử lại.
+- [ ] Khi ở thẻ viết thì ai cũng có nút "Bỏ qua thẻ này"; bỏ qua thì từ không tính là nhớ hay quên, tổng số thẻ của lượt giảm một và từ ra lại ngày mai; từ chưa đến hạn thì giữ nguyên lịch. Bỏ qua hết mà chưa trả lời thẻ nào thì app báo máy chủ rồi về trang Ôn tập, không hiện màn kết quả. Không tải được nét của chữ thì có thêm nút thử lại.
 - [ ] Khi tắt "Hỏi cách viết" trong Cài đặt (mặc định bật) thì không có thẻ viết, và số từ đến hạn không đếm phần viết.
 
 ### Nhóm C. Sổ lỗi sai
@@ -761,4 +761,5 @@ Mở cho người dùng thật được sau lát 1 tới 4; lát 5 và 6 không 
 | Ngày | Người | Nội dung |
 | --- | --- | --- |
 | 2027-01-02 | AI | Tạo bản đầu từ yêu cầu, đề xuất đã duyệt, hợp đồng dữ liệu và 14 màn thiết kế |
-| 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập (3 điểm chặn, 15 điểm nên sửa): lượt toàn thẻ hỏng, luật ngày khi qua nửa đêm hay gửi muộn, trình đọc màn hình dùng chung thẻ với mọi người, gửi trước phần hỏi lại; trả lời bảy câu hỏi mở. Chờ rà lại phần đã đổi |
+| 2027-01-02 | AI theo ADR-1008 | Sửa sau rà soát độc lập (3 điểm chặn, 15 điểm nên sửa): lượt toàn thẻ hỏng, luật ngày khi qua nửa đêm hay gửi muộn, trình đọc màn hình dùng chung thẻ với mọi người, gửi trước phần hỏi lại; trả lời bảy câu hỏi mở. Đã rà lại phần đã đổi |
+| 2027-01-02 | AI theo ADR-1008 | Chuyển `confirmed` sau ba lượt rà soát độc lập, không còn điểm chặn |
