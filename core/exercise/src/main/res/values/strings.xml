@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keys are those of docs/features/lesson/design/README.md. Texts of single components are in :core:designsystem. -->
+    <string name="exercise_action_check">Check</string>
+    <string name="exercise_action_continue">Continue</string>
+    <string name="exercise_action_retry">Try again</string>
+    <string name="exercise_feedback_wrong_first">Not quite, try again</string>
+    <string name="exercise_feedback_wrong_final">Not quite. Answer: %1$s</string>
+</resources>
