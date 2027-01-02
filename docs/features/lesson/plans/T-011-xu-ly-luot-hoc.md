@@ -1864,8 +1864,20 @@ Cả bốn câu đã trả lời: AI theo ADR-1008, 2027-01-02, sau rà soát đ
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-03.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-03, phiên bản plan 1
+
+- **Kết quả:** đã merge (af86e3d)
+- **Nhánh, PR:** `claude/T-011-luot-hoc`, PR #20
+- **Đã làm:** `LessonRun`, `LessonFiles` và các luật của lượt học; 12 file mới, đúng mục 3.2, trùng từng chữ với khối code của plan
+- **Test viết trước:** 49 test ở 1f0f52d, 49 đỏ đúng lý do. Code ở cf1946f không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 3 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2872 test, 113 ảnh không đổi, `:app:assembleStagingRelease` qua; 26/26 đột biến đỏ đúng test ở mục 4
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** T-015, T-021 không làm việc một lần (ghi sự kiện, tự bỏ câu) dựa vào lúc `canSkip` chuyển sang `true`, vì `retry()` đổi cờ trước khi file sang đang tải; chỉ gọi `enter()`, `retry()` theo thao tác và lúc đổi câu, không gọi trong lúc thu `state`
+- **Cần người xem:** Không có
