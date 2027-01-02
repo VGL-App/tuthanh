@@ -1,7 +1,7 @@
 ---
 ticket: T-015
 title: Bài học, phần xử lý
-status: approved
+status: done
 version: 1
 risk_score: 8
 risk_level: high
@@ -3055,3 +3055,15 @@ Lát 2, hàng chờ kết quả:
 - **Ghi chú:** Rà soát độc lập một lượt cho plan và một lượt cho cả danh sách, ghi ở `docs/runs/RUN-20270102-06.md`, mục 1. Các câu ở mục 8: theo đề xuất.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-06, phiên bản plan 1
+
+- **Kết quả:** đã merge (b9b691b)
+- **Nhánh, PR:** `claude/T-015-lesson-logic`, PR #35
+- **Đã làm:** phần xử lý của bài học ở `:feature:lesson` và phần gửi kết quả ở `:core:api`. 17 file, đúng mục 3.2, trùng khối code của plan
+- **Test viết trước:** 6e9a9bd, 76 test, 76 đỏ trên khung. Phần lớn đỏ ở câu kiểm bước mở bài; 2 test tiếng đỏ vì `lateinit property audio`, 2 test vì `No load is waiting`, 5 test của `LessonResultSenderTest` vì `NoSuchElementException` (khung không gửi gì; mục 4 không nêu riêng loại này). Code ở d7f9fc3, không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 5 ghi chú: (1) `loadLesson` ném ngoại lệ thì màn đứng ở trạng thái tải hoặc app dừng: hợp đồng `ApiResult` cấm ném và hai repository hiện có không ném, ticket nối backend giữ điều này như mục 6; (2) có mạng lại khi lần tải đầu còn treo thì không tự tải lại, khác `PathViewModel`, không trái KB-1, giữ nguyên; (3) `PathViewModel` còn hàm `logName()` riêng chưa lọc mã lỗi, T-020 thay như mục 6; (4) chú thích ở `LessonViewModel.kt:70` nói mọi lời gọi sau khi đóng đều không làm gì, nhưng `onPinyinChange` vẫn lưu lựa chọn, vô hại, sửa chữ khi có ticket chạm file này; (5) hai lớp dự phòng x08, x09 không có test tới được, đã chấp nhận ở mục 8, câu 5
+- **Kết quả CI:** xanh ngay lần đầu, gồm bản release. Trên máy `scripts/check.sh` qua, 3342 test, 171 ảnh; `:app:assembleStagingRelease` qua nhưng chưa màn nào gọi code này, nên chưa chứng minh gì về R8; 20/20 đột biến mà mục 4 ghi chạy lại đều đỏ, đúng số test của plan
+- **Lệch so với plan:** chỉ cách làm: chép file từ bản nháp rồi so với plan. Số test của `check.sh` là 3342 thay cho 3281, vì nhánh chính đã có thêm T-014
+- **Việc còn lại:** như mục 6 cho T-016, T-017, T-020 và ticket nối backend
+- **Cần người xem:** không có ảnh mới. Đồ thị Hilt của bản production kiểm ở lần đầu build production với tham số thật
