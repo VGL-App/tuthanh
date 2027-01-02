@@ -44,8 +44,8 @@ Bài học trước ngày 2027-01-01 nằm trong sổ bài học của repo dự
 ### L-003. Công cụ so ảnh thiết kế không đọc được ảnh chuẩn nằm ở module core
 
 - **Ngày, nguồn:** 2027-01-02, plan T-014 soạn trong lúc RUN-20270102-04 chạy
-- **Loại, phạm vi:** công cụ, chung
+- **Loại, phạm vi:** môi trường, chung
 - **Chuyện gì:** `scripts/design-compare.sh <feature>` và quy tắc 4 của `scripts/plan-check.py` chỉ tìm ảnh chuẩn ở `feature/<feature>/src/test/screenshots/`. Các dạng câu hỏi của bài học nằm ở `:core:exercise`, nên plan nêu script sẽ bị báo thiếu những ảnh nó thật sự có, còn plan không nêu thì quy tắc 4 bỏ qua mà không ai biết.
-- **Bằng chứng:** sáu ảnh `LessonScreen_*` của T-014 ở `core/exercise/src/test/screenshots/`. Chương trình `scripts/design-compare/DesignCompare.java` nhận thư mục bất kỳ nên vẫn so được khi gọi thẳng.
+- **Bằng chứng:** năm ảnh cùng tên ảnh thiết kế đã có ở `core/exercise/src/test/screenshots/` từ T-012 (`LessonScreen_correct_light`, `_dark`, `LessonScreen_wrong-first_light`, `LessonScreen_wrong-final_light`, `_dark`), và `LessonScreen_choose-meaning_light` mà T-014 sẽ thêm. Chương trình `scripts/design-compare/DesignCompare.java` nhận thư mục bất kỳ nên vẫn so được khi gọi thẳng.
 - **Đề xuất sửa:** dự án mẫu cho hai script nhận thêm thư mục ảnh chuẩn, ví dụ khai trong `design/README.md` của feature. Trước khi có, plan của dạng câu hỏi gọi thẳng `DesignCompare.java` và nói rõ ở mục 8 rằng quy tắc 4 không kiểm plan đó.
 - **Trạng thái:** proposed

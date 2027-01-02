@@ -4218,6 +4218,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 - **Test viết trước:** 15c4882, 45 test đỏ đúng lý do (42 ở `:core:exercise`, 3 ở `:core:designsystem`). Code kèm 7 ảnh ở 0787c7b, không sửa test
 - **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
 - **Kết quả CI:** xanh ngay lần đầu, ảnh vẽ trên macOS khớp với Linux; trên máy `scripts/check.sh` qua, 3121 test, 142 ảnh, `:app:assembleStagingRelease` qua; 24/24 đột biến mà mục 4 ghi chạy lại đều đỏ đúng test
+- **Câu khẳng định cũ viết lại (ADR-0031):** `AudioButtonTest.everyState_takesTaps` thành `everyState_takesTaps_exceptLoading`, đúng mục 3.5
 - **Lệch so với plan:** chỉ cách làm: chép file từ bản nháp rồi so với plan; đột biến áp bằng bản vá trong một script, trả lại bằng `git checkout`
 - **Việc còn lại:** T-017 sửa ca câu tự phát thêm một lần khi "Nghe chậm" gặp file hỏng rồi "Thử lại"; T-022 thêm test tự phát cho câu đúng sai (cả hai đã ghi vào ticket); "Thử lại" không tải lại được file hỏng, chờ hàm mới của `:core:assets` ở dự án mẫu; T-014 căn giữa nút loa và nút "Nghe chậm"
 - **Cần người xem:** 5 ảnh mới `LessonScreen_sound-*` ở `core/exercise/src/test/screenshots/`, 2 ảnh ghi lại `DesignSystem_top_bars_*`; nghe trên máy thật khi có màn (T-017, T-020)
