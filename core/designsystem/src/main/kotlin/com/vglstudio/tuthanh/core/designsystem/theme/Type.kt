@@ -21,6 +21,15 @@ internal val OnestFamily = FontFamily(
     Font(R.font.onest_extrabold, FontWeight.ExtraBold),
 )
 
+/** Chinese typeface, Noto Sans SC (SIL OFL 1.1, see third_party/noto-sans-sc), cut by scripts/hanzi-font.py. */
+internal val HanziFamily = FontFamily(
+    Font(R.font.noto_sans_sc_bold, FontWeight.Bold),
+    Font(R.font.noto_sans_sc_black, FontWeight.Black),
+)
+
+/** Language of every Chinese text, for the font of the device and for screen readers. */
+internal val HanziLocale = LocaleList("zh-Hans")
+
 /** Type scale of the "Bốn thanh" design (ADR-0008); BrandTokensTest checks it against the token file. */
 internal val AppTypography: Typography = Typography().run {
     Typography(
@@ -43,7 +52,7 @@ internal val AppTypography: Typography = Typography().run {
 }
 
 /**
- * Text styles without a Material 3 slot: pinyin in the brand typeface, Chinese characters in the font of the device.
+ * Text styles without a Material 3 slot: pinyin in the brand typeface, Chinese characters in Noto Sans SC.
  * Read them with `AppTheme.textStyles`.
  */
 @Immutable
@@ -83,13 +92,13 @@ private fun TextStyle.onest(size: Int, line: Int, weight: FontWeight): TextStyle
     letterSpacing = 0.sp,
 )
 
-// The design uses Noto Sans SC, which the app does not bundle yet. The locale makes Android pick the simplified Chinese
-// form of a character that Japanese or traditional Chinese writes differently, whatever the language of the device.
+// The system draws a character that the bundled font does not have. The locale makes it pick the simplified Chinese form
+// of a character that Japanese or traditional Chinese writes differently, whatever the language of the device.
 private fun TextStyle.hanzi(size: Int, line: Int, weight: FontWeight): TextStyle = copy(
-    fontFamily = FontFamily.Default,
+    fontFamily = HanziFamily,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
     letterSpacing = 0.sp,
-    localeList = LocaleList("zh-Hans"),
+    localeList = HanziLocale,
 )

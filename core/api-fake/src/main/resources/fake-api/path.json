@@ -1,0 +1,51 @@
+{
+  "streakDays": 5,
+  "minutesToday": 0,
+  "dailyGoalMinutes": 10,
+  "dueWordCount": 12,
+  "lastStudiedCourseId": "hsk1",
+  "courses": [
+    {
+      "courseId": "hsk1",
+      "title": "HSK 1 (HSK 3.0)",
+      "hskLevel": 1,
+      "currentUnitId": "hsk1-u01",
+      "currentLessonId": "hsk1-u01-l01",
+      "units": [
+        {
+          "unitId": "hsk1-u01",
+          "title": "Hỏi và trả lời",
+          "state": "current",
+          "lessons": [
+            {
+              "lessonId": "hsk1-u01-l01",
+              "title": "Đây là cái gì?",
+              "state": "available",
+              "access": "free",
+              "lockReason": null,
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 4,
+              "mainHanzi": "东西",
+              "mainPinyin": "dōngxi",
+              "mainTones": [1, 5]
+            },
+            {
+              "lessonId": "hsk1-u01-l02",
+              "title": "Bạn là giáo viên à?",
+              "state": "locked",
+              "access": "free",
+              "lockReason": "previous_lesson",
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 4,
+              "mainHanzi": "老师",
+              "mainPinyin": "lǎoshī",
+              "mainTones": [3, 1]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

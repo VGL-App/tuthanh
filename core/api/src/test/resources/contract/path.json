@@ -1,0 +1,64 @@
+{
+  "streakDays": 5,
+  "minutesToday": 6,
+  "dailyGoalMinutes": 10,
+  "dueWordCount": 12,
+  "lastStudiedCourseId": "hsk1",
+  "courses": [
+    {
+      "courseId": "hsk1",
+      "title": "HSK 1 (HSK 3.0)",
+      "hskLevel": 1,
+      "currentUnitId": "hsk1-u02",
+      "currentLessonId": "hsk1-u02-l03",
+      "units": [
+        {
+          "unitId": "hsk1-u02",
+          "title": "Đồ vật quanh ta",
+          "state": "current",
+          "lessons": [
+            {
+              "lessonId": "hsk1-u02-l02",
+              "title": "Đây là ai",
+              "state": "passed",
+              "access": "free",
+              "lockReason": null,
+              "bestScore": 83.3,
+              "passScore": 80,
+              "estimatedMinutes": 6,
+              "mainHanzi": "谁",
+              "mainPinyin": "shéi",
+              "mainTones": [2]
+            },
+            {
+              "lessonId": "hsk1-u02-l03",
+              "title": "Đây là cái gì",
+              "state": "available",
+              "access": "free",
+              "lockReason": null,
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 7,
+              "mainHanzi": "什么",
+              "mainPinyin": "shénme",
+              "mainTones": [2, 5]
+            },
+            {
+              "lessonId": "hsk1-u02-l04",
+              "title": "Người Trung Quốc",
+              "state": "locked",
+              "access": "free",
+              "lockReason": "previous_lesson",
+              "bestScore": null,
+              "passScore": 80,
+              "estimatedMinutes": 7,
+              "mainHanzi": "中国人",
+              "mainPinyin": "Zhōngguórén",
+              "mainTones": [1, 2, 2]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

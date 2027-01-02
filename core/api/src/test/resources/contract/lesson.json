@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "hsk1-u01-l01",
+  "version": 3,
+  "title": "Xin chào",
+  "hskLevel": 1,
+  "passScore": 80,
+  "speechQuota": { "remaining": 4, "limit": 5, "premiumLimit": 20, "resetAt": "2027-01-01T17:00:00Z" },
+  "newWordIds": ["w_nihao"],
+  "words": [
+    {
+      "id": "w_nihao",
+      "hanzi": "你好",
+      "syllables": [
+        { "hanzi": "你", "pinyin": "nǐ", "initial": "n", "final": "i", "tone": 3 },
+        { "hanzi": "好", "pinyin": "hǎo", "initial": "h", "final": "ao", "tone": 3 }
+      ],
+      "meaning": "xin chào",
+      "sinoVietnamese": { "reading": "nhĩ hảo", "note": "Tiếng Việt không dùng từ này để chào.", "sameMeaning": false },
+      "audio": "audio/w_nihao.a1b2c3d4.mp3",
+      "hskLevel": 1
+    }
+  ],
+  "sections": [
+    { "id": "learn", "feedback": "immediate", "exerciseIds": ["e01"] }
+  ],
+  "exercises": [
+    {
+      "id": "e01",
+      "type": "choose_meaning",
+      "wordIds": ["w_nihao"],
+      "skill": "listening",
+      "prompt": { "audio": "audio/w_nihao.a1b2c3d4.mp3", "hanzi": "你好" },
+      "payload": {
+        "promptMode": "listen",
+        "options": [
+          { "id": "a", "text": "xin chào" },
+          { "id": "b", "text": "tạm biệt", "whyWrong": "Tạm biệt là 再见." },
+          { "id": "c", "text": "cảm ơn", "whyWrong": "Cảm ơn là 谢谢." }
+        ],
+        "answer": ["a"]
+      },
+      "explanation": "你 là bạn, 好 là tốt."
+    }
+  ]
+}
