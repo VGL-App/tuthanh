@@ -613,14 +613,16 @@ Không có. Bản 1 không có quảng cáo (ADR-1006).
 
   Không co chữ theo tỷ lệ tự do. Mọi âm tiết của một từ cùng một cỡ. Đã chọn cỡ theo hai điều kiện trên mà vẫn thiếu chiều cao thì cuộn.
 
-  Chữ hệ thống 200% theo đúng thứ tự này. Ví dụ từ hai chữ có nút loa; hàng còn 315 cho từ ở khung 411, 264 ở khung 360:
+  Ẩn pinyin (`showPinyin = false`) thì đường thanh cũng ẩn và bề rộng của từ chỉ tính theo chữ Hán, nên từ có thể vừa ở cỡ lớn hơn; khoảng cách và bề rộng tối thiểu khi đó ở components.md, mục ToneWord.
 
-  | Cách phóng chữ | Khung 411 x 891 | Khung 360 x 640 |
+  Chữ hệ thống 200% theo đúng thứ tự này. Compose phóng chữ không tuyến tính trên mọi bản Android. Ví dụ từ có nút loa; hàng còn 315 cho từ ở khung 411, 264 ở khung 360:
+
+  | Từ | Khung 411 x 891 | Khung 360 x 640 |
   | --- | --- | --- |
-  | Tuyến tính (Android 13 trở xuống) | Cách 3: `hanziLarge` rộng 288, nút loa cùng hàng | Cách 4: `hanziLarge` rộng 288, nút loa xuống dòng dưới |
-  | Không tuyến tính (Android 14 trở lên; ước tính từ bảng của SDK 36, chưa đo) | Cách 1: `hanziDisplay` rộng khoảng 294, nút loa cùng hàng | Cách 2: `hanziDisplayCompact` rộng khoảng 254, nút loa cùng hàng |
+  | Hai chữ, pinyin dài nhất (`zhuāng` hai lần) | Cách 1: `hanziDisplay` rộng 294, nút loa cùng hàng | Cách 2: `hanziDisplayCompact` rộng khoảng 254 (ước tính, chưa đo), nút loa cùng hàng |
+  | Ba chữ (`zhuāng`, `dōng`, `xi`) | Chưa đo | Cách 4: `hanziLarge` rộng 291, nút loa xuống dòng dưới |
 
-  Code luôn đo bề rộng thật, không chọn theo phiên bản Android hay theo bảng này. Test đặt cỡ chữ bằng `Density(density, fontScale = 2f)`: cách này phóng tuyến tính, là trường hợp xấu nhất.
+  Code luôn đo bề rộng thật, không chọn theo phiên bản Android hay theo bảng này. Test đặt cỡ chữ bằng `Density(density, fontScale = 2f)`: cách này cũng phóng không tuyến tính, đúng cỡ người dùng thấy.
 - **Trạng thái nhấn:** ripple mặc định của Material cho mọi phần chạm được; thiết kế không vẽ trạng thái này.
 - **Hiệu ứng chạy mãi** (`loading`, `scoring`, sóng âm ở `recording`): screenshot test dừng đồng hồ và chụp ở thời điểm cố định (`CLAUDE.md`, mục Viết một feature mới).
 

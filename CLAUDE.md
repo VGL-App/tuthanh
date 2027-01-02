@@ -16,13 +16,23 @@
 | `:core:designsystem` | Theme, màu, chữ, khoảng cách, thành phần giao diện dùng chung. Bản gốc của hệ thống thiết kế (ADR-0008) |
 | `:core:data` | DataStore dùng chung |
 | `:core:config` | Cờ tính năng và tham số kinh doanh (`RemoteSettings`), giá trị từ Firebase Remote Config (ADR-0003, ADR-0012) |
-| `:core:analytics` | Ghi sự kiện phân tích vào Firebase Analytics và AppsFlyer (ADR-0012, ADR-0027) |
-| `:core:ads` | Vị trí và định dạng quảng cáo, hộp thoại đồng ý, nhịp hiển thị theo AdsKit PARTNER, AdMob và mediation (ADR-0045) |
+| `:core:analytics` | Ghi sự kiện phân tích vào Firebase Analytics (ADR-0012); app này không có AppsFlyer (ADR-1006, mục 5) |
+| `:core:ads` | Vị trí và định dạng quảng cáo, hộp thoại đồng ý, nhịp hiển thị theo AdsKit PARTNER, AdMob và mediation (ADR-0045). Giữ để nhận đồng bộ từ dự án mẫu; vỏ app không khởi động quảng cáo (ADR-1006) |
 | `:core:assets` | Tải file tĩnh từ R2, giữ trên máy để dùng khi mất mạng (ADR-0006, ADR-0015) |
 | `:core:logging` | Ghi log hành vi của app vào logcat và Crashlytics để phân tích khi có lỗi (ADR-0019) |
 | `:core:network` | Theo dõi có Internet dùng được, popup mất mạng (ADR-0024) |
+| `:core:api` | Model, interface repository và phần đọc JSON của máy chủ (`ContractReader`); production chưa có máy chủ nên mọi lời gọi trả `ApiError.NoServer` (ADR-1001) |
+| `:core:api-fake` | Chỉ có ở `staging` và test, không bao giờ vào `production`: máy chủ giả trong bộ nhớ, bài mẫu, tiếng và ảnh mẫu (ADR-1001, mục 2) |
+| `:core:audio` | Phát tiếng của bài, mỗi lúc một tiếng, tốc độ thường hoặc chậm; dừng khi app khác chiếm âm thanh hay app xuống nền |
+| `:core:exercise` | Khung câu hỏi, khung đăng ký dạng bài, xử lý lượt học và chấm câu trả lời trên máy, dùng chung cho các feature |
 | `:feature:<ten>` | Mỗi feature một module |
+| `:feature:sample` | Feature mẫu để làm theo (mục Viết một feature mới) |
+| `:feature:loading` | Màn loading khi mở app, chờ tải Remote Config (ADR-0018) |
+| `:feature:path` | Lộ trình học (trang Học): tải lộ trình từ `:core:api`, chọn bài để mở |
+| `:feature:lesson` | Bài học, dùng `:core:exercise` và `:core:audio` |
 | `build-logic` | Convention plugin dùng chung cho mọi module |
+
+Cột Vai trò ghi việc của module, không ghi phần nào đã làm xong: module mới tạo có thể chưa có code hay chưa nối vào `AppNavHost`. Tiến độ xem ở trạng thái ticket.
 
 Quy tắc phụ thuộc (ADR-0001, kiểm tra tự động bằng `checkModuleDependencies` cho mọi module): feature chỉ phụ thuộc core, không bao giờ phụ thuộc feature khác; core chỉ phụ thuộc core; không module nào phụ thuộc `:app`. Cần dùng chung giữa các feature thì đề xuất đưa vào một module core.
 
@@ -94,7 +104,7 @@ Làm theo đúng mẫu `:feature:sample`:
    - Trạng thái có hiệu ứng chạy mãi (vòng chờ `CircularProgressIndicator`, nút ở trạng thái `loading`, khung xương nhấp nháy) không chụp bằng `captureRoboImage(path) { ... }`: màn hình không bao giờ rảnh, Robolectric vẽ khung hình tới khi máy test hết bộ nhớ rồi mới chụp, nên test chạy khoảng 4 phút và ảnh đổi theo cỡ bộ nhớ, chập chờn trên CI. Dừng đồng hồ và chụp ở một thời điểm cố định: `runComposeUiTest { mainClock.autoAdvance = false; setContent { ... }; mainClock.advanceTimeBy(<số ms cố định>); onRoot().captureRoboImage(path) }`, với `@OptIn(ExperimentalTestApi::class)`. Cũng được: một lớp test riêng cho trạng thái đó, có `createComposeRule()`. Không thêm `createComposeRule()` vào lớp còn test `captureRoboImage(path) { ... }` khác: rule mở thêm một cửa sổ, Roborazzi chuyển sang chụp cả màn hình và mọi ảnh khác lệch.
    - Nút chữ (`TextButton`) đặt trên nền khác màu (`Snackbar`, thẻ màu, hộp thoại) tự đặt màu chữ `primary`, đè màu mà thành phần cha truyền xuống: truyền `colors` rõ cho nút, và có test đo màu chữ của nút trên ảnh vẽ ra (ví dụ vẽ view gốc ra `Bitmap` rồi đọc điểm ảnh), vì ảnh chuẩn ghi lại cả màu sai.
    - Feature có thiết kế (`docs/features/<feature>/design/screens/`): mỗi ảnh thiết kế có một screenshot test cùng tên; screenshot test cùng tên ảnh thiết kế đặt ngôn ngữ của chữ trên thiết kế (ví dụ `vi-w411dp-h891dp-xxhdpi`), vì Robolectric chạy `en-US`; số liệu lấy từ `design/context/`, không đoán từ ảnh; chữ hiển thị theo bảng chữ của thiết kế; chạy `scripts/design-compare.sh <feature>` (ADR-0020, `docs/ops/design-workflow.md`).
-   - Test trên emulator (`app/src/androidTest`) chỉ kiểm tra trạng thái ổn định: màn hình đích sau khi chờ có giới hạn (`waitUntil`). Không khẳng định một màn hình hay trạng thái chỉ hiện thoáng qua (loading, hiệu ứng, thông báo tự ẩn); phần đó kiểm tra bằng test giao diện trên JVM, nơi điều khiển được thời gian. Bản staging mới cài hiện hộp thoại đồng ý quảng cáo phủ lên app (ADR-0045, mục 3.8), nên kiểm tra màn hình có trong cây giao diện (`onAllNodesWithTag(...).fetchSemanticsNodes()`), không dùng `assertIsDisplayed`.
+   - Test trên emulator (`app/src/androidTest`) chỉ kiểm tra trạng thái ổn định: màn hình đích sau khi chờ có giới hạn (`waitUntil`). Không khẳng định một màn hình hay trạng thái chỉ hiện thoáng qua (loading, hiệu ứng, thông báo tự ẩn); phần đó kiểm tra bằng test giao diện trên JVM, nơi điều khiển được thời gian. App này không hiện hộp thoại đồng ý quảng cáo (ADR-1006, mục 1), nhưng popup mất mạng (ADR-0024) vẫn có thể phủ lên app, nên kiểm tra màn hình có trong cây giao diện (`onAllNodesWithTag(...).fetchSemanticsNodes()`), không dùng `assertIsDisplayed`.
 
 ## Quy ước code
 
