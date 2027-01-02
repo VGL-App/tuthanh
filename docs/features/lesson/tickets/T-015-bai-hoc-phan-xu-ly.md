@@ -49,6 +49,7 @@ Làm ViewModel và các trạng thái của một bài, từ lúc tải tới kh
 
 ## Tài liệu cần đọc
 
+- Plan `plans/T-012-khung-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-015.
 - Spec `lesson`, KB-1, KB-2, KB-11, KB-36, KB-37, mục 6 và mục 9 (lát 1 và bảng để lại).
 - ADR-1001, mục 7; ADR-0024; ADR-0019.
 - `docs/research/lesson-contract.md`, mục 5.
