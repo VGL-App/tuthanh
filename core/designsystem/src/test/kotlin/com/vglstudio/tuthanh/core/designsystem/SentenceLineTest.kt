@@ -144,6 +144,60 @@ class SentenceLineTest {
         assertTrue("？ should be right of 吗", mark.left >= ma.right)
     }
 
+    /** 买 and 东 would fit on the first line together. */
+    @Test
+    fun aLine_breaksBetweenWords_notInsideOne() {
+        val buyThings = listOf(
+            SentencePiece.Word(listOf(ToneSyllable("买", "mǎi", Tone.Third))),
+            SentencePiece.Word(Dongxi),
+            SentencePiece.Plain("。"),
+        )
+
+        assertEquals(listOf("买", "东西。"), linesOf(buyThings, width = 70.dp))
+    }
+
+    /** A word takes its marks along, those before it too. */
+    @Test
+    fun marks_stayWithTheirWord() {
+        val quote = listOf(
+            SentencePiece.Word(Nihao),
+            SentencePiece.Plain("，“"),
+            SentencePiece.Word(Dongxi),
+            SentencePiece.Plain("”。"),
+        )
+
+        assertEquals(listOf("你好，", "“东西”。"), linesOf(quote, width = 105.dp))
+    }
+
+    /** Characters without a word are no word together: nothing says where one ends. */
+    @Test
+    fun charactersWithoutAWord_breakAnywhere() {
+        val buyABook = listOf(SentencePiece.Word(Nihao), SentencePiece.Plain("买书"))
+
+        assertEquals(listOf("你好买", "书"), linesOf(buyABook, width = 70.dp))
+    }
+
+    @Test
+    fun aWordWiderThanTheLine_breaksBetweenSyllables() {
+        val taxi = listOf(SentencePiece.Word(Nihao), SentencePiece.Word(Chuzuche), SentencePiece.Plain("！买书"))
+
+        assertEquals(listOf("你好", "出租", "车！", "买书"), linesOf(taxi, width = 50.dp))
+    }
+
+    /** The characters on each line, in the small size without pinyin: 20 dp for each. */
+    private fun linesOf(pieces: List<SentencePiece>, width: Dp): List<String> {
+        setColumn {
+            Box(Modifier.width(width).testTag("holder")) {
+                SentenceLine(pieces, Modifier.testTag("line"), size = ToneWordSize.Small, showPinyin = false)
+            }
+        }
+        val texts = composeRule.drawnTexts("line")
+        assertTextsAreWhole(texts, composeRule.word("holder").rect)
+        return texts.groupBy { it.rect.bottom }.toSortedMap().values.map { line ->
+            line.sortedBy { it.rect.left }.joinToString("") { it.string }
+        }
+    }
+
     @Test
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")
     fun fontScale2_scale13_isNotCut() {

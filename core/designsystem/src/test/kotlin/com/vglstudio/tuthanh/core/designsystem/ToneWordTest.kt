@@ -181,6 +181,19 @@ class ToneWordTest {
         }
     }
 
+    /** 装 and 东 would fit on the first line together, and so would 西 and 好. */
+    @Test
+    fun severalWords_breakBetweenWords() {
+        setColumn {
+            Box(Modifier.width(200.dp)) {
+                ToneWord(listOf(Zhuang) + Dongxi + Nihao, Modifier.testTag("words"), wordLengths = listOf(1, 2, 2))
+            }
+        }
+
+        val lines = composeRule.drawnTexts("words").filter { it.string in "装东西你好" }.groupBy { it.rect.bottom }
+        assertEquals(listOf("装", "东西", "你好"), lines.values.map { line -> line.joinToString("") { it.string } })
+    }
+
     @Test
     fun screenReader_readsOneChineseWord() {
         var showPinyin by mutableStateOf(true)

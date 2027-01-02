@@ -26,6 +26,8 @@ abstract class SoundTestBase {
     protected lateinit var scenario: ActivityScenario<ComponentActivity>
     internal lateinit var lesson: LessonInViewModel
 
+    internal open val types: ExerciseTypeRegistry = fakeTypes
+
     @Before
     fun openActivity() {
         scenario = ActivityScenario.launch(ComponentActivity::class.java)
@@ -44,7 +46,7 @@ abstract class SoundTestBase {
 
     protected fun show() {
         scenario.onActivity { activity ->
-            activity.setContentView(ComposeView(activity).apply { setContent { SoundingFrame(lesson) } })
+            activity.setContentView(ComposeView(activity).apply { setContent { SoundingFrame(lesson, types) } })
         }
         composeRule.waitForIdle()
     }

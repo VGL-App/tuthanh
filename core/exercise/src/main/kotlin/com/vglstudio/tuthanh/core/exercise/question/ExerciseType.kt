@@ -13,6 +13,13 @@ interface ExerciseType<E : Exercise> {
     val type: String
 
     /**
+     * The part of [Content], counted from 0, that stands in the middle of the height left over while the learner can
+     * still choose. The parts after it then stand at the bottom, near the thumb. Null keeps every part at the top, as
+     * all of them are while the panel is open.
+     */
+    val centeredPart: Int? get() = null
+
+    /**
      * The question, without the bar above it and the main button below it. Its parts go under each other in a column
      * that scrolls and sets the space between them.
      */

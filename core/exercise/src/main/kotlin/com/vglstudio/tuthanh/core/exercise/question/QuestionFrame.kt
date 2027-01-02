@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import com.vglstudio.tuthanh.core.api.Word
 import com.vglstudio.tuthanh.core.designsystem.component.AppButton
 import com.vglstudio.tuthanh.core.designsystem.component.AppButtonStyle
@@ -99,7 +100,9 @@ fun QuestionFrame(
                             .verticalScroll(rememberScrollState())
                             .windowInsetsPadding(sides)
                             .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                        verticalArrangement = type.centeredPart?.takeIf { stage.feedback == null }
+                            ?.let { CenteredPart(it) }
+                            ?: Arrangement.spacedBy(Spacing.md),
                     ) {
                         type.Content(question)
                     }
@@ -140,6 +143,23 @@ fun QuestionFrame(
                     }
                 }
             }
+        }
+    }
+}
+
+/** [Spacing.md] between parts, and half of the height left over on each side of the part at [index]. */
+private class CenteredPart(private val index: Int) : Arrangement.Vertical {
+    override val spacing = Spacing.md
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        val gap = spacing.roundToPx()
+        val spare = (totalSize - sizes.sum() - gap * (sizes.size - 1)).coerceAtLeast(0)
+        var top = 0
+        sizes.forEachIndexed { part, size ->
+            if (part == index) top += spare / 2
+            if (part == index + 1) top += spare - spare / 2
+            outPositions[part] = top
+            top += size + gap
         }
     }
 }

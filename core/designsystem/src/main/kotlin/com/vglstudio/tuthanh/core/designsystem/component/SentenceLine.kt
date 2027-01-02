@@ -18,7 +18,8 @@ sealed interface SentencePiece {
 }
 
 /**
- * A sentence with its punctuation. Breaks between any two syllables; a mark stays on the line of its character.
+ * A sentence with its punctuation. Breaks between two words, inside a word only when it is wider than the line; a mark
+ * stays on the line of its character. Nothing says where a word in [SentencePiece.Plain] ends, so it breaks anywhere.
  *
  * [showContour] adds pitch lines to a size that has them; without [showPinyin] they do not show. A screen reader gets
  * the whole sentence as one Chinese text, without pinyin: find it in a test with `hasText("这是什么？")`.
@@ -37,6 +38,7 @@ fun SentenceLine(
     val spoken = spokenHanzi(pieces.joinToString("") { it.string })
     SyllableFlow(
         groups = groupPieces(pieces),
+        wordLengths = pieces.flatMap { it.wordLengths },
         metrics = metrics.copy(
             contour = metrics.contour.takeIf { showContour },
             gap = Spacing.xs,
@@ -53,6 +55,13 @@ private val SentencePiece.string: String
     get() = when (this) {
         is SentencePiece.Word -> syllables.joinToString("") { it.hanzi }
         is SentencePiece.Plain -> text
+    }
+
+/** Syllables in each word of this piece. Every character outside a word counts as one. */
+private val SentencePiece.wordLengths: List<Int>
+    get() = when (this) {
+        is SentencePiece.Word -> listOf(syllables.size)
+        is SentencePiece.Plain -> text.symbols().filter { it.isCharacterOfAWord() }.map { 1 }
     }
 
 /** Marks that open something, so they belong to the character after them. */
