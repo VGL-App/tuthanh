@@ -803,8 +803,20 @@ AI trả lời cả ba câu ngày 2027-01-02, theo ADR-1008.
 
 ## 9. Quyết định duyệt
 
-- **Quyết định:**
-- **Người duyệt:**
-- **Ghi chú:**
+- **Quyết định:** duyệt, 2027-01-02
+- **Người duyệt:** AI theo ADR-1008
+- **Ghi chú:** Rà soát độc lập của cả đợt ghi ở `docs/runs/RUN-20270102-02.md`, mục 1.
 
 ## 10. Nhật ký thực hiện
+
+### RUN-20270102-02, phiên bản plan 1
+
+- **Kết quả:** đã merge (12f4d10)
+- **Nhánh, PR:** `claude/T-006-core-audio`, PR #14
+- **Đã làm:** module phát tiếng, hai tốc độ; 15 file mới
+- **Test viết trước:** 55 test ở 433299d, 55 đỏ đúng lý do. Code ở 0cf533e không sửa test
+- **Rà soát độc lập:** 0 chặn, 0 nên sửa, 4 ghi chú
+- **Kết quả CI:** xanh ngay vòng đầu; trên máy `scripts/check.sh` qua, 2668 test, 108 ảnh không đổi; 15/15 đột biến đỏ. Không build release vì `:app` chưa phụ thuộc module này
+- **Lệch so với plan:** Không có
+- **Việc còn lại:** nhánh `if (!released)` ở `MediaPlayerEngine.kt:40,42` và log lúc app ở nền chưa có test; `FakeAudioPlayer` không mô phỏng `play()` bị từ chối ở nền, T-021 cân nhắc
+- **Cần người xem:** bước A, B, C trên máy thật (giọng chậm, cuộc gọi đến, rung) ở mô tả PR #14, làm khi có bản staging có loa
