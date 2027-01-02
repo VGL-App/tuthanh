@@ -1,5 +1,8 @@
 package com.vglstudio.tuthanh.core.designsystem
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -26,7 +29,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.component.AnswerOption
 import com.vglstudio.tuthanh.core.designsystem.component.AnswerState
 import com.vglstudio.tuthanh.core.designsystem.component.HanziText
+import com.vglstudio.tuthanh.core.designsystem.component.ToneWord
+import com.vglstudio.tuthanh.core.designsystem.component.ToneWordSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -180,6 +186,78 @@ class AnswerOptionTest {
         val layout = answer.textLayout()
         repeat(layout.lineCount - 1) { line ->
             assertEquals("line $line ends between words", ' ', long[layout.getLineEnd(line) - 1])
+        }
+    }
+
+    /** "nghiêng" is as long as a syllable of Vietnamese gets, and "Your answer" is the longest mark. */
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun fontScale2_markThatWouldBreakAWord_goesUnder() {
+        val long = "đường nghiêng"
+        composeRule.setOnGround(fontScale = 2f) {
+            AnswerOption(long, AnswerState.Wrong, {}, Modifier.width(328.dp).testTag("long"))
+            AnswerOption("phía đông", AnswerState.Wrong, {}, Modifier.width(328.dp).testTag("short"))
+        }
+
+        composeRule.assertNoTextIsCut()
+        val answer = composeRule.part("long", long)
+        val mark = composeRule.part("long", "Your answer").getUnclippedBoundsInRoot()
+        val bounds = answer.getUnclippedBoundsInRoot()
+        assertEquals("under the answer", 4f, (mark.top - bounds.bottom).value, 0.5f)
+        assertEquals("at its left", bounds.left.value, mark.left.value, 0.5f)
+        assertTrue(mark.bottom < composeRule.onNodeWithTag("long").getUnclippedBoundsInRoot().bottom)
+        assertEquals("with the whole width", 1, answer.textLayout().lineCount)
+        val beside = composeRule.part("short", "Your answer").getUnclippedBoundsInRoot()
+        assertTrue(beside.left >= composeRule.part("short", "phía đông").getUnclippedBoundsInRoot().right)
+    }
+
+    /** Chinese may break between any two characters, so nothing but the option keeps a word in one piece. */
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun fontScale2_markThatWouldSplitAChineseWord_goesUnder() {
+        val word = Chuzuche.string
+        composeRule.setOnGround(fontScale = 2f) {
+            val width = Modifier.width(328.dp)
+            AnswerOption(AnswerState.Wrong, {}, width.testTag("plain")) { HanziText(word) }
+            AnswerOption(AnswerState.Wrong, {}, width.testTag("syllables")) {
+                ToneWord(Chuzuche, Modifier.testTag("word"), ToneWordSize.Medium, showPinyin = false)
+            }
+            AnswerOption(AnswerState.Wrong, {}, width.testTag("short")) { HanziText("书") }
+        }
+
+        composeRule.assertNoTextIsCut()
+        assertEquals("on one line", 1, composeRule.part("plain", word).textLayout().lineCount)
+        val tops = Chuzuche.map { composeRule.part("word", it.hanzi).getUnclippedBoundsInRoot().top.value }
+        assertEquals("on one line", 1, tops.distinct().size)
+        fun markOf(tag: String) = composeRule.part(tag, "Your answer").getUnclippedBoundsInRoot()
+        assertTrue(markOf("plain").top >= composeRule.part("plain", word).getUnclippedBoundsInRoot().bottom)
+        assertTrue(markOf("syllables").top >= composeRule.part("word", "车").getUnclippedBoundsInRoot().bottom)
+        assertTrue(markOf("short").left >= composeRule.part("short", "书").getUnclippedBoundsInRoot().right)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun fontScale2_chineseWiderThanTheOption_wraps() {
+        val long = "出租车出租车出租车"
+        composeRule.setOnGround(fontScale = 2f) {
+            AnswerOption(AnswerState.Wrong, {}, Modifier.width(328.dp).testTag("long")) { HanziText(long) }
+        }
+
+        composeRule.assertNoTextIsCut()
+        assertTrue(composeRule.part("long", long).textLayout().lineCount > 1)
+        val mark = composeRule.part("long", "Your answer").getUnclippedBoundsInRoot()
+        assertTrue(mark.top >= composeRule.part("long", long).getUnclippedBoundsInRoot().bottom)
+    }
+
+    /**
+     * The limit that the KDoc of [AnswerOption] tells. It stops an option of any state, so the first test of a new kind
+     * of content finds it. When this test fails the limit is gone, and so can be those lines.
+     */
+    @Test
+    fun contentThatComposesWhileItIsMeasured_isNotAllowed() {
+        assertThrows(IllegalStateException::class.java) {
+            composeRule.setOnGround { AnswerOption(AnswerState.Default, {}) { LazyRow { item { Text("one") } } } }
+            composeRule.waitForIdle()
         }
     }
 

@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vglstudio.tuthanh.core.designsystem.component.AudioButton
 import com.vglstudio.tuthanh.core.designsystem.component.AudioButtonState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -39,6 +40,7 @@ class AudioButtonTest {
         AudioButton(AudioButtonState.Idle, {}, Modifier.testTag(SAMPLE), contentDescription = "Nghe giọng mẫu")
         AudioButton(AudioButtonState.Failed, {}, Modifier.testTag(SLOW), contentDescription = "Nghe chậm")
         AudioButton(AudioButtonState.Failed, {}, Modifier.testTag(EXPLAINED), failureInView = true)
+        AudioButton(AudioButtonState.Idle, {}, Modifier.testTag(LARGE), large = true)
     }
 
     @Test
@@ -60,6 +62,21 @@ class AudioButtonTest {
         assertEquals("four different icons", 4, shapes.toSet().size)
         // The stop icon is a filled square.
         assertEquals("#FFFFFF", hexOf(composeRule.onNodeWithTag("Playing").pixelAt(window, 28.dp, 28.dp)))
+    }
+
+    /** Numbers of `ListenPrompt` in the design: 140 wide, an icon of 48, corners of 24. */
+    @Test
+    fun large_isForAQuestionThatIsOnlyHeard() {
+        val window = composeRule.drawWindow()
+        val button = composeRule.onNodeWithTag(LARGE)
+
+        button.assertSize(width = 140f, height = 140f)
+        val ground = "#DFE4FF"
+        fun isInk(x: Int, y: Int) = hexOf(button.pixelAt(window, x.dp, y.dp)) != ground
+        val ink = (30..110).flatMap { y -> (30..110).filter { isInk(it, y) } }
+        assertTrue("icon from ${ink.min()} to ${ink.max()}", ink.min() in 46..55 && ink.max() in 85..93)
+        assertTrue("the corner is round", isInk(5, 5))
+        assertEquals("not rounder than 24", ground, hexOf(button.pixelAt(window, 9.dp, 9.dp)))
     }
 
     @Test
@@ -92,5 +109,6 @@ class AudioButtonTest {
         const val SAMPLE = "sample"
         const val SLOW = "slow"
         const val EXPLAINED = "explained"
+        const val LARGE = "large"
     }
 }

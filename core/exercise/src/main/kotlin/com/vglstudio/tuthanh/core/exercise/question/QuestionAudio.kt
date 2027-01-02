@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import com.vglstudio.tuthanh.core.assets.AssetPath
 import com.vglstudio.tuthanh.core.designsystem.R as DesignR
 import com.vglstudio.tuthanh.core.designsystem.component.AppButton
@@ -57,13 +58,14 @@ internal val Sound.defaultName: String
 /**
  * Puts one line of words under [buttons] while one of their [sounds] is missing or broken. An icon alone does not tell
  * why there is nothing to hear. Every [SoundButton] and [SoundTextButton] goes inside one of these: they leave it to the
- * words to say what went wrong.
+ * words to say what went wrong. [noticeAlign] puts the words where the buttons are.
  */
 @Composable
 internal fun SoundsWithNotice(
     audio: QuestionAudio,
     sounds: List<Sound>,
     modifier: Modifier = Modifier,
+    noticeAlign: TextAlign = TextAlign.Start,
     buttons: @Composable () -> Unit,
 ) {
     Column(modifier = modifier) {
@@ -79,6 +81,7 @@ internal fun SoundsWithNotice(
                     text = stringResource(DesignR.string.exercise_listen_failed),
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = noticeAlign,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -101,13 +104,14 @@ private val NoticeHeight = Modifier.layout { measurable, constraints ->
     layout(placeable.width, height) { placeable.place(0, height - placeable.height) }
 }
 
-/** [name] says what is heard, for screen readers. */
+/** [name] says what is heard, for screen readers. [large] is for a question that is only heard. */
 @Composable
 internal fun SoundButton(
     audio: QuestionAudio,
     sound: Sound,
     modifier: Modifier = Modifier,
     name: String = sound.defaultName,
+    large: Boolean = false,
 ) {
     val state = audio.stateOf(sound) ?: return
     AudioButton(
@@ -116,12 +120,18 @@ internal fun SoundButton(
         modifier = modifier,
         contentDescription = name,
         failureInView = true,
+        large = large,
     )
 }
 
 /** The wide form of [SoundButton], with its name in view. */
 @Composable
-internal fun SoundTextButton(audio: QuestionAudio, sound: Sound, modifier: Modifier = Modifier) {
+internal fun SoundTextButton(
+    audio: QuestionAudio,
+    sound: Sound,
+    modifier: Modifier = Modifier,
+    style: AppButtonStyle = AppButtonStyle.Secondary,
+) {
     val state = audio.stateOf(sound) ?: return
     val icon = when (state) {
         AudioButtonState.Loading, AudioButtonState.Idle ->
@@ -132,7 +142,7 @@ internal fun SoundTextButton(audio: QuestionAudio, sound: Sound, modifier: Modif
     AppButton(
         text = sound.defaultName,
         onClick = { audio.onTap(sound) },
-        style = AppButtonStyle.Secondary,
+        style = style,
         modifier = modifier.audioSemantics(state, sound.defaultName, failureInView = true),
         enabled = state != AudioButtonState.Loading,
         icon = painterResource(icon),
