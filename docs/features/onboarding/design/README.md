@@ -158,7 +158,7 @@ Quy ước như mục 2 của [lộ trình](../../path/design/README.md): cột 
 | chưa xếp được chặng, chỉ làm lại được | `StateMessage` | Bài vừa làm không dùng được nữa. Bạn làm lại nhé, khoảng 3 phút. | `placement_retake_message` (p) | The test you just took can no longer be used. Please take it again. It takes about %1$d minutes. | `bodyLarge` |
 | chưa xếp được chặng, chỉ làm lại được | `AppButton` | Làm lại bài kiểm tra | `placement_action_retake` | Retake the test | `labelLarge` |
 | hỏi lại khi bỏ bài đang chờ xếp chặng | `AppDialog`, tiêu đề | Bỏ bài kiểm tra này? | `placement_abandon_title` | Give up this test? | `titleLarge` |
-| hỏi lại khi bỏ bài đang chờ xếp chặng | `AppDialog` | Bạn sẽ học từ bài 1. Muốn được xếp chặng thì phải làm lại bài kiểm tra. | `placement_abandon_message` | You will start with lesson 1. To find your stage, you would have to take the test again. | `bodyLarge` |
+| hỏi lại khi bỏ bài đang chờ xếp chặng | `AppDialog` | Bạn sẽ học từ bài 1, không được xếp chặng theo bài vừa làm. | `placement_abandon_message` | You will start with lesson 1. The test you just took will not set your stage. | `bodyLarge` |
 | hỏi lại, trên màn đang xếp chặng | `AppButton` | Chờ tiếp | `placement_abandon_wait` | Keep waiting | `labelLarge` |
 | hỏi lại, trên màn chưa xếp được chặng | `AppButton` | Ở lại | `placement_abandon_stay` | Stay | `labelLarge` |
 | hỏi lại khi bỏ bài đang chờ xếp chặng | `AppButton` | Học từ bài 1 | `placement_action_first_lesson` | (đã có ở trên) | `labelLarge` |

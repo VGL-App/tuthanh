@@ -222,7 +222,7 @@ Tiêu chí chấp nhận:
 - [ ] Khi đọc phần lý do thì mỗi chặng đã kiểm có một câu nói rõ nghĩa của con số, theo bảng dưới, để không hiểu ngược rằng đúng 2/6 câu ở chặng 2 là giỏi chặng 2.
 - [ ] Khi bấm "Học chặng 2" thì vào thẳng bài đầu của chặng 2. Trang Học ghi chặng 1 là "Đã vượt" và mọi bài của chặng 1 mở (spec `path`, KB-1).
 - [ ] Khi bấm "Bắt đầu từ chặng 1" thì vào bài 1, và lộ trình như của người mới: chặng 2 mở khi học xong hay thi vượt chặng 1. Cạnh nút này có câu nói trước điều đó: "Các chặng sau sẽ khóa lại, rồi mở dần khi bạn học xong từng chặng." Bài thi vượt đã có thì câu này thêm "hay thi vượt". Không hỏi lại.
-- [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi.
+- [ ] Khi xem màn này thì thấy bài kiểm tra chưa kiểm nói và viết chữ, và chưa kiểm từ chặng nào trở đi; khóa không còn chặng nào chưa kiểm thì bỏ ý sau.
 
 Kết quả khớp nhiều dòng thì dòng "Chưa đủ câu" được ưu tiên. Số câu đúng, ví dụ "Đúng 5/6 câu", nằm ở góc thẻ của chặng, nên câu lý do không nhắc lại số đó; riêng chặng 1 được xếp giữ "Bạn đã biết 2/6 câu" vì số nằm trong ý của câu.
 
@@ -253,11 +253,11 @@ Người học đã làm xong, app gửi bài mà chưa có kết quả.
 Tiêu chí chấp nhận:
 
 - [ ] Khi đang chờ thì thấy "Đang xếp chặng"; không có lối nào làm mất bài vừa làm nếu chưa hỏi lại.
-- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1. Muốn được xếp chặng thì phải làm lại bài kiểm tra.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong.
+- [ ] Khi đang chờ mà bấm nút đóng hay nút quay lại của máy thì app hỏi "Bỏ bài kiểm tra này?", lời "Bạn sẽ học từ bài 1, không được xếp chặng theo bài vừa làm.", có nút "Chờ tiếp" và "Học từ bài 1". Hộp này thay cho hộp "Thoát bài kiểm tra?" của KB-10, vì mọi câu đã làm xong. Kết quả hay lỗi về trong lúc hộp đang mở thì hộp đóng và app hiện kết quả hay lỗi đó.
 - [ ] Khi máy chủ lỗi thì thấy "Chưa xếp được chặng", nói các câu trả lời vẫn còn, nút "Gửi lại" và lối "Học từ bài 1". App không tự đưa ra chặng.
 - [ ] Khi bài còn gửi lại được mà bấm nút đóng, nút quay lại của máy hay "Học từ bài 1" ở màn "Chưa xếp được chặng" thì app hỏi bằng cùng hộp đó, nút ở lại ghi "Ở lại".
 - [ ] Khi bấm nút ở lại thì hộp đóng, bài vừa làm còn nguyên. Khi bấm "Học từ bài 1" trong hộp thì app lưu chỗ bắt đầu là bài 1 (lời gọi b, mục 6, `supersedes` có `placementId` đang chờ) rồi vào bài 1; lỗi thì như KB-6, và bài vừa làm vẫn gửi lại được.
-- [ ] Khi chỉ còn cách làm lại (`incomplete_placement`, ở lát 2 cả `placement_expired`) thì màn "Chưa xếp được chặng" nói bài vừa làm không dùng được nữa, không nói câu trả lời vẫn còn; nút chính là "Làm lại bài kiểm tra", vẫn có lối "Học từ bài 1". Lúc này không hỏi lại, vì không còn gì để mất.
+- [ ] Khi chỉ còn cách làm lại (`incomplete_placement`, ở lát 2 cả `placement_expired`) thì màn "Chưa xếp được chặng" nói bài vừa làm không dùng được nữa, không nói câu trả lời vẫn còn; nút chính là "Làm lại bài kiểm tra", vẫn có lối "Học từ bài 1". Lúc này không hỏi lại, vì không còn gì để mất; bấm nút đóng hay quay lại thì về màn điểm bắt đầu.
 - [ ] Khi bấm "Gửi lại" thì gửi đúng bài đó, không phải làm lại; gửi nhiều lần cũng ra một kết quả.
 - [ ] Khi lỗi kết nối thì thông báo mất mạng chung hiện trước; thông báo đóng thì app tự gửi lại một lần.
 - [ ] Khi máy chủ không còn bộ câu đó thì như "Bài kiểm tra đã hết hạn" ở KB-10.
@@ -637,7 +637,7 @@ Tiêu chí để lại cho lát sau:
 | KB-2 | Dòng "Đổi lúc nào cũng được trong Cài đặt"; ẩn câu mã khách khi đã đăng nhập | 4 |
 | KB-4 | Các dòng đăng nhập, đăng xuất, xóa tài khoản, xóa dữ liệu, mất hẳn phiên | 4 |
 
-KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu hỏi về cách đọc (chọn pinyin, phân biệt thanh) chỉ có trong bộ câu sau `lesson` lát 3; trước đó app không khai là hiểu hai dạng này. Khi tách ticket, lát 2 chia thành: hợp đồng và máy chủ giả, cách chạy trong `:core:exercise`, màn điểm bắt đầu và các màn bài kiểm tra.
+KB-13 áp cho mọi lát. Lát 2 và lát 4 làm song song được. Câu chọn hình và câu hỏi về cách đọc (chọn pinyin, phân biệt thanh) chỉ có trong bộ câu sau `lesson` lát 3; trước đó app không khai là hiểu các dạng này. Khi tách ticket, lát 2 chia thành: hợp đồng và máy chủ giả, cách chạy trong `:core:exercise`, màn điểm bắt đầu và các màn bài kiểm tra.
 
 ### Phụ thuộc
 
