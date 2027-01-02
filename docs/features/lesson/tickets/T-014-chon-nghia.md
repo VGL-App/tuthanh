@@ -44,6 +44,7 @@ Làm dạng câu chọn nghĩa trong khung câu hỏi. Người học chọn đ�
 
 - Plan `plans/T-009-thanh-phan-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-014.
 - Plan `plans/T-012-khung-cau-hoi.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-014.
+- Plan `plans/T-021-loa-thieu-file-pinyin.md`, mục 6, phần "Cho ticket sau": các ý ghi cho T-014.
 - Spec `lesson`, KB-3, KB-4, KB-13, KB-43.
 - `docs/features/lesson/design/context/`: `LessonScreen_choose-meaning_light.md`, `LessonScreen_correct_*.md`, `LessonScreen_wrong-first_light.md`, `LessonScreen_wrong-final_*.md`; `components.md`, mục 4, phần `ListenPrompt`.
 - `docs/features/lesson/design/README.md`, mục 2.1, 2.3 và 6.

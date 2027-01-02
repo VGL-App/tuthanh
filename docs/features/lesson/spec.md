@@ -73,6 +73,8 @@ Trường hợp đặc biệt:
 - [ ] Khi lỗi kết nối lúc tải âm thanh, hình hay nét chữ thì cũng hiện thông báo mất mạng chung; thông báo đóng thì về đúng câu, và file còn thiếu có nút thử lại tại câu dùng nó.
 - [ ] Khi máy chủ lỗi hay không có file đó thì không có thông báo mất mạng, chỉ có nút thử lại tại câu dùng file.
 - [ ] Khi thử lại một lần mà file vẫn không tải được thì câu đó có nút "Bỏ qua câu này", câu đó không tính vào điểm. Câu không cần file đó vẫn trả lời được thì không bị chặn. Câu đã trả lời sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4).
+- [ ] Khi file âm thanh đã tải về nhưng máy không phát được thì coi như thiếu file: loa thành nút thử lại; câu phải nghe mới trả lời được thì khóa "Kiểm tra", và thử lại một lần vẫn không phát được thì có nút "Bỏ qua câu này", câu đó không tính vào điểm. Câu không cần nghe vẫn trả lời được thì không bị chặn.
+- [ ] Khi loa thành nút thử lại thì thấy dòng "Chưa tải được tiếng" ngay dưới hàng loa, ở mọi câu có loa đó.
 - [ ] Khi mất mạng giữa bài thì thông báo mất mạng chung hiện lên; có mạng lại thì vẫn ở đúng câu, đúng phần đang chọn.
 
 ### KB-2. Trả lời một câu trong khung chung
@@ -951,3 +953,4 @@ Không chặn việc viết code với dữ liệu giả, nhưng thiếu một �
 | 2027-01-02 | AI theo ADR-1008 | Đổi một tiêu chí của KB-2 khi viết plan T-006: trước đây app khác phát tiếng là dừng, nay tiếng báo ngắn, lời chỉ đường hay lời của trình đọc màn hình, loại chỉ xin app khác nhỏ tiếng, không làm dừng. Lý do: các tiếng này ngắn, không nên cắt ngang từ đang đọc. KB-26 theo KB-2. Rà soát độc lập: không có điểm chặn. AI theo ADR-1008 xác nhận lại, trạng thái `confirmed` |
 | 2027-01-02 | AI theo ADR-1008 | Làm rõ ba chỗ khi viết plan T-011, sau rà soát độc lập của plan, giữ `confirmed`. KB-1: câu đã sai lần đầu rồi mới thiếu file ở lần làm lại thì vẫn tính là sai, vì điểm theo lần đầu (KB-4). KB-5: thoát ngay không hỏi khi chưa trả lời câu nào và chưa qua thẻ nào, và khi đang ở một màn của KB-11. KB-11: chọn màn theo lý do của các câu tính điểm bị bỏ; bài vốn không có câu tính điểm thì xét mọi câu bị bỏ |
 | 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới khi soạn T-012, giữ `confirmed`: câu có nhiều từ có Hán Việt thì mỗi phần ghi rõ là của từ nào (KB-3); sai lần cuối mà câu không có giải thích chung thì hiện lời giải thích của lựa chọn đã chọn (KB-4). Đã rà soát độc lập cùng plan T-012, không có điểm chặn |
+| 2027-01-02 | AI theo ADR-1008 | Hai tiêu chí mới ở KB-1 khi viết plan T-021, giữ `confirmed`: file âm thanh đã tải mà máy không phát được thì coi như thiếu file; loa lỗi thì có dòng "Chưa tải được tiếng" ngay dưới hàng loa |
