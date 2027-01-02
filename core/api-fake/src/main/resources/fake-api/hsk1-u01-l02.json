@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "hsk1-u01-l02",
+  "version": 1,
+  "title": "Bạn là giáo viên à?",
+  "hskLevel": 1,
+  "passScore": 80,
+  "speechQuota": { "remaining": 5, "limit": 5, "premiumLimit": 20, "resetAt": "2027-01-02T17:00:00Z" },
+  "newWordIds": ["w_laoshi", "w_xuesheng"],
+  "words": [
+    {
+      "id": "w_laoshi",
+      "hanzi": "老师",
+      "syllables": [
+        { "hanzi": "老", "pinyin": "lǎo", "initial": "l", "final": "ao", "tone": 3 },
+        { "hanzi": "师", "pinyin": "shī", "initial": "sh", "final": "i", "tone": 1 }
+      ],
+      "meaning": "giáo viên",
+      "sinoVietnamese": {
+        "reading": "lão sư",
+        "note": "“Lão” ở đây không có nghĩa là già.",
+        "sameMeaning": false
+      },
+      "audio": "audio/v1/w_laoshi.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_xuesheng",
+      "hanzi": "学生",
+      "syllables": [
+        { "hanzi": "学", "pinyin": "xué", "initial": "x", "final": "üe", "tone": 2 },
+        { "hanzi": "生", "pinyin": "sheng", "initial": "sh", "final": "eng", "tone": 5 }
+      ],
+      "meaning": "học sinh, sinh viên",
+      "sinoVietnamese": { "reading": "học sinh", "note": null, "sameMeaning": true },
+      "audio": "audio/v1/w_xuesheng.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_ni",
+      "hanzi": "你",
+      "syllables": [
+        { "hanzi": "你", "pinyin": "nǐ", "initial": "n", "final": "i", "tone": 3 }
+      ],
+      "meaning": "bạn",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_ni.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_wo",
+      "hanzi": "我",
+      "syllables": [
+        { "hanzi": "我", "pinyin": "wǒ", "initial": null, "final": "uo", "tone": 3 }
+      ],
+      "meaning": "tôi",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_wo.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_ta",
+      "hanzi": "他",
+      "syllables": [
+        { "hanzi": "他", "pinyin": "tā", "initial": "t", "final": "a", "tone": 1 }
+      ],
+      "meaning": "anh ấy",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_ta.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_shi",
+      "hanzi": "是",
+      "syllables": [
+        { "hanzi": "是", "pinyin": "shì", "initial": "sh", "final": "i", "tone": 4 }
+      ],
+      "meaning": "là",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_shi.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_ma",
+      "hanzi": "吗",
+      "syllables": [
+        { "hanzi": "吗", "pinyin": "ma", "initial": "m", "final": "a", "tone": 5 }
+      ],
+      "meaning": "à, không (đứng cuối câu hỏi)",
+      "sinoVietnamese": null,
+      "audio": "audio/v1/w_ma.m4a",
+      "hskLevel": 1
+    },
+    {
+      "id": "w_ren",
+      "hanzi": "人",
+      "syllables": [
+        { "hanzi": "人", "pinyin": "rén", "initial": "r", "final": "en", "tone": 2 }
+      ],
+      "meaning": "người",
+      "sinoVietnamese": { "reading": "nhân", "note": "Như trong “nhân loại”.", "sameMeaning": true },
+      "audio": "audio/v1/w_ren.m4a",
+      "hskLevel": 1
+    }
+  ],
+  "sections": [
+    {
+      "id": "learn",
+      "feedback": "immediate",
+      "exerciseIds": ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09"]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "e01",
+      "type": "intro",
+      "wordIds": ["w_laoshi"],
+      "payload": {
+        "blocks": [
+          { "kind": "word", "wordId": "w_laoshi", "image": "images/v1/w_laoshi.webp" }
+        ]
+      }
+    },
+    {
+      "id": "e02",
+      "type": "choose_meaning",
+      "wordIds": ["w_laoshi"],
+      "skill": "listening",
+      "prompt": { "audio": "audio/v1/w_laoshi.m4a", "hanzi": "老师" },
+      "payload": {
+        "promptMode": "listen",
+        "options": [
+          { "id": "a", "text": "học sinh", "whyWrong": "Học sinh là 学生." },
+          { "id": "b", "text": "giáo viên" },
+          { "id": "c", "text": "người", "whyWrong": "Người là 人." }
+        ],
+        "answer": ["b"]
+      },
+      "explanation": "老师 là giáo viên."
+    },
+    {
+      "id": "e03",
+      "type": "intro",
+      "wordIds": ["w_xuesheng"],
+      "payload": {
+        "blocks": [
+          { "kind": "word", "wordId": "w_xuesheng", "image": "images/v1/w_xuesheng.webp" }
+        ]
+      }
+    },
+    {
+      "id": "e04",
+      "type": "choose_meaning",
+      "wordIds": ["w_xuesheng"],
+      "skill": "reading",
+      "prompt": { "hanzi": "学生", "audio": "audio/v1/w_xuesheng.m4a" },
+      "payload": {
+        "promptMode": "hanzi",
+        "options": [
+          { "id": "a", "text": "giáo viên", "whyWrong": "Giáo viên là 老师." },
+          { "id": "b", "text": "bạn", "whyWrong": "Bạn là 你." },
+          { "id": "c", "text": "học sinh, sinh viên" }
+        ],
+        "answer": ["c"]
+      },
+      "explanation": "学生 dùng cho cả học sinh và sinh viên."
+    },
+    {
+      "id": "e05",
+      "type": "intro",
+      "wordIds": ["w_ni", "w_shi", "w_laoshi", "w_ma"],
+      "payload": {
+        "blocks": [
+          {
+            "kind": "sentence",
+            "tokens": [
+              { "text": "你", "wordId": "w_ni" },
+              { "text": "是", "wordId": "w_shi" },
+              { "text": "老师", "wordId": "w_laoshi" },
+              { "text": "吗", "wordId": "w_ma" },
+              { "text": "？" }
+            ],
+            "meaning": "Bạn là giáo viên à?",
+            "audio": "audio/v1/s_nishilaoshima.m4a"
+          }
+        ]
+      },
+      "explanation": "Thêm 吗 vào cuối câu kể thì thành câu hỏi có hay không."
+    },
+    {
+      "id": "e06",
+      "type": "true_false",
+      "wordIds": ["w_laoshi", "w_xuesheng"],
+      "skill": "reading",
+      "payload": {
+        "context": {
+          "audio": "audio/v1/d_nishilaoshima.m4a",
+          "lines": [
+            {
+              "speaker": "A",
+              "tokens": [
+                { "text": "你", "wordId": "w_ni" },
+                { "text": "是", "wordId": "w_shi" },
+                { "text": "老师", "wordId": "w_laoshi" },
+                { "text": "吗", "wordId": "w_ma" },
+                { "text": "？" }
+              ],
+              "meaning": "Bạn là giáo viên à?"
+            },
+            {
+              "speaker": "B",
+              "tokens": [
+                { "text": "我", "wordId": "w_wo" },
+                { "text": "是", "wordId": "w_shi" },
+                { "text": "学生", "wordId": "w_xuesheng" },
+                { "text": "。" }
+              ],
+              "meaning": "Tôi là học sinh."
+            }
+          ]
+        },
+        "statement": { "text": "B là giáo viên." },
+        "answer": false
+      },
+      "explanation": "B nói 我是学生, tức B là học sinh."
+    },
+    {
+      "id": "e07",
+      "type": "odd_one_out",
+      "wordIds": ["w_wo"],
+      "skill": "reading",
+      "prompt": { "text": "Chữ nào khác thanh với ba chữ còn lại?" },
+      "payload": {
+        "options": [
+          { "id": "a", "hanzi": "人", "pinyin": "rén" },
+          { "id": "b", "hanzi": "学", "pinyin": "xué" },
+          { "id": "c", "hanzi": "我", "pinyin": "wǒ" },
+          { "id": "d", "hanzi": "国", "pinyin": "guó" }
+        ],
+        "answer": ["c"]
+      },
+      "explanation": "我 là thanh 3, ba chữ còn lại là thanh 2."
+    },
+    {
+      "id": "e08",
+      "type": "choose_meaning",
+      "wordIds": ["w_wo"],
+      "skill": "reading",
+      "prompt": { "text": "tôi" },
+      "payload": {
+        "promptMode": "text",
+        "options": [
+          { "id": "a", "hanzi": "我", "pinyin": "wǒ" },
+          { "id": "b", "hanzi": "你", "pinyin": "nǐ", "whyWrong": "你 là bạn." },
+          { "id": "c", "hanzi": "他", "pinyin": "tā", "whyWrong": "他 là anh ấy." }
+        ],
+        "answer": ["a"]
+      },
+      "explanation": "我 là tôi."
+    },
+    {
+      "id": "e09",
+      "type": "true_false",
+      "wordIds": ["w_laoshi", "w_xuesheng"],
+      "skill": "reading",
+      "payload": {
+        "context": {
+          "audio": "audio/v1/s_tashilaoshi.m4a",
+          "lines": [
+            {
+              "speaker": null,
+              "tokens": [
+                { "text": "他", "wordId": "w_ta" },
+                { "text": "是", "wordId": "w_shi" },
+                { "text": "老师", "wordId": "w_laoshi" },
+                { "text": "。" }
+              ],
+              "meaning": "Anh ấy là giáo viên."
+            }
+          ]
+        },
+        "statement": {
+          "tokens": [
+            { "text": "他", "wordId": "w_ta" },
+            { "text": "是", "wordId": "w_shi" },
+            { "text": "学生", "wordId": "w_xuesheng" },
+            { "text": "。" }
+          ]
+        },
+        "answer": false
+      },
+      "explanation": "他是老师 nghĩa là “Anh ấy là giáo viên”."
+    }
+  ]
+}
