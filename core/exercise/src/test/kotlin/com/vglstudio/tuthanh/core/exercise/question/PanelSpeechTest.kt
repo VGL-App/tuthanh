@@ -9,9 +9,6 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -36,7 +33,6 @@ class PanelSpeechTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val liveRegion = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
     private val changedNodes = mutableListOf<Int>()
 
     @Before
@@ -82,7 +78,7 @@ class PanelSpeechTest {
         changedNodes.clear()
         composeRule.onNodeWithText("đông và tây").performClick()
         settle()
-        val before = composeRule.onNode(liveRegion).fetchSemanticsNode().id
+        val before = composeRule.onNode(panelRegion).fetchSemanticsNode().id
         val info = composeView().accessibilityNodeProvider.createAccessibilityNodeInfo(before)
         assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, info!!.liveRegion)
         assertTrue("choosing says nothing: $changedNodes", before !in changedNodes)
@@ -91,7 +87,7 @@ class PanelSpeechTest {
         composeRule.onNodeWithText("Kiểm tra").performClick()
         settle()
 
-        val panel = composeRule.onNode(liveRegion).fetchSemanticsNode()
+        val panel = composeRule.onNode(panelRegion).fetchSemanticsNode()
         assertEquals("the same node", before, panel.id)
         assertEquals("changes of the panel in $changedNodes", 1, changedNodes.count { it == panel.id })
         assertEquals(listOf("Chưa đúng, thử lại nhé", WHY_WRONG, "Làm lại"), panel.texts().map { it.text })

@@ -182,6 +182,8 @@ class QuestionFrameTest {
                     onExit = { exits++ },
                     pinyinShown = false,
                     onPinyinShownChange = { switched += it },
+                    files = LessonFilesState(),
+                    audio = QuestionAudio.None,
                 )
             }
         }

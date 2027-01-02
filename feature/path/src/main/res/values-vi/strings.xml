@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="path_streak_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
+    <string name="path_goal_today">Hôm nay %1$d/%2$d phút</string>
+    <string name="path_stage_label">%1$s · Chặng %2$d</string>
+    <plurals name="path_stage_lessons">
+        <item quantity="other">%1$d/%2$d bài</item>
+    </plurals>
+    <string name="path_stage_number">Chặng %1$d</string>
+    <string name="path_stage_unlock">Xong chặng %1$d để mở</string>
+    <string name="path_lesson_done">Đã xong</string>
+    <plurals name="path_lesson_minutes">
+        <item quantity="other">%1$d phút</item>
+    </plurals>
+    <string name="path_lesson_score">Được %1$d%%, cần %2$d%%</string>
+    <string name="path_lesson_unlock_previous">Xong bài %1$d để mở</string>
+    <string name="path_lesson_unlock_score">Cần %1$d%% ở bài %2$d</string>
+    <string name="path_lesson_premium">Có trong gói trả phí</string>
+    <string name="path_action_start">Học</string>
+    <string name="path_action_retake">Học lại</string>
+    <string name="path_action_retry">Thử lại</string>
+    <string name="path_error_title">Không tải được lộ trình</string>
+    <string name="path_error_message">Máy chủ chưa trả lời. Tiến độ của bạn vẫn còn.</string>
+    <string name="path_refresh_error">Chưa cập nhật được lộ trình</string>
+    <string name="path_loading_description">Đang tải</string>
+    <string name="path_empty_title">Chưa có bài học</string>
+    <string name="path_empty_message">Lộ trình hiện chưa có bài nào. Thử lại sau ít phút.</string>
+
+    <string name="path_lesson_locked">Chưa mở</string>
+    <string name="path_action_why_locked">Xem lý do chưa mở</string>
+    <plurals name="path_streak_description">
+        <item quantity="other">Chuỗi %1$d ngày</item>
+    </plurals>
+</resources>

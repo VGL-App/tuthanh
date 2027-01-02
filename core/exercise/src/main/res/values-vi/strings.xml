@@ -3,6 +3,9 @@
     <string name="exercise_action_check">Kiểm tra</string>
     <string name="exercise_action_continue">Tiếp tục</string>
     <string name="exercise_action_retry">Làm lại</string>
+    <string name="exercise_action_listen">Nghe</string>
+    <string name="exercise_action_listen_slow">Nghe chậm</string>
+    <string name="exercise_action_skip_question">Bỏ qua câu này</string>
     <string name="exercise_feedback_wrong_first">Chưa đúng, thử lại nhé</string>
     <string name="exercise_feedback_wrong_final">Chưa đúng. Đáp án: %1$s</string>
 </resources>

@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.vglstudio.tuthanh.core.api.Word
+import com.vglstudio.tuthanh.core.designsystem.component.AppButton
+import com.vglstudio.tuthanh.core.designsystem.component.AppButtonStyle
 import com.vglstudio.tuthanh.core.designsystem.component.LessonTopBar
 import com.vglstudio.tuthanh.core.designsystem.component.PrimaryButton
 import com.vglstudio.tuthanh.core.designsystem.theme.Spacing
@@ -42,6 +44,7 @@ import com.vglstudio.tuthanh.core.exercise.run.LessonStage
  * [stage] and [progress] come from `LessonRun`, [words] from the lesson. Only what is chosen and not checked yet is
  * kept here. Give each [QuestionAction] to the function of `LessonRun` with its name. [pinyinShown] is null when the
  * question must not offer the switch. [files] is the state of `LessonFiles`, collected: give the new one on each change.
+ * While a file the question needs is not here, its answer cannot be checked. [audio] comes from [rememberQuestionAudio].
  * [windowInsets] is the part of the window this screen must not draw content in.
  */
 @Composable
@@ -54,9 +57,9 @@ fun QuestionFrame(
     onExit: () -> Unit,
     pinyinShown: Boolean?,
     onPinyinShownChange: (Boolean) -> Unit,
+    files: LessonFilesState,
+    audio: QuestionAudio,
     modifier: Modifier = Modifier,
-    audio: QuestionAudio = QuestionAudio.None,
-    files: LessonFilesState = LessonFilesState(),
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
     val exercise = stage.exercise
@@ -102,14 +105,22 @@ fun QuestionFrame(
                     }
                 }
                 if (stage.feedback == null) {
-                    MainButton(
-                        question = question,
-                        tryNumber = stage.tryNumber,
-                        onAction = onAction,
+                    Column(
                         modifier = Modifier
                             .windowInsetsPadding(bottom)
                             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                    )
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        if (files.canSkip(exercise)) {
+                            AppButton(
+                                text = stringResource(R.string.exercise_action_skip_question),
+                                onClick = guardedTap(exercise.id) { onAction(QuestionAction.Skip(exercise.id)) },
+                                style = AppButtonStyle.Secondary,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        MainButton(question, stage.tryNumber, onAction)
+                    }
                 }
                 // Always here, also while empty: a screen reader only reads what is added to a live region it already
                 // knows. It then reads the panel from its title on, in the order on screen.
@@ -135,12 +146,7 @@ fun QuestionFrame(
 
 /** The next step of the question. Until an answer is checked that is "Kiểm tra", or "Tiếp tục" on a card. */
 @Composable
-private fun MainButton(
-    question: Question<*>,
-    tryNumber: Int,
-    onAction: (QuestionAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun MainButton(question: Question<*>, tryNumber: Int, onAction: (QuestionAction) -> Unit) {
     val exerciseId = question.exercise.id
     val (text, action) = when {
         question.optionIds.isEmpty() || question.isOver ->
@@ -154,8 +160,10 @@ private fun MainButton(
     PrimaryButton(
         text = stringResource(text),
         onClick = guardedTap(exerciseId, tryNumber, question.feedback) { onAction(action) },
-        modifier = modifier.fillMaxWidth(),
-        enabled = action !is QuestionAction.Check || action.answer.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth(),
+        // Without the sound it asks about, an answer would be a guess and would count as wrong.
+        enabled = action !is QuestionAction.Check ||
+            (action.answer.isNotEmpty() && !question.files.isBlocked(question.exercise)),
     )
 }
 
