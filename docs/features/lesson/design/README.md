@@ -476,6 +476,14 @@ Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
 | KB-18, không có đoạn | Câu này đúng hay sai? | `exercise_true_false_statement_title` | Is this statement true or false? |
 | KB-30 | chưa rõ | `exercise_speech_unclear` | unclear |
 | KB-36 | Tải lại bài | `lesson_result_reload` | Reload lesson |
+| KB-36, trình đọc màn hình | Kết quả bài | `lesson_result_description` | Lesson result |
+| KB-37, câu sai | Câu %1$d | `lesson_result_mistake_number` | Question %1$d |
+| KB-37, câu sai | chọn nghĩa | `lesson_result_type_choose_meaning` | choose the meaning |
+| KB-37, câu sai | đúng hay sai | `lesson_result_type_true_false` | true or false |
+| KB-37, chưa tính được điểm | Chưa tính được điểm | `lesson_result_not_scored_title` | No score yet |
+| KB-37, chưa tính được điểm | Máy chủ chưa ghi nhận được câu trả lời của lượt này. Học lại bài để có điểm nhé. | `lesson_result_not_scored_message` | The server could not record your answers this time. Retake the lesson to get a score. |
+| KB-36, đang chờ máy chủ | Đang gửi kết quả | `lesson_result_sending` | Sending your result |
+| KB-36, trình đọc màn hình | Đã gửi kết quả | `lesson_result_sent` | Your result has been sent |
 
 ### 2.2. Nội dung mẫu, không đưa vào bảng chữ
 
