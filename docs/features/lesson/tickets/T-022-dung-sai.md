@@ -27,6 +27,7 @@ Làm dạng câu đúng sai trong khung câu hỏi. Người học đọc và ng
 - Hai lựa chọn "Đúng" và "Sai", bấm "Kiểm tra" mới tính là trả lời. Sai thì thấy đáp án và giải thích ngay, không có làm lại (KB-4, tiêu chí câu hai lựa chọn).
 - Nghĩa của từng lượt thoại chỉ hiện khi câu đã xong.
 - Thành phần `AudioRow`, `Waveform`, `DialogueTurn`.
+- Nút loa và nút "Nghe chậm" nằm cùng hàng thì căn giữa theo chiều dọc với nhau (rà soát PR #28).
 - Trình đọc màn hình, phần của dạng này: từng lượt thoại kèm người nói, câu cần xét và hai lựa chọn.
 - Thêm test câu đúng sai kiểu nghe tự phát một lần qua `rememberQuestionAudio`; T-021 mới kiểm đường này bằng câu chọn nghĩa.
 

@@ -469,6 +469,11 @@ Nhãn đọc mà HTML nguồn không có, do plan T-009 đặt:
 | KB-6 | Đã lưu | `exercise_word_saved` | Saved |
 | KB-13, đề tiếng Việt | Từ nào có nghĩa này? | `exercise_choose_hanzi_title` | Which word has this meaning? |
 | KB-13, đề chỉ nghe | Từ bạn nghe có nghĩa là gì? | `exercise_choose_meaning_listen_title` | What does the word you hear mean? |
+| KB-13, đề là cả câu | Câu này nghĩa là gì? | `exercise_choose_meaning_sentence_title` | What does this sentence mean? |
+| KB-13, đề chỉ nghe, là cả câu | Câu bạn nghe có nghĩa là gì? | `exercise_choose_meaning_listen_sentence_title` | What does the sentence you hear mean? |
+| KB-18, đề là đoạn không có người nói | Đọc đoạn này, câu dưới đúng hay sai? | `exercise_true_false_passage_title` | Read the text. Is the statement true or false? |
+| KB-18, đề chỉ nghe | Nghe rồi cho biết câu dưới đúng hay sai | `exercise_true_false_listen_title` | Listen. Is the statement true or false? |
+| KB-18, không có đoạn | Câu này đúng hay sai? | `exercise_true_false_statement_title` | Is this statement true or false? |
 | KB-30 | chưa rõ | `exercise_speech_unclear` | unclear |
 | KB-36 | Tải lại bài | `lesson_result_reload` | Reload lesson |
 
