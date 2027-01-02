@@ -20,7 +20,7 @@ lane:
 
 Nối loa của câu hỏi với `:core:audio` (chạm để nghe, nghe chậm, tự phát một lần), thêm trạng thái đang tải và thiếu file có dòng chữ nói lý do, khóa "Kiểm tra" khi câu phải nghe chưa có tiếng, nút "Bỏ qua câu này", và chỗ lưu công tắc Pinyin. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 35 test mới trong `:core:exercise`, test sửa của T-009 và T-012 (mục 3.5), năm ảnh chuẩn mới và hai ảnh ghi lại.
 
-**Nền.** T-006, T-008, T-009 (`aaa4c19`) và T-011 (`af86e3d`) đã merge; T-010, T-012 chưa merge lúc viết plan. Lần chạy thử dùng bản sao nhánh chính (`408b343`) đã ghép code của cả đợt `RUN-20270102-03` (T-005, T-009, T-010, T-011, T-012). So bản sao đó với nhánh chính ở `aaa4c19`: code và test của T-009, T-011 giống hệt, phần còn khác là của T-005, T-010, T-012. T-010 và T-012 phải merge trước, rồi chạy lại mục 4 trên nhánh chính (mục 4, bước 1).
+**Nền.** Nhánh chính ở `887411f`: T-006, T-008, T-009, T-010, T-011, T-012 đã merge, T-005 chưa. Task này không dùng code của T-005. Lần chạy thử trên nền này chỉ thêm đúng các file ở mục 3.2 (mục 4.1).
 
 ## 2. Hiểu yêu cầu
 
@@ -46,7 +46,7 @@ ADR liên quan: ADR-0001, ADR-0008, ADR-0015, ADR-0019, ADR-0020, ADR-0024, ADR-
 
 ### 3.1. Cách làm
 
-Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các file ghi "Sửa" ở mục 3.2: khối code là toàn bộ nội dung mới của file. Trước khi ghi đè một file "Sửa", so file trên nhánh chính với bản gốc mà plan dùng (code trong plan T-009, T-011, T-012). Khác nhau thì giữ phần mới của nhánh chính và chỉ đưa vào phần thay đổi của T-021, không chép đè.
+Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các file ghi "Sửa" ở mục 3.2: khối code là toàn bộ nội dung mới của file. Trước khi ghi đè một file "Sửa", xem nhánh chính có đổi file đó từ `887411f` không (`git diff 887411f -- <tệp>`). Có đổi thì giữ phần mới của nhánh chính và chỉ đưa vào phần thay đổi của T-021, không chép đè.
 
 **Loa và tự phát.**
 
@@ -1191,7 +1191,7 @@ sealed interface FileState {
 
 ### 3.5. Hành vi đã có bị đổi
 
-Từ `scripts/existing-tests.py`, chạy trên bản sao đã ghép nền và có sẵn code của plan (test của T-012 chưa có trên nhánh chính). Script còn kể 113 test mà plan chưa nhắc tên, trùng các tên chung `Loading`, `files`, `reject`, `LessonFiles`. Trong đó chỉ `LessonFilesTest` chạm code của plan, đã có ở bảng dưới; các test khác là của module và lớp không liên quan. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
+Từ `scripts/existing-tests.py`, chạy trên bản sao của `887411f` có sẵn code của plan. Script còn kể 108 test mà plan chưa nhắc tên, trùng các tên chung `Loading`, `files`, `reject`, `LessonFiles`. Trong đó chỉ `LessonFilesTest` chạm code của plan, đã có ở bảng dưới; các test khác là của module và lớp không liên quan. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
 
 | Hành vi cũ | Hành vi mới (câu của mục 3.1) | Test có sẵn khẳng định hành vi cũ | Giữ, hay câu khẳng định mới |
 | --- | --- | --- | --- |
@@ -1201,7 +1201,7 @@ Từ `scripts/existing-tests.py`, chạy trên bản sao đã ghép nền và c�
 | Trang mẫu có hai nút tên "Nghe" | Ba nút, vì trang vẽ mọi giá trị của `AudioButtonState` | `TopBarCatalogLayoutTest.topBarCatalog_fitsFrame` (T-009) | Cập nhật số đếm từ 2 thành 3, theo ADR-0029, quyết định 2 (test đỏ chỉ vì dữ liệu chưa có dòng enum mới). Vẫn đếm đúng số; các câu khác giữ nguyên |
 | Trang mẫu không có gì chạy mãi | Có vòng chờ | `TopBarCatalogScreenshotTest.light`, `dark` (T-009) | Giữ trang, khung và tên ảnh; chụp với đồng hồ đứng ở 600 ms. Ghi lại hai ảnh |
 | `files`, `audio` của `QuestionFrame` có giá trị mặc định | Bắt buộc truyền | `QuestionFrameTest` và `FrameFixture.kt` (T-012) | Chỉ thêm tham số vào lời gọi; câu khẳng định giữ nguyên |
-| Khung có đúng một vùng `liveRegion`, là bảng phản hồi | Mỗi hàng loa có thêm một vùng cho dòng chữ | 11 test của `FeedbackPanelTest`, bốn test của `SmallScreenTest`, `PanelSpeechTest.panel_isReadByItself` (T-012): đỏ vì tìm bảng bằng "vùng `liveRegion` duy nhất" | Chỉ đổi cách tìm: `panelRegion` trong `FrameFixture.kt` là vùng `liveRegion` nằm ngoài phần cuộn của câu hỏi, vẫn đòi đúng một vùng như vậy. Mọi câu khẳng định giữ nguyên. Đột biến s48 (bảng mất `liveRegion`) cho thấy các test này vẫn bắt được lỗi |
+| Khung có đúng một vùng `liveRegion`, là bảng phản hồi | Mỗi hàng loa có thêm một vùng cho dòng chữ | 11 test của `FeedbackPanelTest`, bốn test của `SmallScreenTest`, `PanelSpeechTest.panel_isReadByItself` (T-012): đỏ vì tìm bảng bằng "vùng `liveRegion` duy nhất" | Chỉ đổi cách tìm: `panelRegion` trong `FrameFixture.kt` là vùng `liveRegion` nằm ngoài phần cuộn của câu hỏi, vẫn đòi đúng một vùng như vậy. Mọi câu khẳng định giữ nguyên, và `FeedbackPanelTest` giữ test `wrongFinal_withABlankExplanation_saysWhyTheChoiceIsWrong` mà T-012 thêm sau rà soát. Đột biến s48 (bảng mất `liveRegion`) cho thấy các test này vẫn bắt được lỗi |
 | Nút chính bật ngay khi có lựa chọn | Khóa khi câu phải nghe chưa có tiếng | `QuestionFrameTest.check_waitsForAChoiceThatCanStillChange` (T-012) | Giữ: câu của test không cần nghe |
 | `requiredFiles` tự liệt kê | Suy ra từ `openingSound`, cùng kết quả | `LessonFilesTest` (T-011) | Giữ nguyên |
 
@@ -1211,8 +1211,8 @@ Chín ảnh chuẩn của T-012 và mọi ảnh khác của hai module không đ
 
 Thứ tự làm:
 
-1. Chắc rằng T-010 và T-012 đã có trên nhánh đang làm. So các file "Sửa" như mục 3.1 nói.
-2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 139 test, 30 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
+1. So các file "Sửa" với `887411f` như mục 3.1 nói.
+2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 140 test, 30 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
 3. Viết các file của mục 3.1, đè lên khung. Chạy lại: mọi test xanh.
 4. Ghi ảnh, mở xem cả bảy ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code, chữ và bảy ảnh.
 
@@ -1255,7 +1255,7 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** năm screenshot test mới. `PinyinModule.kt` chỉ là phần nối Hilt, đã thử ở mục 4.1. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Đã thử 46 đột biến, tất cả có test đỏ. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
+**Đột biến đối chứng.** Đã thử 46 đột biến, tất cả có test đỏ. Sáu dòng s21 đến s25 và s48 (file `QuestionFrame.kt`) chạy trên nền `887411f`; 40 dòng khác chạy trên nền cũ (mục 4.1). Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
@@ -1303,7 +1303,7 @@ git status --short -- '*/src/test/screenshots/*'
 | s44, chạy lại | `QuestionAudio.kt` | `.semantics { liveRegion = LiveRegionMode.Polite },` | `.semantics { if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) liveRegion = LiveRegionMode.Polite },` | 1, `MissingFileTest.words_areReadOutWhenTheyAppear` |
 | s45 | `AudioButton.kt` | `if (failureInView) null else stringResource(R.string.exercise_listen_failed)` | `stringResource(R.string.exercise_listen_failed)` | 7, `MissingFileTest.missing_canBeLoadedAgain` |
 | s46, chạy lại | `QuestionAudio.kt` | `sound.defaultName, failureInView = true)` | `sound.defaultName)` | 2, `MissingFileTest.missing_canBeLoadedAgain` |
-| s48, chạy lại | `QuestionFrame.kt` | `.then(PanelHeight)`<br>`.semantics { liveRegion = LiveRegionMode.Polite },` | `.then(PanelHeight),` | 18, `FeedbackPanelTest.typeWithoutOneAnswer_onlySaysWrong` |
+| s48, chạy lại | `QuestionFrame.kt` | `.then(PanelHeight)`<br>`.semantics { liveRegion = LiveRegionMode.Polite },` | `.then(PanelHeight),` | 19, `FeedbackPanelTest.typeWithoutOneAnswer_onlySaysWrong` |
 | s47, chạy lại | `QuestionAudio.kt` | `failureInView = true,` | bỏ | 6, `MissingFileTest.missing_canBeLoadedAgain` |
 
 **Test.** `SoundFixture.kt` có file giả chờ tới khi test cho về (`WaitingAssets`), bộ phát giả từ chối lúc ở nền (`ForegroundPlayer`, luật mà `FakeAudioPlayer` bỏ qua), và `LessonInViewModel` ghép `LessonFiles`, `LessonRun`, `LessonSounds` thật. `SoundTestBase.kt` mở câu trong một activity riêng, xoay và đưa ra nền được.
@@ -1979,6 +1979,16 @@ class FeedbackPanelTest {
     @Test
     fun wrongFinal_withoutAnExplanation_saysWhyTheChoiceIsWrong() {
         val exercise = meaningOfThing(explanation = null)
+        composeRule.setContent {
+            StillFrame(asking(AnswerFeedback.WRONG_FINAL, answer = WRONG, exercise = exercise), words = emptyList())
+        }
+
+        assertPanelSays("Chưa đúng. Đáp án: đồ vật", WHY_WRONG, "Tiếp tục")
+    }
+
+    @Test
+    fun wrongFinal_withABlankExplanation_saysWhyTheChoiceIsWrong() {
+        val exercise = meaningOfThing(explanation = "")
         composeRule.setContent {
             StillFrame(asking(AnswerFeedback.WRONG_FINAL, answer = WRONG, exercise = exercise), words = emptyList())
         }
@@ -3411,7 +3421,7 @@ class TopBarCatalogScreenshotTest {
 }
 ```
 
-**Khung cho commit test.** `Question.kt` giống hệt bản cuối. Các file khác là bản cũ của T-009, T-012 cộng chữ ký mới, hay chữ ký với thân rỗng. Khung đã qua `ktlintCheck`.
+**Khung cho commit test.** `Question.kt` giống hệt bản cuối. Các file khác là bản ở `887411f` (T-009, T-012) cộng chữ ký mới, hay chữ ký với thân rỗng. Khung đã qua `ktlintCheck`.
 
 `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/AudioButton.kt`:
 
@@ -3869,19 +3879,22 @@ private const val PANEL_MAX_SHARE = 2f / 3
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `408b343` đã ghép T-005, T-009, T-010, T-011, T-012 và ảnh của chúng.
-- **Phải chạy lại** cả mục 4 khi bắt đầu task, trên nhánh chính sau khi T-010 và T-012 merge. Code đã merge khác code đã dùng ở đây thì chạy lại cả bảng đột biến.
+- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `887411f`.
+- **Nền cũ:** code, ảnh và 46 đột biến được làm trước trên bản sao của `408b343` đã ghép T-005, T-009, T-010, T-011, T-012. Trong các file của mục 3.2, chỉ `FeedbackPanelTest.kt` khác giữa hai nền (T-012 thêm một test). Vì vậy trên nền mới chỉ chạy lại đột biến của `QuestionFrame.kt`. Số đỏ của năm dòng s21 đến s25 không đổi, s48 từ 18 thành 19.
+- **Phải chạy lại** cả mục 4 khi bắt đầu task. File nào của mục 3.2 đã đổi trên nhánh chính từ `887411f` thì chạy lại mọi dòng đột biến của file đó.
 - **Chưa kiểm:** ảnh vẽ trên CI Linux; bộ phát thật, TalkBack và bản release trên máy. Chưa màn nào dùng khung nên R8 có thể bỏ hết code của nó.
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 139 test, 30 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
-| `:core:exercise:ktlintCheck :core:designsystem:ktlintCheck` | Khung | Qua |
-| `:core:exercise:recordRoborazziDebug :core:exercise:testDebugUnitTest --rerun` | Code cuối | 139 test, 0 đỏ. So với bản chạy thử trước khi có dòng chữ, chỉ bốn ảnh có loa lỗi đổi; đã mở xem từng ảnh |
-| `:core:designsystem:verifyRoborazziDebug :core:designsystem:testDebugUnitTest --rerun` | Code cuối | 258 test, 0 đỏ |
-| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3108 test, 0 lỗi, 142 ảnh |
+| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 140 test, 30 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
+| `:core:exercise:ktlintCheck :core:designsystem:ktlintCheck` | Khung, rồi code cuối | Qua |
+| `:core:exercise:testDebugUnitTest :core:exercise:verifyRoborazziDebug` | Code cuối | 140 test, 0 đỏ; ảnh khớp. Ảnh ghi ở nền cũ, không phải ghi lại |
+| `:core:designsystem:testDebugUnitTest :core:designsystem:verifyRoborazziDebug` | Code cuối | 258 test, 0 đỏ; ảnh khớp |
+| `:core:exercise:testDebugUnitTest`, ba file test của T-012 giữ cách tìm bảng cũ | Code cuối | 140 test, 16 đỏ, đúng các test kể ở mục 3.5 |
+| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3083 test, 0 lỗi, 142 ảnh |
 | `:app:assembleStagingRelease` | Code cuối | Qua |
-| 46 đột biến của mục 4 | Code cuối, mỗi lần một đột biến | Cả 46 có test đỏ, không đột biến nào đỏ vì lỗi biên dịch |
+| 6 đột biến s21 đến s25, s48 | Code cuối | Cả 6 có test đỏ, không lỗi biên dịch |
+| 46 đột biến của mục 4 | Nền cũ | Cả 46 có test đỏ, không lỗi biên dịch |
 
 **Hilt.** `:app` phụ thuộc tạm `:core:exercise`, một `@EntryPoint` lấy `PinyinPreference`, `:app:hiltJavaCompileStagingDebug` xanh; code sinh ra có một `DataStorePinyinPreference` dùng chung, nối với DataStore của `:core:data`. Đã gỡ. Phần này chạy trước khi thêm dòng chữ dưới loa, các file liên quan không đổi từ đó.
 
@@ -3908,9 +3921,9 @@ private const val PANEL_MAX_SHARE = 2f / 3
 ## 6. Ảnh hưởng chéo
 
 - File hoặc thành phần dùng chung bị chạm: `AudioButton.kt`, chữ và trang mẫu của `:core:designsystem`; khung câu hỏi, `ExerciseRules.kt`, `LessonFiles.kt` của `:core:exercise`.
-- **T-010, T-012** phải merge trước; T-009, T-011 đã merge. T-010 không sửa file nào của task này, nhưng đổi `ProgressBar` có trong cả năm ảnh mới.
+- T-009, T-010, T-011, T-012 đã merge, nên không còn phải chờ task nào. T-005 chưa merge và không sửa file nào của mục 3.2.
 - **T-013, T-014, T-022** chạy sau, không cùng đợt song song: chúng dùng các chữ ký mới và cùng sửa phần của khung.
-- Đề xuất thứ tự chạy: T-010, T-012, rồi T-021, rồi T-013, T-014, T-022.
+- Đề xuất thứ tự chạy: T-021, rồi T-013, T-014, T-022.
 - Đề xuất về dự án mẫu, làm sau: hàm bỏ bản trên máy của `:core:assets` (mục 3.1, Hạn chế đã biết).
 - `design/README.md` của `lesson`, mục 2.1, có thêm dòng cho `exercise_listen_loading` cùng plan này. Ticket sau không đặt khóa khác cho "Đang tải" của loa.
 
@@ -3931,7 +3944,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 
 ## 7. Điều kiện dừng riêng
 
-- T-010 hay T-012 chưa merge: không bắt đầu.
+- Nhánh chính đã đổi một file "Sửa" của mục 3.2 từ `887411f`, và không ghép được mà giữ nguyên cả hai phần: dừng.
 - Ảnh ngoài mục 3.2 đổi, nhất là chín ảnh của T-012, và không phải do nhiễu vẽ: dừng. Phần chữ dưới loa không được chiếm chỗ khi loa không lỗi.
 - Test "tự phát đúng một lần" chỉ xanh được khi nới câu kiểm: dừng.
 
@@ -3943,7 +3956,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 4. Tiếng về lúc app ở nền thì mất lượt tự phát, hay chờ người học quay lại? Trả lời (AI theo ADR-1008): chờ. Lý do ở mục 3.1; đây là chỗ khác lời dặn trong plan T-006.
 5. Số nút "Nghe" trong `TopBarCatalogLayoutTest` đổi từ 2 thành 3 theo ADR nào? Trả lời (AI theo ADR-1008): ADR-0029, vì số đếm đổi chỉ do enum có thêm một dòng. Riêng `everyState_takesTaps` đổi câu khẳng định nên theo ADR-0031.
 6. Khóa mới `exercise_listen_loading` ("Đang tải", "Loading") không có trong bảng chữ thiết kế. Duyệt chữ này không? Trả lời (AI theo ADR-1008): đồng ý. Đã thêm một dòng vào `design/README.md` của `lesson`, mục 2.1, cùng plan này.
-7. Tiêu chí E là 2 mà T-010, T-012 chưa merge (T-009, T-011 đã merge). Duyệt theo kết quả trên bản sao đã ghép? Trả lời (AI theo ADR-1008): đồng ý, duyệt theo kết quả mục 4.1, như plan T-012; chạy lại mục 4 là việc đầu tiên của task.
+7. Tiêu chí E là 2. Duyệt theo kết quả chạy thử nào? Trả lời (AI theo ADR-1008): theo mục 4.1, chạy trên nhánh chính ở `887411f` đã có T-009 tới T-012. 40 đột biến chỉ có kết quả ở nền cũ; chấp nhận, vì code và test liên quan không đổi, và phiên vẫn chạy lại các dòng ghi "chạy lại".
 
 ## 9. Quyết định duyệt
 
