@@ -1,16 +1,16 @@
 ---
 ticket: T-012
 title: Module core:exercise, khung câu hỏi
-status: draft
+status: approved
 version: 1
 risk_score:
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 

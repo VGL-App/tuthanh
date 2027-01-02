@@ -1,16 +1,16 @@
 ---
 ticket: T-011
 title: Module core:exercise, xử lý lượt học
-status: draft
+status: approved
 version: 1
 risk_score: 6
 risk_level: high
 token_estimate: 15M
 blocking_points: [core]
 run_order:
-reviewer:
-cross_reviewer:
-approved_at:
+reviewer: AI theo ADR-1008
+cross_reviewer: AI theo ADR-1008
+approved_at: 2027-01-02
 lane:
 ---
 
