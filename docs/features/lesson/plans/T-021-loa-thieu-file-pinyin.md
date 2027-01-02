@@ -18,9 +18,9 @@ lane:
 
 ## 1. Tóm tắt
 
-Nối loa của câu hỏi với `:core:audio` (chạm để nghe, nghe chậm, tự phát một lần), thêm trạng thái đang tải và thiếu file có dòng chữ nói lý do, khóa "Kiểm tra" khi câu phải nghe chưa có tiếng, nút "Bỏ qua câu này", và chỗ lưu công tắc Pinyin. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 35 test mới trong `:core:exercise`, test sửa của T-009 và T-012 (mục 3.5), năm ảnh chuẩn mới và hai ảnh ghi lại.
+Nối loa của câu hỏi với `:core:audio` (chạm để nghe, nghe chậm, tự phát một lần), thêm trạng thái đang tải và thiếu file có dòng chữ nói lý do, khóa "Kiểm tra" khi câu phải nghe chưa có tiếng, nút "Bỏ qua câu này", và chỗ lưu công tắc Pinyin. Toàn bộ code, test và khung nằm trong plan, đã chạy thử (mục 4.1). Kiểm bằng 38 test mới trong `:core:exercise`, test sửa của T-009 và T-012 (mục 3.5), năm ảnh chuẩn mới và hai ảnh ghi lại.
 
-**Nền.** Nhánh chính ở `887411f`: T-006, T-008, T-009, T-010, T-011, T-012 đã merge, T-005 chưa. Task này không dùng code của T-005. Lần chạy thử trên nền này chỉ thêm đúng các file ở mục 3.2 (mục 4.1).
+**Nền.** Nhánh chính ở `b5d7986`: T-005, T-006, T-008 tới T-012 đã merge. Task này không dùng code của T-005. Lần chạy thử trên nền này chỉ thêm đúng các file ở mục 3.2 (mục 4.1).
 
 ## 2. Hiểu yêu cầu
 
@@ -28,7 +28,7 @@ Ticket thuộc lát 0, chưa trọn kịch bản nào. Tiêu chí lấy từ đ�
 
 | Mã | Tiêu chí chấp nhận | Cách hiểu của AI |
 | --- | --- | --- |
-| DOD-1 | Tự phát đúng một lần, nghe chậm, xoay máy không phát lại | Quay lại app cũng không phát lại. Tiếng về lúc app ở nền thì chờ người học quay lại rồi mới phát lần đầu |
+| DOD-1 | Tự phát đúng một lần, nghe chậm, xoay máy không phát lại | Quay lại app cũng không phát lại. Tiếng về lúc app ở nền thì chờ người học quay lại rồi mới phát lần đầu. Xác nhận thoát bài thì tiếng dừng ngay, không kêu trên màn sau |
 | DOD-2 | Thiếu file: thử lại được; thử lại không được thì bỏ qua câu; câu không cần file không bị chặn | Nút thử lại nằm ở chính loa |
 | DOD-3 | Câu nghe mà file đang tải hay thiếu: "Kiểm tra" khóa dù đã chọn đáp án, mở khi file về; đang tải thì thấy trạng thái chờ | `LessonFilesState.isBlocked` của T-011 |
 | DOD-4 | Nút loa đổi trạng thái khi câu đang mở | Theo cả trạng thái file lẫn trạng thái bộ phát |
@@ -46,15 +46,16 @@ ADR liên quan: ADR-0001, ADR-0008, ADR-0015, ADR-0019, ADR-0020, ADR-0024, ADR-
 
 ### 3.1. Cách làm
 
-Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các file ghi "Sửa" ở mục 3.2: khối code là toàn bộ nội dung mới của file. Trước khi ghi đè một file "Sửa", xem nhánh chính có đổi file đó từ `887411f` không (`git diff 887411f -- <tệp>`). Có đổi thì giữ phần mới của nhánh chính và chỉ đưa vào phần thay đổi của T-021, không chép đè.
+Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các file ghi "Sửa" ở mục 3.2: khối code là toàn bộ nội dung mới của file. Trước khi ghi đè một file "Sửa", xem nhánh chính có đổi file đó từ `b5d7986` không (`git diff b5d7986 -- <tệp>`). Có đổi thì giữ phần mới của nhánh chính và chỉ đưa vào phần thay đổi của T-021, không chép đè.
 
 **Loa và tự phát.**
 
-- `LessonSounds` nằm cạnh `LessonRun` trong ViewModel, mỗi lượt học một cái mới. Nó nhớ câu nào đã tự phát, nên xoay máy không cắt tiếng và không phát lại. Nó theo dõi `run.state`: câu đổi hay bài kết thúc thì dừng tiếng của câu cũ; `scope` bị hủy thì cũng dừng. Vì vậy không cần hàm dừng cho nơi gọi bên ngoài, khác lời dặn của plan T-006, mục 6.
+- `LessonSounds` nằm cạnh `LessonRun` trong ViewModel, mỗi lượt học một cái mới. Nó nhớ câu nào đã tự phát, nên xoay máy không cắt tiếng và không phát lại. Nó theo dõi `run.state`: câu đổi hay bài kết thúc thì dừng tiếng của câu cũ.
+- **Thoát bài thì nơi gọi dừng tiếng bằng `LessonSounds.stop()`**, ngay ở hành động xác nhận thoát (T-015, T-017), đúng lời dặn của plan T-006, mục 6. `viewModelScope` chỉ bị hủy sau khi hiệu ứng chuyển màn xong (khoảng 700 ms), nên nếu chỉ dựa vào đó thì tiếng còn kêu trên màn lộ trình. Việc `scope` bị hủy cũng dừng tiếng, nhưng chỉ là lưới an toàn. Sau `stop()`, câu đang mở không tự phát nữa, kể cả khi file về sau đó. Chạm loa vẫn phát được và câu sau vẫn tự phát, phòng khi người học ở lại bài.
 - `rememberQuestionAudio` trả một `QuestionAudio` mới mỗi khi trạng thái bộ phát hay file đổi, nên loa luôn vẽ lại. `QuestionFrame` vẫn không giữ trạng thái nào của tiếng.
 - **Tự phát chờ `withResumed`.** File về lúc app ở nền thì bộ phát từ chối; phát ngay thì lần tự phát duy nhất bị mất. Plan T-006, mục 6, từng đề xuất tính lượt đó là đã phát; ở đây chọn chờ, vì câu phải nghe mới làm được. Đã tự phát rồi mà rời app thì quay lại không phát.
 - Câu được tự phát là câu có `Exercise.openingSound`; `requiredFiles` giờ suy ra từ nó, nên "phải nghe" và "tự phát" không thể lệch nhau. Câu đúng sai có lời thoại trên màn thì không tự phát. Làm lại lần hai không tự phát.
-- `AUDIO_BUSY` (đang có cuộc gọi) không phải lỗi của file: loa về bình thường.
+- `AUDIO_BUSY` (đang có cuộc gọi) không phải lỗi của file: loa về bình thường. Lượt tự phát gặp `AUDIO_BUSY` coi như đã dùng và không lặp lại khi máy hết bận; người học chạm loa để nghe.
 
 **Trạng thái của loa.**
 
@@ -78,6 +79,8 @@ Viết các file dưới đây đúng nguyên văn bằng Write, kể cả các 
 - **File tải rồi mà không phát được thì coi như thiếu file.** Bộ phát báo `UNPLAYABLE_FILE` thì `LessonSounds` gọi `LessonFiles.reject(path)`, file chuyển sang `Missing(OTHER)`. Khóa "Kiểm tra", thử lại, "Bỏ qua câu này" và màn của KB-11 dùng lại nguyên luật của file thiếu. Lỗi chỉ ở tốc độ chậm cũng tính là file lỗi.
 
 **Hạn chế đã biết: "Thử lại" không tải lại được file hỏng.** `DefaultRemoteAssets.load` của `:core:assets` trả ngay bản đã có trên máy. File hỏng từ lúc tải về thì mỗi lần thử lại chỉ phát lại đúng file đó, và lỗi tới khi xóa dữ liệu app. Người học không bị kẹt: câu phải nghe có "Bỏ qua câu này" sau một lần thử lại, câu khác vẫn trả lời được. Muốn tải lại thật thì `:core:assets` cần một hàm bỏ bản trên máy. Đó là module dùng chung nên không sửa ở task này; đề xuất về dự án mẫu sau (`docs/ops/from-app.md`), phiên ghi điều này vào mô tả PR.
+
+**Hạn chế đã biết: mạng nhỏ giọt.** Trong lúc file đang tải, kể cả lần thử lại, câu phải nghe có loa không nhận chạm, "Kiểm tra" khóa và không có "Bỏ qua câu này". Nút bỏ qua chỉ hiện sau khi lần thử lại đã báo lỗi. Mạng chậm mà không đứt hẳn thì người học phải chờ tới khi lần tải kết thúc, hoặc thoát bài. Task này không thêm hạn chờ riêng; T-017 thử trên mạng chậm (mục 6).
 
 **Công tắc Pinyin.** `PinyinPreference` (`shown`, `setShown`) lưu khóa DataStore `exercise_pinyin_shown`, mặc định hiện. Lựa chọn giữ trong bộ nhớ trước nên đổi ngay, và vẫn giữ tới khi đóng app dù ghi lỗi. `IOException` lúc đọc thì thử lại, lúc ghi thì ghi log. Khóa mới, không có dữ liệu cũ phải chuyển.
 
@@ -384,8 +387,9 @@ import kotlinx.coroutines.launch
  * remembers which questions have played their sound by themselves. Turning the device then neither cuts a sound nor
  * starts it again. Main thread only.
  *
- * A sound stops when its question leaves the screen, and when [scope], the `viewModelScope` of the lesson, is
- * cancelled. Nobody else has to stop it. The player itself stops it when the app goes to background.
+ * A sound stops when its question leaves the screen. Call [stop] as soon as the learner confirms leaving the lesson:
+ * [scope], the `viewModelScope` of the lesson, is only cancelled once the next screen has come in, and that end is no
+ * more than a safety net. The player itself stops the sound when the app goes to background.
  *
  * A file that cannot be played becomes a missing file in [files], so that the question offers the same ways out.
  */
@@ -406,9 +410,9 @@ class LessonSounds(
     init {
         scope.launch {
             try {
-                run.state.collect { if (it.asking?.exercise?.id != turn?.exerciseId) stop() }
+                run.state.collect { if (it.asking?.exercise?.id != turn?.exerciseId) silence() }
             } finally {
-                stop()
+                silence()
             }
         }
         scope.launch { player.state.collect { rejectBrokenFile() } }
@@ -438,7 +442,16 @@ class LessonSounds(
         files.reject(broken.path)
     }
 
-    internal fun stop() {
+    /**
+     * Silences the lesson at once. The question on screen does not start by itself any more, also when its file is
+     * still on the way. A tap still plays, for a learner who stays after all.
+     */
+    fun stop() {
+        run.state.value.asking?.let { opened += it.exercise.id }
+        silence()
+    }
+
+    private fun silence() {
         turn?.handle?.stop()
         turn = null
     }
@@ -1191,7 +1204,7 @@ sealed interface FileState {
 
 ### 3.5. Hành vi đã có bị đổi
 
-Từ `scripts/existing-tests.py`, chạy trên bản sao của `887411f` có sẵn code của plan. Script còn kể 108 test mà plan chưa nhắc tên, trùng các tên chung `Loading`, `files`, `reject`, `LessonFiles`. Trong đó chỉ `LessonFilesTest` chạm code của plan, đã có ở bảng dưới; các test khác là của module và lớp không liên quan. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
+Từ `scripts/existing-tests.py`, chạy trên bản sao của `b5d7986` có sẵn code của plan. Script còn kể 113 test mà plan chưa nhắc tên, trùng các tên chung `Loading`, `files`, `reject`, `LessonFiles`. Trong đó chỉ `LessonFilesTest` chạm code của plan, đã có ở bảng dưới; các test khác là của module và lớp không liên quan. Tất cả xanh ở lần chạy `scripts/check.sh` của mục 4.1.
 
 | Hành vi cũ | Hành vi mới (câu của mục 3.1) | Test có sẵn khẳng định hành vi cũ | Giữ, hay câu khẳng định mới |
 | --- | --- | --- | --- |
@@ -1211,8 +1224,8 @@ Chín ảnh chuẩn của T-012 và mọi ảnh khác của hai module không đ
 
 Thứ tự làm:
 
-1. So các file "Sửa" với `887411f` như mục 3.1 nói.
-2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 140 test, 30 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
+1. So các file "Sửa" với `b5d7986` như mục 3.1 nói.
+2. Viết các file test và khung (cuối mục này). Chưa viết `PinyinModule.kt`, bốn file chữ, `ExerciseRules.kt` và `LessonFiles.kt`. Chạy lệnh test bên dưới, phải thấy: `:core:exercise` 143 test, 33 đỏ; `AudioButtonTest` và `*TopBar*` 15 test, 3 đỏ; không có lỗi biên dịch. Commit test gồm các file đó.
 3. Viết các file của mục 3.1, đè lên khung. Chạy lại: mọi test xanh.
 4. Ghi ảnh, mở xem cả bảy ảnh, rồi chạy `scripts/check.sh`. Commit code gồm code, chữ và bảy ảnh.
 
@@ -1231,13 +1244,14 @@ Thứ tự làm:
 | DOD-1, nghe chậm | Compose UI test | `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
 | DOD-1, xoay máy, rời app | Compose UI test, dựng lại activity và đưa ra nền | `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound`, `comingBack_doesNotRepeatTheSound`, `fileThatComesInBackground_playsOnReturn` |
 | KB-2, tiếng dừng khi rời câu | Compose UI test | `QuestionSoundTest.nextQuestion_stopsTheSoundBefore`, `questionThatIsGone_staysSilent`, `endOfTheLesson_stopsTheSound`, `leavingTheLesson_stopsTheSoundForGood` |
+| KB-2, tiếng dừng ngay khi xác nhận thoát | Compose UI test | `QuestionSoundTest.exitConfirmed_stopsTheSoundAtOnce`, `exitConfirmed_beforeTheFileIsHere_staysSilent`; ở lại bài: `stayingAfterAll_canStillBeHeard` |
 | DOD-2 | Compose UI test | `MissingFileTest.missing_canBeLoadedAgain`, `missingAgain_canBeSkipped`, `skip_ignoresATapTheMomentItAppears`, `questionThatCanDoWithoutItsSound_isNotHeldUp` |
 | DOD-3, DOD-4 | Compose UI test | `MissingFileTest.loading_isShownAndLocksCheck`, `missing_canBeLoadedAgain` |
 | KB-1, file không phát được | Compose UI test | `MissingFileTest.brokenFile_isLikeAMissingOne`, `brokenAgain_canBeSkipped`, `fileThatBreaksWhilePlaying_isLikeAMissingOne`, `fileThatBreaksAfterTheAnswer_doesNotHoldUpTheLesson`, `questionThatCanDoWithoutItsSound_isNotHeldUpByABrokenFile`; máy bận ở `QuestionSoundTest.soundThatIsRefused_isNotAMissingFile` |
 | KB-1, dòng chữ khi loa lỗi | Compose UI test | `assertSaysWhy` trong mọi test thiếu file ở hai dòng trên: có một dòng, nằm dưới các loa, loa không đọc lại câu đó. Không có dòng khi đang tải hay đã tải xong: `MissingFileTest.loading_isShownAndLocksCheck`, `missing_canBeLoadedAgain` |
 | Dòng chữ tự đọc | Compose UI test | `MissingFileTest.words_areReadOutWhenTheyAppear`: vùng `liveRegion` có trước khi có chữ, và chữ nằm trong vùng đó |
 | DOD-5 | Unit test | `PinyinPreferenceTest.choice_isKeptForTheNextStart`, `choiceThatCannotBeSaved_stillHoldsAndIsLogged`, `choice_showsBeforeItIsSaved`, `savedChoice_comesOnceItCanBeRead` |
-| DOD-6 | Compose UI test | `AudioButtonTest.everyState_isAButtonWithANameAndAState`; tên và trạng thái đọc qua `spokenState` ở `MissingFileTest`, `QuestionSoundTest` |
+| DOD-6 | Compose UI test | Loa: `AudioButtonTest.everyState_isAButtonWithANameAndAState`; tên và trạng thái đọc qua `spokenState` ở `MissingFileTest`, `QuestionSoundTest`. Công tắc Pinyin, test có sẵn của T-009: `AppChipTest.isASwitch` (vai trò, bật tắt, nhãn), `TopBarTest.lessonTopBar_isReadInWords`, `TopBarTest.lessonTopBar_withoutPinyinSwitch`. "Bỏ qua câu này", tìm và bấm bằng chính nhãn: `MissingFileTest.missingAgain_canBeSkipped`, `MissingFileSmallScreenTest.upright_everythingCanBeReached` |
 | DOD-7 | Compose UI test, chữ 200% | `MissingFileSmallScreenTest.upright_everythingCanBeReached`, `turned_everythingCanBeReached`: cuộn tới được hai loa, dòng chữ và lựa chọn cuối; hai nút đáy hiện đủ; không chữ nào bị cắt |
 | Màn hình thấp | Screenshot test khung `w360dp-h640dp-xxhdpi`, trạng thái nhiều nội dung nhất | `LessonScreen_sound-skip_small.png` |
 | Ảnh của các trạng thái | Screenshot test | `LessonScreen_sound-loading_light`, `LessonScreen_sound-missing_light`, `LessonScreen_sound-skip_light`, `LessonScreen_sound-skip_dark`. Thiết kế không có ảnh để so |
@@ -1255,21 +1269,25 @@ git status --short -- '*/src/test/screenshots/*'
 
 **Ngoại lệ viết test trước:** năm screenshot test mới. `PinyinModule.kt` chỉ là phần nối Hilt, đã thử ở mục 4.1. Ở commit test, `scripts/check.sh` có thể tự ghi ảnh từ khung: không commit các ảnh đó, xóa trước khi làm tiếp.
 
-**Đột biến đối chứng.** Đã thử 46 đột biến, tất cả có test đỏ. Sáu dòng s21 đến s25 và s48 (file `QuestionFrame.kt`) chạy trên nền `887411f`; 40 dòng khác chạy trên nền cũ (mục 4.1). Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
+**Đột biến đối chứng.** Đã thử 50 đột biến, tất cả có test đỏ. Tất cả chạy trên code cuối, nền `b5d7986`. Phiên chạy lại các dòng ghi "chạy lại"; file nào phải sửa khác plan thì chạy lại mọi dòng của file đó. Mỗi lần đổi bằng Edit trên code đã commit, xem `git diff --stat -- <tệp>`, thấy test đỏ rồi trả bằng `git checkout -- <tệp>`. Cột cuối là số test đỏ đã thấy và một test trong số đó.
 
 | Mã | Tệp | Chữ cũ | Chữ mới | Test đỏ |
 | --- | --- | --- | --- | --- |
-| s01, chạy lại | `LessonSounds.kt` | `if (opened.add(exercise.id)) play` | `play` | 1, `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound` |
+| s01, chạy lại | `LessonSounds.kt` | `if (opened.add(exercise.id)) play` | `play` | 3, `QuestionSoundTest.turning_neitherCutsNorRepeatsTheSound` |
 | s02, chạy lại | `LessonSounds.kt` | `lifecycle.withResumed { sounds.open(exercise, opening) }` | `sounds.open(exercise, opening)` | 1, `QuestionSoundTest.fileThatComesInBackground_playsOnReturn` |
-| s05, chạy lại | `LessonSounds.kt` | `if (it.asking?.exercise?.id != turn?.exerciseId) stop()` | `Unit` | 3, `QuestionSoundTest.nextQuestion_stopsTheSoundBefore` |
-| s06 | `LessonSounds.kt` | `} finally {`<br>`stop()`<br>`}` | `} finally {`<br>`}` | 1, `QuestionSoundTest.leavingTheLesson_stopsTheSoundForGood` |
+| s05, chạy lại | `LessonSounds.kt` | `if (it.asking?.exercise?.id != turn?.exerciseId) silence()` | `Unit` | 3, `QuestionSoundTest.nextQuestion_stopsTheSoundBefore` |
+| s06 | `LessonSounds.kt` | `} finally {`<br>`silence()`<br>`}` | `} finally {`<br>`}` | 1, `QuestionSoundTest.leavingTheLesson_stopsTheSoundForGood` |
+| s49, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }` | bỏ | 1, `QuestionSoundTest.exitConfirmed_beforeTheFileIsHere_staysSilent` |
+| s50, chạy lại | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` | `run.state.value.asking?.let { opened += it.exercise.id }` | 3, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
+| s51, chạy lại | `LessonSounds.kt` | `!= turn?.exerciseId) silence()` | `!= turn?.exerciseId) stop()` | 18, `MissingFileTest.missing_canBeLoadedAgain` |
+| s52 | `LessonSounds.kt` | `run.state.value.asking?.let { opened += it.exercise.id }`<br>`silence()` và `import kotlinx.coroutines.flow.StateFlow` | `silence()`<br>`scope.cancel()` và `import kotlinx.coroutines.cancel`<br>`import kotlinx.coroutines.flow.StateFlow` | 2, `QuestionSoundTest.stayingAfterAll_canStillBeHeard` |
 | s07 | `LessonSounds.kt` | `!scope.isActive \|\|` | bỏ | 1, `QuestionSoundTest.leavingTheLesson_stopsTheSoundForGood` |
 | s08 | `LessonSounds.kt` | `\|\| run.state.value.asking?.exercise?.id != exercise.id) return`<br>`val file` | `) return`<br>`val file` | 1, `QuestionSoundTest.questionThatIsGone_staysSilent` |
 | s40 | `LessonFiles.kt` | `set(path, FileState.Missing(AssetFailureReason.OTHER))` | bỏ | 5, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s09 | `LessonSounds.kt` | `player.play(file, sound.speed)` | `player.play(file, AudioSpeed.NORMAL)` | 1, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
 | s10 | `LessonSounds.kt` | `AudioState.Playing(file.file, sound.speed) ->` | `(playing as? AudioState.Playing)?.takeIf { it.file == file.file } ->` | 2, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
 | s11 | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, files)` | 3, `QuestionSoundTest.slowButton_playsTheSameFileSlowly` |
-| s12, chạy lại | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, playing)` | 7, `MissingFileTest.missing_canBeLoadedAgain` |
+| s12, chạy lại | `LessonSounds.kt` | `remember(sounds, exercise, files, playing)` | `remember(sounds, exercise, playing)` | 8, `MissingFileTest.missing_canBeLoadedAgain` |
 | s13 | `LessonSounds.kt` | `player.state.value == AudioState.Failed(it.file, AudioFailure.UNPLAYABLE_FILE)` | `(player.state.value as? AudioState.Failed)?.file == it.file` | 1, `QuestionSoundTest.soundThatIsRefused_isNotAMissingFile` |
 | s14, chạy lại | `LessonSounds.kt` | `files.reject(broken.path)` | bỏ | 5, `MissingFileTest.brokenFile_isLikeAMissingOne` |
 | s15 | `LessonSounds.kt` | `opened -= broken.exerciseId` | bỏ | 3, `MissingFileTest.brokenFile_isLikeAMissingOne` |
@@ -1294,7 +1312,7 @@ git status --short -- '*/src/test/screenshots/*'
 | s34 | `PinyinPreference.kt` | `if (attempt == 0L)` | bỏ | 1, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
 | s35 | `PinyinPreference.kt` | `"exercise_pinyin_shown"` | `"pinyin"` | 1, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
 | s36 | `PinyinPreference.kt` | `?: true }` | `?: false }` | 3, `PinyinPreferenceTest.savedChoice_comesOnceItCanBeRead` |
-| s37 | `QuestionAudio.kt` | `if (slow) R.string.exercise_action_listen_slow else R.string.exercise_action_listen` | `R.string.exercise_action_listen` | 16, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
+| s37 | `QuestionAudio.kt` | `if (slow) R.string.exercise_action_listen_slow else R.string.exercise_action_listen` | `R.string.exercise_action_listen` | 18, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
 | s38 | `QuestionAudio.kt` | `enabled = state != AudioButtonState.Loading` | `enabled = true` | 1, `MissingFileTest.loading_isShownAndLocksCheck` |
 | s39 | `QuestionAudio.kt` | `modifier = modifier.audioSemantics(state, sound.defaultName, failureInView = true)` | `modifier = modifier` | 7, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
 | s41, chạy lại | `QuestionAudio.kt` | `if (sounds.any { audio.stateOf(it) == AudioButtonState.Failed }) {` | `if (false) {` | 9, `MissingFileSmallScreenTest.turned_everythingCanBeReached` |
@@ -3083,6 +3101,49 @@ class QuestionSoundTest : SoundTestBase() {
         assertEquals(1, lesson.plays.size)
     }
 
+    /** The ViewModel lives on until the screen has slid away, so the sound cannot wait for its end. */
+    @Test
+    fun exitConfirmed_stopsTheSoundAtOnce() {
+        open(listen("q1"))
+        arrive("q1")
+        assertEquals(normal("q1"), lesson.playing)
+
+        lesson.sounds.stop()
+
+        assertEquals(AudioState.Idle, lesson.playing)
+        turn()
+        assertEquals("nor does it start again", listOf(normal("q1")), lesson.plays)
+    }
+
+    @Test
+    fun exitConfirmed_beforeTheFileIsHere_staysSilent() {
+        open(listen("q1"))
+
+        lesson.sounds.stop()
+        arrive("q1")
+
+        assertEquals(emptyList<AudioState>(), lesson.plays)
+        assertNull("ready for a tap", spokenState("Nghe"))
+    }
+
+    /** The learner may stay after all: only the question on screen has lost its turn to play by itself. */
+    @Test
+    fun stayingAfterAll_canStillBeHeard() {
+        open(listen("q1"), listen("q2"))
+        arrive("q1")
+        lesson.sounds.stop()
+
+        tap("Nghe")
+        assertEquals(listOf(normal("q1"), normal("q1")), lesson.plays)
+        assertEquals(normal("q1"), lesson.playing)
+
+        choose("nghĩa a")
+        press("Kiểm tra")
+        press("Tiếp tục")
+        arrive("q2")
+        assertEquals(normal("q2"), lesson.playing)
+    }
+
     @Test
     fun soundThatIsRefused_isNotAMissingFile() {
         open(listen("q1"))
@@ -3421,7 +3482,7 @@ class TopBarCatalogScreenshotTest {
 }
 ```
 
-**Khung cho commit test.** `Question.kt` giống hệt bản cuối. Các file khác là bản ở `887411f` (T-009, T-012) cộng chữ ký mới, hay chữ ký với thân rỗng. Khung đã qua `ktlintCheck`.
+**Khung cho commit test.** `Question.kt` giống hệt bản cuối. Các file khác là bản ở `b5d7986` (T-009, T-012) cộng chữ ký mới, hay chữ ký với thân rỗng. Khung đã qua `ktlintCheck`.
 
 `core/designsystem/src/main/kotlin/com/vglstudio/tuthanh/core/designsystem/component/AudioButton.kt`:
 
@@ -3555,6 +3616,8 @@ import kotlinx.coroutines.CoroutineScope
 /** Plays the sounds of one lesson run. */
 @Suppress("UNUSED_PARAMETER")
 class LessonSounds(player: AudioPlayer, files: LessonFiles, run: LessonRun, scope: CoroutineScope) {
+    fun stop() = Unit
+
     internal fun play(exercise: Exercise, sound: Sound) = Unit
 }
 
@@ -3879,29 +3942,29 @@ private const val PANEL_MAX_SHARE = 2f / 3
 
 ### 4.1. Chạy thử
 
-- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `887411f`.
-- **Nền cũ:** code, ảnh và 46 đột biến được làm trước trên bản sao của `408b343` đã ghép T-005, T-009, T-010, T-011, T-012. Trong các file của mục 3.2, chỉ `FeedbackPanelTest.kt` khác giữa hai nền (T-012 thêm một test). Vì vậy trên nền mới chỉ chạy lại đột biến của `QuestionFrame.kt`. Số đỏ của năm dòng s21 đến s25 không đổi, s48 từ 18 thành 19.
-- **Phải chạy lại** cả mục 4 khi bắt đầu task. File nào của mục 3.2 đã đổi trên nhánh chính từ `887411f` thì chạy lại mọi dòng đột biến của file đó.
+- **Đã chạy thử** toàn bộ code và test của plan, ngày 2027-01-02, máy macOS, trên bản sao của nhánh chính ở `b5d7986`.
+- **Ảnh** được ghi ở một nền trước đó và khớp trên nền này, không phải ghi lại.
+- **Phải chạy lại** cả mục 4 khi bắt đầu task. File nào của mục 3.2 đã đổi trên nhánh chính từ `b5d7986` thì chạy lại mọi dòng đột biến của file đó.
 - **Chưa kiểm:** ảnh vẽ trên CI Linux; bộ phát thật, TalkBack và bản release trên máy. Chưa màn nào dùng khung nên R8 có thể bỏ hết code của nó.
 
 | Lệnh | Trên | Kết quả |
 | --- | --- | --- |
-| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 140 test, 30 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
+| Lệnh test của mục 4 | Khung, trước khi có code | `:core:exercise` 143 test, 33 đỏ; `:core:designsystem` 15 test, 3 đỏ, đều là câu kiểm của `AudioButtonTest`. Biên dịch qua |
 | `:core:exercise:ktlintCheck :core:designsystem:ktlintCheck` | Khung, rồi code cuối | Qua |
-| `:core:exercise:testDebugUnitTest :core:exercise:verifyRoborazziDebug` | Code cuối | 140 test, 0 đỏ; ảnh khớp. Ảnh ghi ở nền cũ, không phải ghi lại |
+| `:core:exercise:testDebugUnitTest :core:exercise:verifyRoborazziDebug` | Code cuối | 143 test, 0 đỏ; ảnh khớp |
 | `:core:designsystem:testDebugUnitTest :core:designsystem:verifyRoborazziDebug` | Code cuối | 258 test, 0 đỏ; ảnh khớp |
-| `:core:exercise:testDebugUnitTest`, ba file test của T-012 giữ cách tìm bảng cũ | Code cuối | 140 test, 16 đỏ, đúng các test kể ở mục 3.5 |
-| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3083 test, 0 lỗi, 142 ảnh |
+| `:core:exercise:testDebugUnitTest`, ba file test của T-012 giữ cách tìm bảng cũ | Code cuối | 143 test, 16 đỏ, đúng các test kể ở mục 3.5 |
+| `scripts/check.sh` | Code cuối, đã commit trong bản sao | Qua: cả repo 3112 test, 0 lỗi, 142 ảnh |
 | `:app:assembleStagingRelease` | Code cuối | Qua |
-| 6 đột biến s21 đến s25, s48 | Code cuối | Cả 6 có test đỏ, không lỗi biên dịch |
-| 46 đột biến của mục 4 | Nền cũ | Cả 46 có test đỏ, không lỗi biên dịch |
+| 50 đột biến của mục 4 | Code cuối | Cả 50 có test đỏ, không lỗi biên dịch |
 
-**Hilt.** `:app` phụ thuộc tạm `:core:exercise`, một `@EntryPoint` lấy `PinyinPreference`, `:app:hiltJavaCompileStagingDebug` xanh; code sinh ra có một `DataStorePinyinPreference` dùng chung, nối với DataStore của `:core:data`. Đã gỡ. Phần này chạy trước khi thêm dòng chữ dưới loa, các file liên quan không đổi từ đó.
+**Hilt.** `:app` phụ thuộc tạm `:core:exercise`, một `@EntryPoint` lấy `PinyinPreference`, `:app:hiltJavaCompileStagingDebug` xanh; code sinh ra có một `DataStorePinyinPreference` dùng chung, nối với DataStore của `:core:data`. Chạy trên nền `b5d7986` với code cuối. Đã gỡ.
 
 **Lỗi tìm ra khi chạy thử, đã sửa trong code và test của plan:**
 
 - Cùng một file lỗi hai lần liên tiếp là một giá trị của `StateFlow`, nên lần hai không có tin báo. `LessonSounds.play` hỏi lại trạng thái ngay sau khi phát (đột biến s16).
 - Loa báo lỗi mà "Kiểm tra" vẫn mở khi file đã tải nhưng hỏng, nên thêm `LessonFiles.reject`.
+- Tiếng chỉ dừng khi `viewModelScope` bị hủy, tức còn kêu trong lúc chuyển màn, nên thêm `LessonSounds.stop()` công khai (đột biến s49 đến s52).
 - Ảnh của loa lỗi chỉ có hai hình mũi tên, không nói vì sao, nên thêm dòng chữ dưới hàng loa.
 - Vùng `liveRegion` của dòng chữ làm 16 test của T-012 đỏ, vì chúng tìm bảng phản hồi bằng vùng duy nhất đó. Cách tìm mới ở mục 3.5.
 
@@ -3921,15 +3984,16 @@ private const val PANEL_MAX_SHARE = 2f / 3
 ## 6. Ảnh hưởng chéo
 
 - File hoặc thành phần dùng chung bị chạm: `AudioButton.kt`, chữ và trang mẫu của `:core:designsystem`; khung câu hỏi, `ExerciseRules.kt`, `LessonFiles.kt` của `:core:exercise`.
-- T-009, T-010, T-011, T-012 đã merge, nên không còn phải chờ task nào. T-005 chưa merge và không sửa file nào của mục 3.2.
+- T-005 và T-009 tới T-012 đã merge, nên không còn phải chờ task nào. T-005 không sửa file nào của mục 3.2.
 - **T-013, T-014, T-022** chạy sau, không cùng đợt song song: chúng dùng các chữ ký mới và cùng sửa phần của khung.
 - Đề xuất thứ tự chạy: T-021, rồi T-013, T-014, T-022.
-- Đề xuất về dự án mẫu, làm sau: hàm bỏ bản trên máy của `:core:assets` (mục 3.1, Hạn chế đã biết).
+- Đề xuất về dự án mẫu, làm sau: hàm bỏ bản trên máy của `:core:assets` (mục 3.1, hạn chế về file hỏng).
 - `design/README.md` của `lesson`, mục 2.1, có thêm dòng cho `exercise_listen_loading` cùng plan này. Ticket sau không đặt khóa khác cho "Đang tải" của loa.
 
 **Cho ticket sau:**
 
 - T-013, T-014, T-022: bọc mỗi hàng có loa bằng `SoundsWithNotice(question.audio, sounds) { ... }`, `sounds` là mọi tiếng trong hàng đó. `SoundButton`, `SoundTextButton` không tự nói lý do lỗi nữa, nên loa đặt ngoài phần bọc này là lỗi: người học chỉ thấy mũi tên. Loa nằm cạnh chữ (`trailing` của `ToneWordHeadline`) thì bọc cả `ToneWordHeadline`. Một phần bọc cho cả nhóm loa gần nhau, để dòng chữ không lặp lại.
+- T-013, T-022: không đặt `SoundsWithNotice` ở nơi bề rộng không giới hạn (hàng cuộn ngang, phần tử đo với bề rộng vô hạn): phần này đòi bề rộng bằng bề rộng tối đa, nên bề rộng vô hạn làm Compose báo lỗi và app dừng, kể cả khi loa không lỗi (suy từ code `NoticeHeight`, chưa chạy thử). Hàng loa luôn nằm trong bề rộng của câu hỏi.
 - T-013: thẻ từ dùng `SoundButton(question.audio, Sound(file))`; thẻ câu dùng hai `SoundTextButton`. Nút có chữ lúc đang tải chỉ mờ đi, không có vòng chờ.
 - T-014: kiểu `listen` dùng `SoundButton`. Không tự gọi phát: khung lo phần tự phát.
 - T-022: nút tốc độ dạng hình (`AppIconButton`) tự gọi `question.audio.stateOf` và `onTap` với `Sound(file, slow = true)`, lời đọc qua `Modifier.audioSemantics(state, name, failureInView = true)`, và cũng nằm trong `SoundsWithNotice`.
@@ -3937,14 +4001,19 @@ private const val PANEL_MAX_SHARE = 2f / 3
 - T-015: dùng `LessonSounds` và `PinyinPreference`; `depends_on` của ticket đã thêm T-021.
 - T-015: tạo `LessonSounds` sau `LessonRun`, mỗi lượt học một cái mới, dùng đúng `LessonFiles` của lượt đó và `viewModelScope`.
 - T-015: gọi `files.enter(câu)` khi câu đổi; không gọi thì loa quay mãi. `QuestionAction.Skip` gọi `run.skipForMissingFile(mã câu)`.
+- T-015, T-017: gọi `LessonSounds.stop()` ngay ở hành động xác nhận thoát bài, trước khi điều hướng; không chờ `onCleared`. `onCleared` và việc hủy `viewModelScope` chỉ là lưới an toàn. Mở hộp thoại hỏi thoát thì chưa gọi: chỉ gọi khi người học đã xác nhận.
+- T-015: gọi `PinyinPreference.setShown(...)` từ ViewModel khi người học chạm công tắc Pinyin. Khung chỉ báo lần chạm ra ngoài, không tự lưu.
 - T-015: đọc `PinyinPreference.shown` trước khi rời màn chờ. Không dùng `null` cho "chưa biết", vì `pinyinShown = null` là giấu công tắc.
 - T-017: truyền `audio = rememberQuestionAudio(sounds, câu, files)` và `files` đã `collectAsState`, cùng một giá trị cho cả hai.
 - T-017, kiểm trên máy thật với TalkBack: tiếng tự phát có chồng lên lời đọc đề không; trạng thái của loa đổi lúc con trỏ đọc đang ở loa có làm lời đọc đè lên tiếng không; dòng "Chưa tải được tiếng" có tự đọc đúng một lần không, kể cả khi thử lại mà vẫn lỗi.
+- T-017, kiểm trên máy thật với mạng chậm (giới hạn băng thông, không ngắt hẳn): chờ bao lâu thì loa thôi quay, cả lần đầu lẫn lần thử lại, và người học có thoát bài được trong lúc đó không. Chờ quá lâu thì mở việc sửa riêng (mục 3.1, hạn chế về mạng nhỏ giọt).
+- T-017, kiểm trên máy thật lỗi chỉ xảy ra ở tốc độ chậm: file phát được bình thường mà "Nghe chậm" báo lỗi thì cả câu bị coi là thiếu file. Xem có máy nào như vậy không, và thử lại có đưa câu về dùng được không.
+- T-017, kiểm trên máy thật lúc thoát bài khi tiếng đang phát và khi file đang tải: màn lộ trình phải im lặng ngay.
 - T-017, kiểm trên máy thật với một file hỏng: nút "Kiểm tra" có nháy không. Lúc thử lại, nút mở ngay khi file về và khóa lại khi bộ phát báo lỗi; với bộ phát thật, lỗi về sau khi bắt đầu phát nên nút có thể mở rồi khóa rất nhanh. Dòng chữ dưới loa cũng biến mất rồi hiện lại theo. Thấy nháy thì mở việc sửa riêng.
 
 ## 7. Điều kiện dừng riêng
 
-- Nhánh chính đã đổi một file "Sửa" của mục 3.2 từ `887411f`, và không ghép được mà giữ nguyên cả hai phần: dừng.
+- Nhánh chính đã đổi một file "Sửa" của mục 3.2 từ `b5d7986`, và không ghép được mà giữ nguyên cả hai phần: dừng.
 - Ảnh ngoài mục 3.2 đổi, nhất là chín ảnh của T-012, và không phải do nhiễu vẽ: dừng. Phần chữ dưới loa không được chiếm chỗ khi loa không lỗi.
 - Test "tự phát đúng một lần" chỉ xanh được khi nới câu kiểm: dừng.
 
@@ -3956,7 +4025,7 @@ private const val PANEL_MAX_SHARE = 2f / 3
 4. Tiếng về lúc app ở nền thì mất lượt tự phát, hay chờ người học quay lại? Trả lời (AI theo ADR-1008): chờ. Lý do ở mục 3.1; đây là chỗ khác lời dặn trong plan T-006.
 5. Số nút "Nghe" trong `TopBarCatalogLayoutTest` đổi từ 2 thành 3 theo ADR nào? Trả lời (AI theo ADR-1008): ADR-0029, vì số đếm đổi chỉ do enum có thêm một dòng. Riêng `everyState_takesTaps` đổi câu khẳng định nên theo ADR-0031.
 6. Khóa mới `exercise_listen_loading` ("Đang tải", "Loading") không có trong bảng chữ thiết kế. Duyệt chữ này không? Trả lời (AI theo ADR-1008): đồng ý. Đã thêm một dòng vào `design/README.md` của `lesson`, mục 2.1, cùng plan này.
-7. Tiêu chí E là 2. Duyệt theo kết quả chạy thử nào? Trả lời (AI theo ADR-1008): theo mục 4.1, chạy trên nhánh chính ở `887411f` đã có T-009 tới T-012. 40 đột biến chỉ có kết quả ở nền cũ; chấp nhận, vì code và test liên quan không đổi, và phiên vẫn chạy lại các dòng ghi "chạy lại".
+7. Tiêu chí E là 2. Duyệt theo kết quả chạy thử nào? Trả lời (AI theo ADR-1008): theo mục 4.1, chạy trên nhánh chính ở `b5d7986`, gồm cả 50 đột biến.
 
 ## 9. Quyết định duyệt
 
